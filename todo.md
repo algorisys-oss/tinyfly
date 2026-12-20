@@ -1,3 +1,23 @@
+## Editor animation tools (gaps from the OpenToonz / Synfig review) — unreleased
+
+A review of the editor against OpenToonz and Synfig found everyday tools
+missing. These additions are all optional: existing projects, JSON and APIs are
+unchanged. See [docs/editor-animation-tools.md](docs/editor-animation-tools.md).
+
+- [x] View zoom & pan: Ctrl/⌘+wheel zooms at the cursor (10%–1600% of fit), Ctrl/⌘ +/−/0/1, middle-drag / Space+drag / wheel pan; − 100% + control in the preview header. Pure `view-zoom.ts` (tested).
+- [x] Auto-key: ⏺ toggle; stage move/rotate keys `x`/`y`/`rotate` at the playhead (new tracks lead in with a 0 key at time 0), one undo step per drag. `keyValuesAtPlayhead(…, record?)` joins the gesture's snapshot. `auto-key.ts` (tested).
+- [x] Motion trail: 〰 the selected element's centre over the scene (x/y + motion path offsets) with keyframe dots, under the camera, every renderer. `trajectory.ts` (tested).
+- [x] Onion skin settings: frames, spacing, red/green tint (ghosts carry `dir`). `onion.ts` (tested).
+- [x] Pivot: 3×3 picker + X/Y % in Properties, stage crosshair; constant `originX`/`originY` tracks (centre removes them). `pivot.ts` (tested).
+- [x] Blend modes: optional `blendMode` on elements → CSS `mix-blend-mode` (DOM/SVG preview, HTML export/embeds) and Canvas `globalCompositeOperation` (Canvas preview, raster/video export); `blendMode` on Canvas targets; `adapters/blend-mode.ts` exported from `./adapters` (tested).
+- [x] Effects panel: Blur, Brightness, Glow (+ colour), Drop shadow (X/Y/blur/colour) keyed at the playhead through the existing filter pipeline.
+- [x] Frame rate (optional `canvas.fps`, Project Settings; export fps starts from it), frame stepping (`,` `.`, ◂| |▸), frame readout, 🔁 editor loop, In/Out play range (`I`/`O`, shaded on the ruler). `playback-range.ts` (tested).
+- [x] Audio waveform lanes under the ruler (Web Audio decode, cached per source; start time, loop, muted). `waveform.ts` (tested), `timeline-audio.tsx`.
+- [x] Shape morph into another path (Fit box on/off). `path-scale.ts` (tested).
+- [x] SVG import (More → Import SVG…): shapes → paths, nested transforms applied exactly via the engine path parser, inherited fill/stroke/opacity, skipped-item count, fitted and centred, unique names. `svg-import.ts` (tested).
+- [x] Fix: changing the selection (or ending a drag) while paused no longer snaps animated elements back to their base pose in the DOM preview (Solid rewrote the whole base style; the frame is now re-applied).
+- [ ] Later: parenting between elements (beyond groups), selection handles that follow the animated pose, SVG export of a frame, a freehand vector brush with smoothing, custom bones/IK, auto-key for resize (scale tracks), blend modes in Lottie export.
+
 ## Presentations (`@algorisys/tinyfly/present`) — v0.129.0
 
 - [x] `DeckState`: slides, steps from scene marks (padded to the markup's fragments), scene clocks, countdowns and the next-press hint as plain state with explicit times; a press while a step plays snaps to its end.

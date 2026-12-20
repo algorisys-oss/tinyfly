@@ -365,6 +365,16 @@ code.
 - **Shift+Arrow keys** nudge by 10px
 - **Shift+Drag resize handle** for proportionate resize
 - **Shift+Rotate** to snap to 15-degree increments
+- **⏺ Auto-key** (preview header) — moving or rotating on the stage keys
+  `x` / `y` / `rotate` at the playhead instead of changing the base pose
+- **Pivot** (Properties) — the point the element rotates and scales about
+- **Zoom the stage** with Ctrl/⌘ + wheel; pan with middle-drag or Space + drag;
+  Ctrl/⌘ + `0` fits it again
+
+See [editor-animation-tools.md](editor-animation-tools.md) for these and the
+other animation tools: motion trail, onion-skin settings, blend modes and
+effects, frame stepping, loop and play range, audio waveforms, path-to-path
+morph and SVG import.
 
 ### Pen Tool (draw paths)
 
@@ -1143,7 +1153,7 @@ The dialog shows the generated HTML/JavaScript code with a **Copy Code** button.
 **Steps to embed:**
 1. Build the player: `npm run build:player`
 2. Copy `lib/player/tinyfly-player.iife.js` to your project (or load
-   `https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.129.0/cdn/tinyfly-player.iife.js`
+   `https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.130.0/cdn/tinyfly-player.iife.js`
    instead; see [Deployment](DEPLOYMENT.md))
 3. Copy the generated code into your HTML
 4. Adjust the script `src` path if needed

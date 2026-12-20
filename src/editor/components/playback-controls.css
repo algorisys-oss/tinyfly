@@ -257,3 +257,50 @@
     min-width: 60px;
   }
 }
+
+/* Loop on */
+.control-btn.active {
+  background: #4a9eff;
+  border-color: #4a9eff;
+  color: #fff;
+}
+
+.current-frame {
+  margin-left: 6px;
+  color: #888;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Play range (editor-only work area) */
+.play-range {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.range-btn {
+  padding: 2px 6px;
+  background: #2a2a2a;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  color: #ccc;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.range-btn:hover:not(:disabled) {
+  border-color: #4a9eff;
+  color: #fff;
+}
+
+.range-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.range-readout {
+  color: #4a9eff;
+  font-variant-numeric: tabular-nums;
+}

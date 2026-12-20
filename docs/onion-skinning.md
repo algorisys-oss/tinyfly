@@ -37,5 +37,9 @@ ghost's alpha before drawing the current frame at full opacity.
 
 ## Config
 
-The defaults (3 frames each side, 120 ms apart, 0.35 max opacity) are baked in for
-now. Exposing them in the UI is a possible later refinement.
+The defaults are 3 frames each side, 120 ms apart, at 0.35 opacity for the
+nearest ghost. While onion skin is on, the preview header offers the number of
+frames (1, 2, 3, 5 or 8), the spacing (40 to 500 ms) and a **Tint** checkbox:
+red ghosts before the playhead, green after. Each ghost carries `dir` (-1 or 1)
+for the tint (`onionTint(ghost, tinted)`). See
+[editor-animation-tools.md](editor-animation-tools.md#onion-skin-settings).

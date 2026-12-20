@@ -325,3 +325,14 @@
   opacity: 0.7;
   pointer-events: none;
 }
+
+/* Play range (editor-only work area) on the ruler. */
+.ruler-play-range {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(74, 158, 255, 0.18);
+  border-left: 2px solid #4a9eff;
+  border-right: 2px solid #4a9eff;
+  pointer-events: none;
+}

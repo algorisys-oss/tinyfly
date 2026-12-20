@@ -1,4 +1,5 @@
 import { createSignal } from 'solid-js'
+import type { BlendMode } from '../../adapters/blend-mode'
 import type { ChartDatum, ChartKind, ChartSeries, CodeLanguage, HairSpec, OrganicBodyOptions, LeafOutfitOptions, BeanOptions } from '../../characters'
 import type { CharacterActing } from '../utils/character-acting'
 import { createStore } from 'solid-js/store'
@@ -107,6 +108,8 @@ export interface BaseElement {
   opacity: number
   visible: boolean
   locked: boolean
+  /** How the element's colours mix with what is beneath it. Absent = normal. */
+  blendMode?: BlendMode
 }
 
 /**

@@ -213,6 +213,13 @@ names.
   for `surfaceScript` (anchors `tip:ID`, `item:ID`, `term:ID:TEXT`; edits `set`,
   `step`, `drawOn`). 3D loss surface: `lossSurface3D()` gives scene-3d JSON and
   tracks. See `docs/math.md`.
+- Editor project JSON: a pivot is `originX` / `originY` tracks in percent of
+  the box (50/50 is the centre; one key at 0 makes it constant), not a
+  field. `blendMode` (`'multiply'`, `'screen'`, … the CSS names) is a static
+  element field, not a track; leave it out for normal. Blur, glow and shadows
+  are tracks (`blur`, `glow`, `glowColor`, `shadowX`, …). `canvas.fps` only
+  sets the editor's frame readout and export default; times stay in ms. See
+  `docs/editor-animation-tools.md`.
 
 ## 3. Check
 

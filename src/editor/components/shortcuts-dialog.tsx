@@ -67,6 +67,26 @@ const shortcutCategories: ShortcutCategory[] = [
       { keys: ['Shift', 'Rotate'], description: 'Snap to 15\u00b0 increments' },
     ],
   },
+  {
+    name: 'View',
+    shortcuts: [
+      { keys: ['Ctrl', 'Wheel'], description: 'Zoom the stage at the cursor' },
+      { keys: ['Ctrl', '+'], description: 'Zoom in' },
+      { keys: ['Ctrl', '\u2212'], description: 'Zoom out' },
+      { keys: ['Ctrl', '0'], description: 'Fit the stage' },
+      { keys: ['Ctrl', '1'], description: 'Zoom to 100%' },
+      { keys: ['Space', 'Drag'], description: 'Pan the stage (or middle-drag)' },
+    ],
+  },
+  {
+    name: 'Playback',
+    shortcuts: [
+      { keys: [','], description: 'Previous frame' },
+      { keys: ['.'], description: 'Next frame' },
+      { keys: ['I'], description: 'Set the play range start at the playhead' },
+      { keys: ['O'], description: 'Set the play range end at the playhead' },
+    ],
+  },
 ]
 
 export const ShortcutsDialog: Component<ShortcutsDialogProps> = (props) => {

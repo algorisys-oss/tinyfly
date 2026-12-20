@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { onionGhostTimes } from './onion'
+import { ONION_TINT, onionGhostTimes, onionTint } from './onion'
 
 describe('onionGhostTimes', () => {
   it('samples symmetric ghosts around the playhead', () => {
@@ -27,5 +27,16 @@ describe('onionGhostTimes', () => {
   it('returns nothing for zero frames or step', () => {
     expect(onionGhostTimes(1000, 5000, { frames: 0 })).toEqual([])
     expect(onionGhostTimes(1000, 5000, { step: 0 })).toEqual([])
+  })
+
+  it('marks ghosts before and after the playhead, and tints them on request', () => {
+    const g = onionGhostTimes(1000, 5000, { frames: 1, step: 100 })
+    const before = g.find((x) => x.time === 900)!
+    const after = g.find((x) => x.time === 1100)!
+    expect(before.dir).toBe(-1)
+    expect(after.dir).toBe(1)
+    expect(onionTint(before, true)).toBe(ONION_TINT.before)
+    expect(onionTint(after, true)).toBe(ONION_TINT.after)
+    expect(onionTint(after, false)).toBeNull()
   })
 })

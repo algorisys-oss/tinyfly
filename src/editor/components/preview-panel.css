@@ -22,6 +22,46 @@
   justify-content: center;
   padding: 20px;
   min-height: 200px;
+  /* A zoomed-in stage must not spill over the panels around it. */
+  overflow: hidden;
+  position: relative;
+}
+
+.preview-container.space-held {
+  cursor: grab;
+}
+
+.preview-container.is-panning,
+.preview-container.is-panning * {
+  cursor: grabbing !important;
+}
+
+.preview-zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.preview-zoom-btn,
+.preview-zoom-label {
+  padding: 2px 6px;
+  background: transparent;
+  border: 1px solid #444;
+  border-radius: 3px;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.preview-zoom-label {
+  min-width: 44px;
+  font-variant-numeric: tabular-nums;
+}
+
+.preview-zoom-btn:hover,
+.preview-zoom-label:hover {
+  background: #333;
 }
 
 .preview-canvas {
@@ -35,7 +75,7 @@
   /* Scale the fixed 300x200 stage up to fill the preview area. The layout box
      stays 300x200, so the container keeps centering it while it renders larger.
      Pointer handlers divide client deltas by --preview-scale to stay exact. */
-  transform: scale(var(--preview-scale, 1));
+  transform: translate(var(--preview-pan-x, 0px), var(--preview-pan-y, 0px)) scale(var(--preview-scale, 1));
   transform-origin: center center;
 }
 
@@ -44,6 +84,9 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  /* Many tools: wrap onto a second row rather than squeeze labels. */
+  flex-wrap: wrap;
+  row-gap: 6px;
 }
 
 .renderer-select {
@@ -305,6 +348,7 @@
 }
 
 .preview-camera-btn {
+  white-space: nowrap;
   background: #2a2a2a;
   border: 1px solid #3a3a3a;
   border-radius: 5px;
@@ -518,4 +562,38 @@
   align-items: stretch;
   gap: 10px;
   padding: 10px;
+}
+
+/* Auto-key on: red, the usual "recording" cue, so it is hard to leave on by accident. */
+.preview-camera-btn.preview-autokey-btn.active {
+  background: #d9443a;
+  border-color: #d9443a;
+}
+
+/* Motion trail of the selected element (editor-only, never takes the pointer). */
+.preview-motion-trail {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.preview-onion-settings {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.preview-onion-settings select {
+  padding: 2px 4px;
+  font-size: 11px;
+}
+
+.preview-onion-settings label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
 }

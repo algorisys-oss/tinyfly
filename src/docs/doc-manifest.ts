@@ -83,6 +83,12 @@ export const DOCS: DocEntry[] = [
     section: 'Editor features',
   },
   {
+    id: 'editor-animation-tools',
+    title: 'Editor Animation Tools',
+    summary: 'View zoom and pan, auto-key, motion trails, pivots, blend modes and effects, frame stepping, loop and play range, audio waveforms, path-to-path morph and SVG import.',
+    section: 'Editor features',
+  },
+  {
     id: 'onion-skinning',
     title: 'Onion Skinning',
     summary: 'Ghost frames before and after the playhead for judging arcs and easing.',

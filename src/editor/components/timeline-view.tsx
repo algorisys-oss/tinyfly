@@ -1,4 +1,5 @@
 import { For, Show, createMemo, createSignal, createEffect, onCleanup } from 'solid-js'
+import { TimelineAudio, type AudioClip } from './timeline-audio'
 import { trackPropertyLabel } from '../utils/track-labels'
 import type { Component } from 'solid-js'
 import type { EditorStore } from '../stores/editor-store'
@@ -12,6 +13,8 @@ interface TimelineViewProps {
   store: EditorStore
   /** The music's beats (from an audio element's tempo): drawn behind the tracks, and keyframes snap to them */
   beatGrid?: BeatGrid | null
+  /** The scene's audio clips: each gets a waveform lane under the ruler */
+  audioClips?: AudioClip[]
 }
 
 /** A dragged keyframe this close to a beat (px) lands on it; hold Alt to place it freely. */
@@ -310,6 +313,19 @@ export const TimelineView: Component<TimelineViewProps> = (props) => {
             pixelsPerMs={pixelsPerMs()}
             scrollPosition={props.store.state.scrollPosition}
           />
+          {/* Play range (editor-only work area). */}
+          <Show when={props.store.playRange()}>
+            {(range) => (
+              <div
+                class="ruler-play-range"
+                style={{
+                  left: `${timeToX(range().start) - props.store.state.scrollPosition}px`,
+                  width: `${timeToX(range().end - range().start)}px`,
+                }}
+                title={`Play range ${(range().start / 1000).toFixed(2)}s – ${(range().end / 1000).toFixed(2)}s`}
+              />
+            )}
+          </Show>
           {/* End of the scene — nothing past this line plays or exports. */}
           <div
             class="scene-end-marker"
@@ -323,6 +339,14 @@ export const TimelineView: Component<TimelineViewProps> = (props) => {
           />
         </div>
       </div>
+
+      {/* Audio waveforms */}
+      <TimelineAudio
+        clips={props.audioClips ?? []}
+        pixelsPerMs={pixelsPerMs()}
+        scrollPosition={props.store.state.scrollPosition}
+        onSeek={(t) => props.store.seek(t)}
+      />
 
       {/* Steps (markers) */}
       <TimelineSteps store={props.store} timeToX={timeToX} xToTime={xToTime} />

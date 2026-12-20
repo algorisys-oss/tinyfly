@@ -1,3 +1,4 @@
+import { cssBlendFor } from '../../adapters/blend-mode'
 import type {
   SceneElement,
   RectElement,
@@ -34,6 +35,9 @@ export function generateElementStyle(element: SceneElement): string {
   if (element.rotation !== 0) {
     styles.push(`transform: rotate(${element.rotation}deg)`)
   }
+
+  const blend = cssBlendFor(element.blendMode)
+  if (blend) styles.push(`mix-blend-mode: ${blend}`)
 
   switch (element.type) {
     case 'rect': {

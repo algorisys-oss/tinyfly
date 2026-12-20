@@ -1,4 +1,7 @@
 import { createMemo, createSignal, createEffect, on, untrack, Show, For } from 'solid-js'
+import { PIVOT_PRESETS, pivotTracks } from '../utils/pivot'
+import { BLEND_MODES, type BlendMode } from '../../adapters/blend-mode'
+import { fitPathToBox } from '../utils/path-scale'
 import type { Component } from 'solid-js'
 import type { EditorStore } from '../stores/editor-store'
 import type { ProjectStore } from '../stores/project-store'
@@ -209,11 +212,62 @@ export const PropertyPanel: Component<PropertyPanelProps> = (props) => {
     props.store.keyValuesAtPlayhead(element.name, { [property]: value })
   }
 
+  // Effects: blur / brightness / glow / drop shadow. Like 3D, they have no
+  // static value on the element: setting one keys it at the playhead, and the
+  // shared filter pipeline (adapters/filter-utils.ts) draws it in every renderer.
+  const EFFECT_NUMBER_FIELDS = [
+    { property: 'blur', label: 'Blur', step: 1, placeholder: '0', hint: 'Gaussian blur radius, px' },
+    { property: 'brightness', label: 'Brightness', step: 0.1, placeholder: '1', hint: 'Multiplier: 1 is unchanged, 0 is black, 2 is twice as bright' },
+    { property: 'glow', label: 'Glow', step: 1, placeholder: '0', hint: 'Glow radius, px' },
+    { property: 'shadowX', label: 'Shadow X', step: 1, placeholder: '0', hint: 'Drop shadow offset across, px' },
+    { property: 'shadowY', label: 'Shadow Y', step: 1, placeholder: '0', hint: 'Drop shadow offset down, px' },
+    { property: 'shadowBlur', label: 'Shadow blur', step: 1, placeholder: '0', hint: 'Drop shadow softness, px' },
+  ] as const
+  const EFFECT_COLOR_FIELDS = [
+    { property: 'glowColor', label: 'Glow colour', fallback: '#ffffff' },
+    { property: 'shadowColor', label: 'Shadow colour', fallback: '#000000' },
+  ] as const
+  const textAtPlayhead = (element: SceneElement, property: string): string | undefined => {
+    props.store.timelineVersion()
+    const value = props.store.state.timeline?.getStateAtTime(props.store.currentTime())?.values.get(element.name)?.get(property)
+    return typeof value === 'string' ? value : undefined
+  }
+  const keyColor = (element: SceneElement, property: string, value: string) => {
+    if (value) props.store.keyValuesAtPlayhead(element.name, { [property]: value })
+  }
+
+  // Pivot: the point the element rotates and scales about (constant originX/Y tracks).
+  const pivotOf = (element: SceneElement) => ({
+    x: value3d(element, 'originX') ?? 50,
+    y: value3d(element, 'originY') ?? 50,
+  })
+  const setPivot = (element: SceneElement, pivot: { x: number; y: number }) => {
+    if (!Number.isFinite(pivot.x) || !Number.isFinite(pivot.y)) return
+    props.store.replaceTracks(element.name, pivotTracks(pivot))
+  }
+
   // Shape-morph target (the end shape a path tweens into).
   const [morphKind, setMorphKind] = createSignal<PolyStarKind>('star')
   const [morphPoints, setMorphPoints] = createSignal(5)
   const [morphInner, setMorphInner] = createSignal(0.5)
+  // Morph into another path element's shape (optionally fitted to this box).
+  const [morphFromPath, setMorphFromPath] = createSignal(false)
+  const [morphPathId, setMorphPathId] = createSignal<string | null>(null)
+  const [morphFit, setMorphFit] = createSignal(true)
+  const otherPaths = (element: PathElement) =>
+    props.sceneStore.elements().filter((el): el is PathElement => el.type === 'path' && el.id !== element.id && !!(el as PathElement).d)
+  const morphTargetPath = (element: PathElement) => {
+    const paths = otherPaths(element)
+    return paths.find((p) => p.id === morphPathId()) ?? paths[0]
+  }
   const createShapeMorph = (element: PathElement) => {
+    if (morphFromPath()) {
+      const target = morphTargetPath(element)
+      if (!target) return
+      const toD = morphFit() ? fitPathToBox(target.d, target, element) : target.d
+      props.store.addShapeMorph(element.name, element.d, toD)
+      return
+    }
     const toD = polyStarPath(
       { kind: morphKind(), points: morphPoints(), innerRatio: morphInner() },
       element.width,
@@ -2569,11 +2623,32 @@ export const PropertyPanel: Component<PropertyPanelProps> = (props) => {
         >
           <div class="property-row">
             <label>Morph to</label>
-            <select value={morphKind()} onChange={(e) => setMorphKind(e.currentTarget.value as PolyStarKind)}>
+            <select
+              value={morphFromPath() ? 'path' : morphKind()}
+              onChange={(e) => {
+                const value = e.currentTarget.value
+                setMorphFromPath(value === 'path')
+                if (value !== 'path') setMorphKind(value as PolyStarKind)
+              }}
+            >
               <option value="polygon">Polygon</option>
               <option value="star">Star</option>
+              <option value="path" disabled={otherPaths(element).length === 0}>Another path…</option>
             </select>
           </div>
+          <Show when={morphFromPath()}>
+            <div class="property-row">
+              <label>Path</label>
+              <select value={morphTargetPath(element)?.id ?? ''} onChange={(e) => setMorphPathId(e.currentTarget.value)}>
+                <For each={otherPaths(element)}>{(p) => <option value={p.id}>{p.name}</option>}</For>
+              </select>
+            </div>
+            <div class="property-row">
+              <label title="Scale the target into this shape's box; off keeps its drawn size">Fit box</label>
+              <input type="checkbox" checked={morphFit()} onChange={(e) => setMorphFit(e.currentTarget.checked)} />
+            </div>
+          </Show>
+          <Show when={!morphFromPath()}>
           <div class="property-row">
             <label>{morphKind() === 'star' ? 'Points' : 'Sides'}</label>
             <input
@@ -2598,12 +2673,16 @@ export const PropertyPanel: Component<PropertyPanelProps> = (props) => {
               />
             </div>
           </Show>
+          </Show>
           <div class="property-actions">
             <button type="button" class="secondary-button" onClick={() => createShapeMorph(element)}>
               Create shape morph →
             </button>
           </div>
-          <p class="property-hint">Tweens the current shape into the target across the timeline. Play to see it.</p>
+          <p class="property-hint">
+            Tweens the current shape into the target across the timeline. Play to see it. Draw the target
+            with the ✒️ Pen, then hide it.
+          </p>
         </Show>
       </div>
 
@@ -3152,6 +3231,45 @@ export const PropertyPanel: Component<PropertyPanelProps> = (props) => {
                   </For>
                   <p class="property-hint">Typing a value keys it at the playhead. Move the playhead and type another to animate it.</p>
                 </div>
+                <div class="property-section">
+                  <h4>Pivot</h4>
+                  <div class="property-row" title="The point this element rotates and scales about">
+                    <label>Point</label>
+                    <div class="pivot-grid" role="group" aria-label="Pivot point">
+                      <For each={PIVOT_PRESETS}>
+                        {(preset) => (
+                          <button
+                            type="button"
+                            class="pivot-cell"
+                            classList={{ active: pivotOf(element()).x === preset.x && pivotOf(element()).y === preset.y }}
+                            onClick={() => setPivot(element(), preset)}
+                            title={`Pivot at ${preset.x}% / ${preset.y}%`}
+                            aria-label={`Pivot at ${preset.x}% across, ${preset.y}% down`}
+                          />
+                        )}
+                      </For>
+                    </div>
+                  </div>
+                  <div class="property-row">
+                    <label>Pivot X %</label>
+                    <input
+                      type="number"
+                      step="5"
+                      value={pivotOf(element()).x}
+                      onChange={(e) => setPivot(element(), { x: Number(e.currentTarget.value), y: pivotOf(element()).y })}
+                    />
+                  </div>
+                  <div class="property-row">
+                    <label>Pivot Y %</label>
+                    <input
+                      type="number"
+                      step="5"
+                      value={pivotOf(element()).y}
+                      onChange={(e) => setPivot(element(), { x: pivotOf(element()).x, y: Number(e.currentTarget.value) })}
+                    />
+                  </div>
+                  <p class="property-hint">Rotation and scale turn about this point (shown as a crosshair on the stage). Centre is the default.</p>
+                </div>
               </Show>
 
               {/* Line and arrow elements have opacity at bottom of their properties */}
@@ -3171,6 +3289,54 @@ export const PropertyPanel: Component<PropertyPanelProps> = (props) => {
                   </div>
                 </div>
               </Show>
+
+              {/* Blend mode (static) and effects (keyed at the playhead), for every element type. */}
+              <div class="property-section">
+                <h4>Blend &amp; Effects</h4>
+                <div class="property-row" title="How this element's colours mix with what is beneath it">
+                  <label>Blend</label>
+                  <select
+                    value={element().blendMode ?? 'normal'}
+                    onChange={(e) => {
+                      const mode = e.currentTarget.value as BlendMode
+                      props.sceneStore.updateElement(element().id, { blendMode: mode === 'normal' ? undefined : mode })
+                    }}
+                  >
+                    <For each={BLEND_MODES}>{(mode) => <option value={mode}>{mode}</option>}</For>
+                  </select>
+                </div>
+                <For each={EFFECT_NUMBER_FIELDS}>
+                  {(field) => (
+                    <div class="property-row" title={field.hint}>
+                      <label>{field.label}</label>
+                      <input
+                        type="number"
+                        step={field.step}
+                        min={field.property === 'shadowX' || field.property === 'shadowY' ? undefined : 0}
+                        placeholder={field.placeholder}
+                        value={value3d(element(), field.property) ?? ''}
+                        onChange={(e) => key3d(element(), field.property, e.currentTarget.value)}
+                      />
+                    </div>
+                  )}
+                </For>
+                <For each={EFFECT_COLOR_FIELDS}>
+                  {(field) => (
+                    <div class="property-row">
+                      <label>{field.label}</label>
+                      <input
+                        type="color"
+                        value={textAtPlayhead(element(), field.property) ?? field.fallback}
+                        onChange={(e) => keyColor(element(), field.property, e.currentTarget.value)}
+                      />
+                    </div>
+                  )}
+                </For>
+                <p class="property-hint">
+                  Blend applies all the time. Effects key at the playhead, like 3D: move the playhead and set another
+                  value to animate them.
+                </p>
+              </div>
 
               {/* Type-specific properties */}
               {/* Keyed on id + type and rendered untracked: fields update in place (see liveElement) */}

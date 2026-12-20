@@ -612,3 +612,33 @@
   padding: 0 6px;
   font-size: 11px;
 }
+
+/* Pivot picker: a 3×3 grid of points on a box. */
+.pivot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 16px);
+  grid-template-rows: repeat(3, 16px);
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #444;
+  border-radius: 3px;
+}
+
+.pivot-cell {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid #555;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pivot-cell:hover {
+  border-color: #4a9eff;
+}
+
+.pivot-cell.active {
+  background: #4a9eff;
+  border-color: #4a9eff;
+}

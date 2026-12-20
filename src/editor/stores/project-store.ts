@@ -18,6 +18,11 @@ export interface ProjectCanvas {
    * background for raster exports, so what you see is what you export.
    */
   background: string
+  /**
+   * Frame rate the editor steps by and shows frames at, and the default for
+   * frame-based exports. Optional: absent means 30. Timing stays in ms.
+   */
+  fps?: number
 }
 
 /**
@@ -63,6 +68,8 @@ function normalizeCanvas(canvas: unknown): ProjectCanvas {
     width: source.width ?? DEFAULT_CANVAS.width,
     height: source.height ?? DEFAULT_CANVAS.height,
     background: source.background ?? DEFAULT_CANVAS_BACKGROUND,
+    // Kept only when set, so projects without it serialize exactly as before.
+    ...(typeof source.fps === 'number' && source.fps > 0 ? { fps: source.fps } : {}),
   }
 }
 

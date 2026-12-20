@@ -1,4 +1,5 @@
-import { createSignal, createMemo, Show, For } from 'solid-js'
+import { createSignal, createMemo, createEffect, on, Show, For } from 'solid-js'
+import { normalizeFps } from '../utils/playback-range'
 import type { Component } from 'solid-js'
 import type { EditorStore } from '../stores/editor-store'
 import type { SceneStore } from '../stores/scene-store'
@@ -55,7 +56,11 @@ export const ExportDialog: Component<ExportDialogProps> = (props) => {
   // Shared raster settings. Exporting at 2x and letting the player downscale
   // keeps text and edges crisp, which a 1x export visibly loses.
   const [scale, setScale] = createSignal(2)
-  const [fps, setFps] = createSignal(30)
+  const [fps, setFps] = createSignal(normalizeFps(props.projectStore.currentProject().canvas.fps))
+  // Each time the dialog opens, start from the project's frame rate (30 when unset).
+  createEffect(on(() => props.isOpen, (open) => {
+    if (open) setFps(normalizeFps(props.projectStore.currentProject().canvas.fps))
+  }, { defer: true }))
   const [transparent, setTransparent] = createSignal(false)
   const canvasSize = () => props.projectStore.currentProject().canvas
   // Null until the user picks a colour, so the artboard background is followed

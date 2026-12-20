@@ -2,7 +2,8 @@ import { createSignal, Show, onCleanup } from 'solid-js'
 import type { Component } from 'solid-js'
 import type { EditorStore } from '../stores/editor-store'
 import type { ProjectStore } from '../stores/project-store'
-import type { SceneStore } from '../stores/scene-store'
+import type { SceneElement, SceneStore } from '../stores/scene-store'
+import { importSvg, placeOnArtboard, uniqueName } from '../utils/svg-import'
 import { copyText } from '../../examples/copy-code-button'
 import { serializeTimeline } from '../../engine'
 import { toAnimationDocument } from '../utils/animation-document'
@@ -141,6 +142,55 @@ export const Toolbar: Component<ToolbarProps> = (props) => {
     fileInputRef?.click()
   }
 
+  // SVG import: each shape in the file becomes an editable path element,
+  // fitted onto the artboard. One undo step; the new paths end up selected.
+  let svgInputRef: HTMLInputElement | undefined
+  const handleSvgFileChange = async (e: Event) => {
+    const input = e.target as HTMLInputElement
+    const file = input.files?.[0]
+    input.value = ''
+    if (!file || !props.sceneStore || !props.projectStore) return
+    const sceneStore = props.sceneStore
+    try {
+      const { shapes, skipped } = importSvg(await file.text(), new DOMParser())
+      if (shapes.length === 0) {
+        alert('No shapes found in this SVG. Text, images and <use> references are not imported.')
+        return
+      }
+      const canvas = props.projectStore.currentProject().canvas
+      const placed = placeOnArtboard(shapes, canvas)
+      const taken = new Set(sceneStore.elements().map((el) => el.name))
+      const ids: string[] = []
+      sceneStore.beginInteraction()
+      try {
+        for (const shape of placed) {
+          const element = sceneStore.addElement('path', {
+            name: uniqueName(shape.name, taken),
+            x: shape.x,
+            y: shape.y,
+            width: shape.width,
+            height: shape.height,
+            d: shape.d,
+            closed: shape.closed,
+            fill: shape.fill,
+            stroke: shape.stroke,
+            strokeWidth: shape.strokeWidth,
+            opacity: shape.opacity,
+          } as Partial<SceneElement>)
+          ids.push(element.id)
+        }
+      } finally {
+        sceneStore.endInteraction()
+      }
+      sceneStore.selectElements(ids)
+      if (skipped > 0) {
+        alert(`Imported ${placed.length} shape${placed.length === 1 ? '' : 's'}. ${skipped} item${skipped === 1 ? ' was' : 's were'} skipped (text, images, <use> references).`)
+      }
+    } catch {
+      alert('Failed to import the SVG. Please check the file.')
+    }
+  }
+
   const handleFileChange = async (e: Event) => {
     const input = e.target as HTMLInputElement
     const file = input.files?.[0]
@@ -218,6 +268,13 @@ export const Toolbar: Component<ToolbarProps> = (props) => {
         type="file"
         accept=".json"
         onChange={handleFileChange}
+        style={{ display: 'none' }}
+      />
+      <input
+        ref={svgInputRef}
+        type="file"
+        accept=".svg,image/svg+xml"
+        onChange={handleSvgFileChange}
         style={{ display: 'none' }}
       />
 
@@ -364,6 +421,14 @@ export const Toolbar: Component<ToolbarProps> = (props) => {
               onClick={() => { handleImportClick(); setShowMore(false) }}
             >
               Import JSON…
+            </button>
+            <button
+              class="toolbar-more-item"
+              disabled={!props.sceneStore || !props.projectStore}
+              onClick={() => { svgInputRef?.click(); setShowMore(false) }}
+              title="Import an SVG drawing: each shape becomes an editable path"
+            >
+              Import SVG…
             </button>
             <button
               class="toolbar-more-item"

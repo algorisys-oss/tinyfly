@@ -1,4 +1,5 @@
-import { createSignal, Show } from 'solid-js'
+import { createSignal, For, Show } from 'solid-js'
+import { DEFAULT_FPS, FPS_CHOICES, normalizeFps } from '../utils/playback-range'
 import type { Component } from 'solid-js'
 import type { ProjectStore } from '../stores/project-store'
 import { DEFAULT_CANVAS_BACKGROUND } from '../stores/project-store'
@@ -26,6 +27,7 @@ export const ProjectSettingsDialog: Component<ProjectSettingsDialogProps> = (pro
   const [width, setWidth] = createSignal(300)
   const [height, setHeight] = createSignal(200)
   const [background, setBackground] = createSignal(DEFAULT_CANVAS_BACKGROUND)
+  const [fps, setFps] = createSignal(DEFAULT_FPS)
 
   // Reset form when dialog opens
   const resetForm = () => {
@@ -34,6 +36,7 @@ export const ProjectSettingsDialog: Component<ProjectSettingsDialogProps> = (pro
     setWidth(project.canvas.width)
     setHeight(project.canvas.height)
     setBackground(project.canvas.background)
+    setFps(normalizeFps(project.canvas.fps))
   }
 
   const handleSave = () => {
@@ -45,6 +48,7 @@ export const ProjectSettingsDialog: Component<ProjectSettingsDialogProps> = (pro
       width: width(),
       height: height(),
       background: background(),
+      fps: fps(),
     })
     props.onClose()
   }
@@ -154,6 +158,24 @@ export const ProjectSettingsDialog: Component<ProjectSettingsDialogProps> = (pro
                 <p class="settings-hint">
                   Used for the preview artboard and as the default background when
                   exporting to GIF, WebP, or MP4.
+                </p>
+              </div>
+
+              <div class="settings-section">
+                <label class="settings-label">Frame rate</label>
+                <div class="settings-dimensions">
+                  <select
+                    class="settings-input settings-input-small"
+                    value={fps()}
+                    onChange={(e) => setFps(Number(e.currentTarget.value))}
+                    aria-label="Frame rate"
+                  >
+                    <For each={FPS_CHOICES}>{(rate) => <option value={rate}>{rate} fps</option>}</For>
+                  </select>
+                </div>
+                <p class="settings-hint">
+                  Frame stepping (, and .) and the frame readout use this rate, and video exports start from it.
+                  Animation timing stays in milliseconds, so changing it never moves a keyframe.
                 </p>
               </div>
 

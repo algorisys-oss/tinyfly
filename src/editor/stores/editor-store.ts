@@ -1,5 +1,6 @@
 import { createSignal, createMemo } from 'solid-js'
 import { createStore } from 'solid-js/store'
+import { DEFAULT_FPS, afterTick, clampRange, normalizeFps, playStart, stepFrame, type PlayRange } from '../utils/playback-range'
 import {
   Timeline,
   createTrack,
@@ -106,6 +107,11 @@ export function createEditorStore() {
   const [state, setState] = createStore<EditorState>({ ...initialState })
   const [currentTime, setCurrentTime] = createSignal(0)
   const [isPlaying, setIsPlaying] = createSignal(false)
+  // Editor-only playback settings (never in the animation JSON): the frame rate
+  // used for frame stepping, a play range (work area), and loop playback.
+  const [fps, setFpsSignal] = createSignal(DEFAULT_FPS)
+  const [playRange, setPlayRangeSignal] = createSignal<PlayRange | null>(null)
+  const [loopPlayback, setLoopPlayback] = createSignal(false)
   // Version counter to force reactivity on timeline mutations
   const [timelineVersion, setTimelineVersion] = createSignal(0)
 
@@ -202,6 +208,7 @@ export function createEditorStore() {
   function createNewTimeline(id: string, name?: string, config?: TimelineConfig) {
     const timeline = new Timeline({ id, name, config })
     setState('timeline', timeline)
+    setPlayRangeSignal(null) // a range belongs to the scene it was set on
     setState('selectedTrackId', null)
     setState('selectedKeyframeIndex', null)
     bumpVersion()
@@ -211,6 +218,7 @@ export function createEditorStore() {
   // Load an existing timeline
   function loadTimeline(timeline: Timeline) {
     setState('timeline', timeline)
+    setPlayRangeSignal(null) // a range belongs to the scene it was set on
     setState('selectedTrackId', null)
     setState('selectedKeyframeIndex', null)
     bumpVersion()
@@ -570,16 +578,20 @@ export function createEditorStore() {
    * `before` gives a new track its keyframes before this one (the value it
    * held at earlier keys), so starting to animate a property at a later time
    * does not change how it looked earlier.
+   *
+   * `record: false` skips the undo snapshot, for a gesture (an auto-key drag)
+   * that took one when it started and keys on every pointer move.
    */
   function keyValuesAtPlayhead(
     target: string,
     values: Record<string, AnimatableValue>,
-    before?: (property: string, time: number) => Keyframe[]
+    before?: (property: string, time: number) => Keyframe[],
+    record = true
   ): void {
     if (!state.timeline) return
     const entries = Object.entries(values)
     if (entries.length === 0) return
-    pushHistory()
+    if (record) pushHistory()
     const t = Math.round(currentTime())
     const stamp = Date.now()
     entries.forEach(([property, value], i) => {
@@ -1102,8 +1114,35 @@ export function createEditorStore() {
   // Playback controls
   function play() {
     if (!state.timeline) return
+    // With a play range, start inside it (the timeline handles "at the end" itself).
+    if (playRange()) seek(playStart(currentTime(), state.timeline.duration, playRange()))
     state.timeline.play()
     setIsPlaying(true)
+  }
+
+  /** Editor frame rate for frame stepping and the frame readout. */
+  function setFps(value: number) {
+    setFpsSignal(normalizeFps(value))
+  }
+
+  /** Step whole frames at the editor frame rate (pauses first). */
+  function stepFrames(direction: number) {
+    if (!state.timeline) return
+    if (isPlaying()) pause()
+    seek(stepFrame(currentTime(), fps(), direction, state.timeline.duration))
+  }
+
+  /** Set or clear the play range (editor-only work area), clamped to the scene. */
+  function setPlayRange(range: PlayRange | null) {
+    setPlayRangeSignal(state.timeline ? clampRange(range, state.timeline.duration) : null)
+  }
+
+  /** Set one end of the play range at the playhead, keeping the other end. */
+  function setPlayRangeEdge(edge: 'start' | 'end') {
+    if (!state.timeline) return
+    const t = currentTime()
+    const current = playRange() ?? { start: 0, end: state.timeline.duration }
+    setPlayRange(edge === 'start' ? { start: t, end: current.end } : { start: current.start, end: t })
   }
 
   function pause() {
@@ -1143,6 +1182,20 @@ export function createEditorStore() {
   function tick(delta: number) {
     if (!state.timeline) return
     state.timeline.tick(delta)
+
+    // Play range / loop (editor-only): keep the playhead in the work area.
+    if (isPlaying() && (playRange() || loopPlayback())) {
+      const ended = state.timeline.playbackState !== 'playing'
+      const next = afterTick(state.timeline.currentTime, ended, state.timeline.duration, playRange(), loopPlayback())
+      if (next.wrapped) {
+        state.timeline.seek(next.time)
+        if (ended) state.timeline.play()
+      } else if (next.stop && playRange()) {
+        state.timeline.seek(next.time)
+        state.timeline.pause()
+      }
+    }
+
     setCurrentTime(state.timeline.currentTime)
 
     // Sync isPlaying with timeline's actual state (handles animation end)
@@ -1375,6 +1428,16 @@ export function createEditorStore() {
     state,
     currentTime,
     isPlaying,
+
+    // Editor-only playback settings
+    fps,
+    setFps,
+    stepFrames,
+    playRange,
+    setPlayRange,
+    setPlayRangeEdge,
+    loopPlayback,
+    setLoopPlayback,
 
     // Computed
     duration,

@@ -27,6 +27,8 @@ export function sceneElementToCanvasTarget(element: SceneElement): CanvasTarget 
     y: element.y,
     opacity: element.opacity,
     rotate: element.rotation,
+    // Only set when chosen, so targets for unblended elements stay as they were.
+    ...(element.blendMode && element.blendMode !== 'normal' ? { blendMode: element.blendMode } : {}),
   }
 
   switch (element.type) {

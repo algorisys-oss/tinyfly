@@ -2,6 +2,7 @@ import { createMemo, createSignal, onMount, onCleanup, Show } from 'solid-js'
 import type { Component } from 'solid-js'
 import { MIN_DURATION_MS } from '../stores/editor-store'
 import type { EditorStore } from '../stores/editor-store'
+import { frameAt } from '../utils/playback-range'
 import './playback-controls.css'
 
 interface PlaybackControlsProps {
@@ -71,6 +72,16 @@ export const PlaybackControls: Component<PlaybackControlsProps> = (props) => {
       if (e.key === 'm' || e.key === 'M') {
         e.preventDefault()
         props.store.addMarker()
+        return
+      }
+      if (e.key === ',' || e.key === '.') {
+        e.preventDefault()
+        props.store.stepFrames(e.key === '.' ? 1 : -1)
+        return
+      }
+      if (e.key === 'i' || e.key === 'I' || e.key === 'o' || e.key === 'O') {
+        e.preventDefault()
+        props.store.setPlayRangeEdge(e.key.toLowerCase() === 'i' ? 'start' : 'end')
         return
       }
       if (e.key === '[' || e.key === ']') {
@@ -155,6 +166,35 @@ export const PlaybackControls: Component<PlaybackControlsProps> = (props) => {
           <span class="play-icon">{props.store.isPlaying() ? '❚❚' : '▶'}</span>
         </button>
 
+        <button
+          class="control-btn"
+          onClick={() => props.store.stepFrames(-1)}
+          title="Previous frame (,)"
+          aria-label="Previous frame"
+          disabled={!props.store.state.timeline}
+        >
+          ◂|
+        </button>
+        <button
+          class="control-btn"
+          onClick={() => props.store.stepFrames(1)}
+          title="Next frame (.)"
+          aria-label="Next frame"
+          disabled={!props.store.state.timeline}
+        >
+          |▸
+        </button>
+        <button
+          class="control-btn"
+          classList={{ active: props.store.loopPlayback() }}
+          onClick={() => props.store.setLoopPlayback(!props.store.loopPlayback())}
+          title="Loop playback in the editor (the whole scene, or the play range)"
+          aria-label="Loop playback"
+          aria-pressed={props.store.loopPlayback()}
+        >
+          🔁
+        </button>
+
         <Show when={props.store.markers().length > 0}>
           <button
             class="control-btn"
@@ -183,6 +223,9 @@ export const PlaybackControls: Component<PlaybackControlsProps> = (props) => {
 
       <div class="time-display">
         <span class="current-time">{currentTimeFormatted()}</span>
+        <span class="current-frame" title={`Frame at ${props.store.fps()} fps`}>
+          f{frameAt(props.store.currentTime(), props.store.fps())}
+        </span>
         <span class="time-separator">/</span>
         <input
           type="number"
@@ -205,6 +248,27 @@ export const PlaybackControls: Component<PlaybackControlsProps> = (props) => {
           >
             Fit
           </button>
+        </Show>
+      </div>
+
+      <div class="play-range" title="Play range (editor only): playback stays between In and Out. Keys: I / O">
+        <button class="range-btn" onClick={() => props.store.setPlayRangeEdge('start')} disabled={!props.store.state.timeline}>
+          In
+        </button>
+        <button class="range-btn" onClick={() => props.store.setPlayRangeEdge('end')} disabled={!props.store.state.timeline}>
+          Out
+        </button>
+        <Show when={props.store.playRange()}>
+          {(range) => (
+            <>
+              <span class="range-readout">
+                {formatTime(range().start)}–{formatTime(range().end)}
+              </span>
+              <button class="range-btn" onClick={() => props.store.setPlayRange(null)} title="Clear the play range" aria-label="Clear play range">
+                ✕
+              </button>
+            </>
+          )}
         </Show>
       </div>
 

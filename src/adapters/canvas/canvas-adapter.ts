@@ -1,4 +1,5 @@
 import type { TargetAbout } from './target-properties'
+import { canvasCompositeFor, type BlendMode } from '../blend-mode'
 import type { AnimationState, AnimatableValue } from '../../engine/types'
 import { composeFilter } from '../filter-utils'
 import { shineStops } from '../shine-utils'
@@ -55,6 +56,8 @@ export interface CanvasTargetBase {
   x: number
   y: number
   opacity?: number
+  /** How this target's colours mix with what is beneath it (CSS mix-blend-mode names). Default: normal. */
+  blendMode?: BlendMode
   rotate?: number
   rotateX?: number
   rotateY?: number
@@ -367,6 +370,10 @@ export class CanvasAdapter {
     if (target.opacity !== undefined) {
       ctx.globalAlpha = target.opacity
     }
+
+    // Blend with what is already drawn (normal leaves source-over as it is).
+    const composite = canvasCompositeFor(target.blendMode)
+    if (composite) ctx.globalCompositeOperation = composite
 
     // 3D: the CSS matrix, exact as a 2D transform without perspective, through
     // a mesh of triangles with it (see transform-3d.ts).

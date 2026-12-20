@@ -1,4 +1,5 @@
 import { onMount, onCleanup, createSignal, createEffect, createResource, Show } from 'solid-js'
+import { normalizeFps } from './utils/playback-range'
 import { BrandMark } from '../components/brand-mark'
 import type { Component } from 'solid-js'
 import {
@@ -23,6 +24,7 @@ import {
   AISettingsDialog,
 } from './components'
 import { createEditorStore, createProjectStore, createSceneStore, createOnboardingStore } from './stores'
+import type { AudioElement } from './stores/scene-store'
 import type { ProjectBackend } from './stores/project-store'
 import { openIndexedDbBackend } from './stores/project-persistence'
 import { renderSceneThumbnail } from './utils/scene-thumbnail'
@@ -64,6 +66,9 @@ const EditorInner: Component<EditorInnerProps> = (props) => {
   // Backstop: if the project changes by any path (e.g. the toolbar "New" button,
   // which bypasses the editor's own flows) while a symbol is open, drop back to
   // scene editing so we never write to a symbol from the wrong project.
+  // The project's frame rate drives frame stepping and the frame readout.
+  createEffect(() => store.setFps(normalizeFps(projectStore.currentProject().canvas.fps)))
+
   let lastProjectId = projectStore.currentProject().id
   createEffect(() => {
     const id = projectStore.currentProject().id
@@ -783,6 +788,9 @@ const EditorInner: Component<EditorInnerProps> = (props) => {
             <TimelinePanel
               store={store}
               beatGrid={beatGridOf(sceneStore.state.elements)}
+              audioClips={sceneStore.state.elements
+                .filter((el): el is AudioElement => el.type === 'audio' && !!(el as AudioElement).src)
+                .map((el) => ({ id: el.id, name: el.name, src: el.src, startTime: el.startTime ?? 0, loop: el.loop, muted: el.muted }))}
               expanded={timelineExpanded()}
               onToggleExpand={toggleTimelineExpand}
             />

@@ -252,6 +252,21 @@ describe('camera', () => {
     expect(kfs(track('turn'))).toHaveLength(1)
   })
 
+  it('keyValuesAtPlayhead with record=false joins the undo step a gesture already took (auto-key drag)', () => {
+    const store = createEditorStore()
+    store.createNewTimeline('tl', 'Drag', { duration: 2000 })
+    store.seek(500)
+    // A drag: the first move records, later moves overwrite the same key.
+    store.keyValuesAtPlayhead('Box', { x: 10 }, (_p, time) => [{ time: 0, value: 0 }, { time, value: 0 }])
+    store.keyValuesAtPlayhead('Box', { x: 20 }, undefined, false)
+    store.keyValuesAtPlayhead('Box', { x: 30 }, undefined, false)
+    const track = rawTracks(store).find((t) => t.target === 'Box' && t.property === 'x')!
+    expect(kfs(track).map((k) => [k.time, k.value])).toEqual([[0, 0], [500, 30]])
+    // One undo removes the whole gesture.
+    store.undo()
+    expect(rawTracks(store).some((t) => t.target === 'Box')).toBe(false)
+  })
+
   it('replaceTracks removes a property given no keyframes, and can skip its own undo snapshot', () => {
     const store = createEditorStore()
     store.createNewTimeline('tl', 'Acting', { duration: 2000 })

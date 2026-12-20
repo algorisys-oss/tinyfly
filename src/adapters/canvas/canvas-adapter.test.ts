@@ -259,6 +259,23 @@ describe('CanvasAdapter', () => {
       expect(mockCtx.globalAlpha).toBe(0.5)
     })
 
+    it('should apply a blend mode as the composite operation, and leave normal alone', () => {
+      const ops: string[] = []
+      ;(mockCtx as unknown as { fill: () => void }).fill = vi.fn(() => {
+        ops.push((mockCtx as unknown as { globalCompositeOperation?: string }).globalCompositeOperation ?? 'unset')
+      })
+      adapter.registerTarget('a', { type: 'rect', x: 0, y: 0, width: 10, height: 10, fillStyle: '#f00', blendMode: 'multiply' })
+      adapter.render(mockCtx)
+      expect(ops).toEqual(['multiply'])
+
+      ops.length = 0
+      const plain = new CanvasAdapter()
+      ;(mockCtx as unknown as { globalCompositeOperation?: string }).globalCompositeOperation = undefined
+      plain.registerTarget('b', { type: 'rect', x: 0, y: 0, width: 10, height: 10, fillStyle: '#f00', blendMode: 'normal' })
+      plain.render(mockCtx)
+      expect(ops).toEqual(['unset'])
+    })
+
     it('should apply transforms', () => {
       adapter.registerTarget('box', {
         type: 'rect',

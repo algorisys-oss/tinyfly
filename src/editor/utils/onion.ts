@@ -9,6 +9,8 @@ export interface OnionGhost {
   time: number
   /** Draw opacity for this ghost (0..1), brightest nearest the playhead. */
   alpha: number
+  /** -1 for a ghost before the playhead, 1 for one after (for a before/after tint). */
+  dir: -1 | 1
 }
 
 export interface OnionOptions {
@@ -38,8 +40,21 @@ export function onionGhostTimes(now: number, duration: number, opts?: OnionOptio
     for (const dir of [-1, 1] as const) {
       const time = now + dir * i * step
       if (time < 0 || time > duration) continue
-      ghosts.push({ time, alpha })
+      ghosts.push({ time, alpha, dir })
     }
   }
   return ghosts
+}
+
+/** Ghost frame counts and spacings offered in the editor. */
+export const ONION_FRAME_CHOICES = [1, 2, 3, 5, 8] as const
+export const ONION_STEP_CHOICES = [40, 80, 120, 250, 500] as const
+
+/** Tint colours: before the playhead red, after it green, as most animation tools do. */
+export const ONION_TINT = { before: '#ff4d4d', after: '#33cc66' } as const
+
+/** The tint for a ghost, or null when tinting is off. */
+export function onionTint(ghost: OnionGhost, tinted: boolean): string | null {
+  if (!tinted) return null
+  return ghost.dir < 0 ? ONION_TINT.before : ONION_TINT.after
 }

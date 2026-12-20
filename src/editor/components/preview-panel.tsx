@@ -1,4 +1,4 @@
-import { onMount, onCleanup, createEffect, createSignal, createMemo, For, Show } from 'solid-js'
+import { onMount, onCleanup, createEffect, createSignal, createMemo, on, For, Show } from 'solid-js'
 import type { Component } from 'solid-js'
 import { DOMAdapter } from '../../adapters/dom'
 import { CanvasAdapter } from '../../adapters/canvas'
@@ -7,7 +7,7 @@ import { deserializeTimeline, type Timeline, type AnimationState } from '../../e
 import { setTextContent } from '../../adapters/text-content'
 import { expandSymbolInstances, shownSymbolId } from '../utils/expand-symbols'
 import { cameraFromState, applyCameraToCtx, cameraSvgTransform } from '../utils/camera'
-import { onionGhostTimes } from '../utils/onion'
+import { ONION_FRAME_CHOICES, ONION_STEP_CHOICES, onionGhostTimes, onionTint } from '../utils/onion'
 import { snapAxis, gridLinesFor } from '../../interaction/snap'
 import { ScrollPreview } from './scroll-preview'
 import { elementsBounds } from '../utils/element-bounds'
@@ -24,6 +24,11 @@ import { mapElementProps, onMapTile, paintMapCanvas } from '../utils/map-element
 import { codeElementProps, paintCodeCanvas } from '../utils/code-element'
 import { chartElementProps, paintChartCanvas } from '../utils/chart-element'
 import { MediaSync, syncMediaElement } from '../../player/media-sync'
+import { animatedOffset, autoKeyLeadIn, roundKeyValue } from '../utils/auto-key'
+import { TRAVEL_PROPERTIES, centreAt, trailMoves, trailPathData, trailTimes, type TrailPoint } from '../utils/trajectory'
+import { cssBlendFor } from '../../adapters/blend-mode'
+import { pivotOnStage } from '../utils/pivot'
+import { FIT_VIEW, ZOOM_STEP, zoomAt, zoomForWheel, zoomLabel, type ViewState } from '../utils/view-zoom'
 import './preview-panel.css'
 
 type RendererType = 'dom' | 'canvas' | 'svg'
@@ -49,6 +54,8 @@ interface DragState {
   startBoundsY: number
   startBoundsW: number
   startBoundsH: number
+  /** Auto-key drag: the element's animated x/y offset at the playhead when the drag began. */
+  autoKey?: { target: string; x: number; y: number; recorded: boolean }
 }
 
 type ResizeHandle = 'nw' | 'n' | 'ne' | 'w' | 'e' | 'sw' | 's' | 'se'
@@ -73,6 +80,8 @@ interface RotateState {
   centerY: number
   startAngle: number
   startRotation: number
+  /** Auto-key rotate: the animated rotate offset at the playhead when the drag began. */
+  autoKey?: { target: string; rotate: number; recorded: boolean }
 }
 
 interface PathPointDragState {
@@ -147,7 +156,11 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
   const artboardH = () => props.projectStore.currentProject().canvas.height
   /** Artboard background comes from the project, so preview matches export. */
   const artboardBg = () => props.projectStore.currentProject().canvas.background
-  const [previewScale, setPreviewScale] = createSignal(1)
+  // Fit-to-window scale times the user's view zoom (editor-only, see view-zoom.ts).
+  // Every pointer handler divides by previewScale(), so zoom keeps drags exact.
+  const [fitScale, setFitScale] = createSignal(1)
+  const [view, setView] = createSignal<ViewState>(FIT_VIEW)
+  const previewScale = () => fitScale() * view().zoom
 
   // On-stage camera panning: when active, dragging the stage pans the camera
   // (writing x/y keyframes at the playhead) instead of selecting elements. Zoom
@@ -158,6 +171,66 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
   // Onion skinning: faint ghost frames before/after the playhead in the Canvas
   // renderer. Editor-only visualization — not part of the animation JSON.
   const [onionSkin, setOnionSkin] = createSignal(false)
+  const [onionFrames, setOnionFrames] = createSignal(3)
+  const [onionStep, setOnionStep] = createSignal(120)
+  const [onionTinted, setOnionTinted] = createSignal(false)
+  // Scratch surface for tinting a ghost before it is composited (reused).
+  let onionScratch: HTMLCanvasElement | undefined
+
+  // Auto-key: with it on, moving or rotating an element on the stage keys its
+  // x / y / rotate tracks at the playhead instead of changing its base pose
+  // (see utils/auto-key.ts). Editor-only setting.
+  const [autoKey, setAutoKey] = createSignal(false)
+
+  // Motion trail: the selected element's travel over the whole timeline, with a
+  // dot per keyframe. Drawn while paused; editor-only.
+  const [showTrail, setShowTrail] = createSignal(true)
+  const selectedPivot = createMemo(() => {
+    props.store.timelineVersion()
+    props.store.currentTime()
+    const id = props.sceneStore.state.selectedElementId
+    const element = id ? props.sceneStore.elements().find((el) => el.id === id) : undefined
+    if (!element || props.store.isPlaying()) return null
+    const values = valuesAtPlayhead()?.get(element.name)
+    const ox = values?.get('originX')
+    const oy = values?.get('originY')
+    if (typeof ox !== 'number' && typeof oy !== 'number') return null
+    const pivot = { x: typeof ox === 'number' ? ox : 50, y: typeof oy === 'number' ? oy : 50 }
+    if (pivot.x === 50 && pivot.y === 50) return null
+    const offset = { x: animatedOffset(valuesAtPlayhead(), element.name, 'x'), y: animatedOffset(valuesAtPlayhead(), element.name, 'y') }
+    // The unrotated box: rotation happens about the pivot, so it does not move it.
+    return pivotOnStage({ x: element.x, y: element.y, width: element.width, height: element.height }, pivot, offset)
+  })
+  const motionTrail = createMemo((): { d: string; keys: TrailPoint[] } | null => {
+    props.store.timelineVersion()
+    props.sceneStore.elements()
+    const timeline = props.store.state.timeline
+    const id = props.sceneStore.state.selectedElementId
+    if (!showTrail() || !timeline || !id || props.store.isPlaying()) return null
+    const element = props.sceneStore.elements().find((el) => el.id === id)
+    if (!element) return null
+    const travel = timeline.tracks.filter((t) => t.target === element.name && TRAVEL_PROPERTIES.has(t.property))
+    if (travel.length === 0) return null
+    const b = elementsBounds([element])
+    const base = { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+    const at = (t: number) => centreAt(timeline.getStateAtTime(t)?.values, element.name, base)
+    const points = trailTimes(timeline.duration).map(at)
+    if (!trailMoves(points)) return null
+    const keyTimes = new Set<number>()
+    for (const track of travel) if ('keyframes' in track) for (const k of track.keyframes) keyTimes.add(k.time)
+    return { d: trailPathData(points), keys: [...keyTimes].sort((a, b) => a - b).map(at) }
+  })
+  /** Animated values on the stage at the playhead. */
+  const valuesAtPlayhead = () => props.store.state.timeline?.getStateAtTime(props.store.currentTime())?.values
+  /** Auto-key applies to elements the timeline can target (not group children). */
+  const canAutoKey = (element: SceneElement) => autoKey() && !!props.store.state.timeline && !isGroupChild(element.id)
+  /** Write auto-key values; the first write of a gesture takes the undo snapshot. */
+  const writeAutoKeys = (state: { target: string; recorded: boolean }, values: Record<string, number>) => {
+    const rounded = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, roundKeyValue(v)]))
+    props.store.keyValuesAtPlayhead(state.target, rounded, autoKeyLeadIn, !state.recorded)
+    state.recorded = true
+    applyStateToRenderer()
+  }
 
   // Grid + snapping (editor-only). Snap-to-grid, snap-to-element-edges and
   // snap-to-artboard-center during element drag, with live alignment guides.
@@ -468,7 +541,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     if (availW <= 0 || availH <= 0) return
     const s = Math.min(availW / artboardW(), availH / artboardH())
     // Allow scaling down (tall canvases) as well as up, within sane bounds.
-    setPreviewScale(Math.max(0.1, Math.min(8, s)))
+    setFitScale(Math.max(0.1, Math.min(8, s)))
   }
   // Refit whenever the canvas dimensions change (e.g. loading a sample that
   // declares its own aspect ratio).
@@ -477,6 +550,111 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     artboardH()
     recomputeScale()
   })
+  // ── View zoom & pan (editor-only) ────────────────────────────────────────
+  // Ctrl/⌘ + wheel (or trackpad pinch) zooms at the cursor; the wheel alone
+  // pans once zoomed in. Middle-drag or Space+drag pans. Ctrl/⌘ +/−/0 zoom
+  // in, out and back to fit.
+  const [isViewPanning, setIsViewPanning] = createSignal(false)
+  const [spaceHeld, setSpaceHeld] = createSignal(false)
+  let viewPanStart: { mx: number; my: number; panX: number; panY: number } | null = null
+
+  /** Offset of a client point from the stage's scale origin (container centre). */
+  const offsetFromStageOrigin = (cx: number, cy: number) => {
+    const r = containerRef?.getBoundingClientRect()
+    if (!r) return { x: 0, y: 0 }
+    return { x: cx - (r.left + r.width / 2), y: cy - (r.top + r.height / 2) }
+  }
+  const zoomViewAt = (nextZoom: number, cx?: number, cy?: number) => {
+    const o = cx === undefined || cy === undefined ? { x: 0, y: 0 } : offsetFromStageOrigin(cx, cy)
+    setView((v) => zoomAt(v, nextZoom, o.x, o.y))
+  }
+  const fitView = () => setView(FIT_VIEW)
+  const isViewFitted = () => view().zoom === 1 && view().panX === 0 && view().panY === 0
+
+  const handleViewWheel = (e: WheelEvent) => {
+    if (scrollPreview()) return
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault()
+      zoomViewAt(zoomForWheel(view().zoom, e.deltaY), e.clientX, e.clientY)
+      return
+    }
+    // Leave the page's own scrolling alone until the user has zoomed or panned.
+    if (isViewFitted()) return
+    e.preventDefault()
+    const dx = e.shiftKey && e.deltaX === 0 ? e.deltaY : e.deltaX
+    const dy = e.shiftKey && e.deltaX === 0 ? 0 : e.deltaY
+    setView((v) => ({ ...v, panX: v.panX - dx, panY: v.panY - dy }))
+  }
+
+  // Runs in the capture phase so a middle-drag or Space+drag over an element
+  // pans the view instead of moving the element.
+  const handleViewPanStart = (e: MouseEvent) => {
+    const wantsPan = e.button === 1 || (e.button === 0 && spaceHeld())
+    if (!wantsPan) return
+    e.preventDefault()
+    e.stopPropagation()
+    const v = view()
+    viewPanStart = { mx: e.clientX, my: e.clientY, panX: v.panX, panY: v.panY }
+    setIsViewPanning(true)
+    document.addEventListener('mousemove', handleViewPanMove)
+    document.addEventListener('mouseup', handleViewPanEnd)
+  }
+  const handleViewPanMove = (e: MouseEvent) => {
+    if (!viewPanStart) return
+    const start = viewPanStart
+    setView((v) => ({ ...v, panX: start.panX + e.clientX - start.mx, panY: start.panY + e.clientY - start.my }))
+  }
+  const handleViewPanEnd = () => {
+    viewPanStart = null
+    setIsViewPanning(false)
+    document.removeEventListener('mousemove', handleViewPanMove)
+    document.removeEventListener('mouseup', handleViewPanEnd)
+  }
+  const isTypingTarget = (t: EventTarget | null) =>
+    t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement ||
+    !!(t as HTMLElement | null)?.isContentEditable
+  const handleViewKeyDown = (e: KeyboardEvent) => {
+    if (isTypingTarget(e.target)) return
+    if (e.code === 'Space' && !e.repeat && !e.ctrlKey && !e.metaKey) {
+      // Only claim Space while the pointer is over the stage area.
+      if (containerRef?.matches(':hover')) {
+        e.preventDefault()
+        setSpaceHeld(true)
+      }
+      return
+    }
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return
+    if (e.key === '=' || e.key === '+') {
+      e.preventDefault()
+      zoomViewAt(view().zoom * ZOOM_STEP)
+    } else if (e.key === '-' || e.key === '_') {
+      e.preventDefault()
+      zoomViewAt(view().zoom / ZOOM_STEP)
+    } else if (e.key === '0') {
+      e.preventDefault()
+      fitView()
+    } else if (e.key === '1') {
+      // 100%: one artboard pixel per screen pixel.
+      e.preventDefault()
+      zoomViewAt(1 / fitScale())
+    }
+  }
+  const handleViewKeyUp = (e: KeyboardEvent) => {
+    if (e.code === 'Space') setSpaceHeld(false)
+  }
+  onMount(() => {
+    document.addEventListener('keydown', handleViewKeyDown)
+    document.addEventListener('keyup', handleViewKeyUp)
+    containerRef?.addEventListener('mousedown', handleViewPanStart, { capture: true })
+  })
+  onCleanup(() => {
+    document.removeEventListener('keydown', handleViewKeyDown)
+    document.removeEventListener('keyup', handleViewKeyUp)
+    containerRef?.removeEventListener('mousedown', handleViewPanStart, { capture: true })
+    document.removeEventListener('mousemove', handleViewPanMove)
+    document.removeEventListener('mouseup', handleViewPanEnd)
+  })
+
   const toggleMaximized = () => {
     setMaximized((m) => !m)
     // The container resizes; recompute after the layout/class settles.
@@ -618,14 +796,46 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     // Onion skin: draw faint ghosts at nearby times first (paused, timeline only).
     // Each ghost uses its own camera + state so it lands where it truly appears.
     if (onionSkin() && tl && !props.store.isPlaying()) {
-      for (const ghost of onionGhostTimes(now, tl.duration)) {
+      for (const ghost of onionGhostTimes(now, tl.duration, { frames: onionFrames(), step: onionStep() })) {
         const state = tl.getStateAtTime(ghost.time)
         canvasAdapter.applyState(state)
         const gcam = cameraFromState(state)
+        const tint = onionTint(ghost, onionTinted())
+        if (!tint) {
+          ctx.save()
+          ctx.globalAlpha = ghost.alpha
+          if (gcam) applyCameraToCtx(ctx, gcam, cx, cy)
+          canvasAdapter.render(ctx)
+          ctx.restore()
+          continue
+        }
+        // Tinted: draw the ghost alone, colour it, then lay it on the stage.
+        onionScratch ??= document.createElement('canvas')
+        const scratch = onionScratch
+        if (scratch.width !== ctx.canvas.width || scratch.height !== ctx.canvas.height) {
+          scratch.width = ctx.canvas.width
+          scratch.height = ctx.canvas.height
+        }
+        const sctx = scratch.getContext('2d')
+        if (!sctx) continue
+        sctx.setTransform(1, 0, 0, 1, 0, 0)
+        sctx.clearRect(0, 0, scratch.width, scratch.height)
+        sctx.setTransform(ctx.getTransform())
+        sctx.save()
+        if (gcam) applyCameraToCtx(sctx, gcam, cx, cy)
+        canvasAdapter.render(sctx)
+        sctx.restore()
+        sctx.setTransform(1, 0, 0, 1, 0, 0)
+        sctx.globalCompositeOperation = 'source-atop'
+        sctx.globalAlpha = 0.65
+        sctx.fillStyle = tint
+        sctx.fillRect(0, 0, scratch.width, scratch.height)
+        sctx.globalCompositeOperation = 'source-over'
+        sctx.globalAlpha = 1
         ctx.save()
+        ctx.setTransform(1, 0, 0, 1, 0, 0)
         ctx.globalAlpha = ghost.alpha
-        if (gcam) applyCameraToCtx(ctx, gcam, cx, cy)
-        canvasAdapter.render(ctx)
+        ctx.drawImage(scratch, 0, 0)
         ctx.restore()
       }
       // Restore the adapter to the current frame before the main draw.
@@ -834,11 +1044,35 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     }
   })
 
+  // Each element's classList (selected / dragging) and base style share one
+  // binding, and Solid rewrites the whole style when it re-runs, wiping the
+  // animated transform the adapter wrote. So when selection or a gesture
+  // changes, put the frame at the playhead back once the DOM has updated.
+  createEffect(
+    on(
+      () => [
+        props.sceneStore.state.selectedElementId,
+        props.sceneStore.state.selectedElementIds.length,
+        isDragging(),
+        isResizing(),
+        isRotating(),
+      ],
+      () => {
+        if (props.store.isPlaying() || !props.store.state.timeline) return
+        requestAnimationFrame(() => applyStateToRenderer())
+      },
+      { defer: true }
+    )
+  )
+
   // Update preview when scrubbing
   createEffect(() => {
     // Track time changes to trigger effect
     const time = props.store.currentTime()
     onionSkin() // re-render the Canvas ghosts when the toggle flips
+    onionFrames()
+    onionStep()
+    onionTinted()
     if (!props.store.isPlaying() && props.store.state.timeline) {
       applyStateToRenderer()
       syncMedia(time, false)
@@ -871,16 +1105,26 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     props.sceneStore.selectElement(elementId)
 
     const b = elementsBounds([element])
+    // Auto-key drags the animated offset, so snap from where the element is drawn.
+    const autoKeyState = canAutoKey(element)
+      ? {
+          target: element.name,
+          x: animatedOffset(valuesAtPlayhead(), element.name, 'x'),
+          y: animatedOffset(valuesAtPlayhead(), element.name, 'y'),
+          recorded: false,
+        }
+      : undefined
     const state: DragState = {
       elementId,
       startMouseX: e.clientX,
       startMouseY: e.clientY,
       startElementX: element.x,
       startElementY: element.y,
-      startBoundsX: b.x,
-      startBoundsY: b.y,
+      startBoundsX: b.x + (autoKeyState?.x ?? 0),
+      startBoundsY: b.y + (autoKeyState?.y ?? 0),
       startBoundsW: b.width,
       startBoundsH: b.height,
+      autoKey: autoKeyState,
     }
 
     // For line/arrow elements, also store x2, y2
@@ -993,6 +1237,10 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     if (!isDragging()) return
 
     const { dx: deltaX, dy: deltaY } = applySnap(state, rawX, rawY)
+    if (state.autoKey) {
+      writeAutoKeys(state.autoKey, { x: state.autoKey.x + deltaX, y: state.autoKey.y + deltaY })
+      return
+    }
     const newX = state.startElementX + deltaX
     const newY = state.startElementY + deltaY
 
@@ -1274,9 +1522,17 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
 
     props.sceneStore.beginInteraction()
 
+    // Auto-key rotates the animated offset, about where the element is drawn.
+    const values = valuesAtPlayhead()
+    const autoKeyState = canAutoKey(element)
+      ? { target: element.name, rotate: animatedOffset(values, element.name, 'rotate'), recorded: false }
+      : undefined
+    const offsetX = autoKeyState ? animatedOffset(values, element.name, 'x') : 0
+    const offsetY = autoKeyState ? animatedOffset(values, element.name, 'y') : 0
+
     // Calculate element center in canvas coordinates
-    const centerX = element.x + element.width / 2
-    const centerY = element.y + element.height / 2
+    const centerX = element.x + element.width / 2 + offsetX
+    const centerY = element.y + element.height / 2 + offsetY
 
     // Get canvas position for correct mouse offset calculation
     const canvasRect = canvasRef?.getBoundingClientRect()
@@ -1295,6 +1551,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
       centerY,
       startAngle,
       startRotation: element.rotation,
+      autoKey: autoKeyState,
     })
     setIsRotating(false)
 
@@ -1320,6 +1577,14 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     }
 
     if (!isRotating()) return
+
+    if (state.autoKey) {
+      // Shift snaps the drawn angle (base + offset) to 15° steps.
+      let offset = state.autoKey.rotate + deltaAngle
+      if (e.shiftKey) offset = Math.round((state.startRotation + offset) / 15) * 15 - state.startRotation
+      writeAutoKeys(state.autoKey, { rotate: offset })
+      return
+    }
 
     // Calculate new rotation (snap to 15-degree increments if shift is held)
     let newRotation = state.startRotation + deltaAngle
@@ -1656,6 +1921,8 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
       cursor: element.locked ? 'not-allowed' : 'pointer',
       'transform-origin': 'center center',
     }
+    const blend = cssBlendFor(element.blendMode)
+    if (blend) base['mix-blend-mode'] = blend
 
     switch (element.type) {
       case 'rect': {
@@ -1804,6 +2071,11 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
   // Render SVG element for SVG renderer
   // Use transform-box and transform-origin CSS to make SVG transforms behave like CSS
   const svgTransformStyle = 'transform-box: fill-box; transform-origin: center;'
+  /** SVG node style: the transform box, plus the element's blend mode when set. */
+  const svgStyle = (element: SceneElement) => {
+    const blend = cssBlendFor(element.blendMode)
+    return blend ? `${svgTransformStyle} mix-blend-mode: ${blend};` : svgTransformStyle
+  }
 
   const renderSVGElement = (element: SceneElement) => {
     switch (element.type) {
@@ -1821,7 +2093,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
             stroke={rect.stroke}
             stroke-width={rect.strokeWidth}
             opacity={rect.opacity}
-            style={svgTransformStyle}
+            style={svgStyle(element)}
           />
         )
       }
@@ -1840,7 +2112,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
             stroke={circle.stroke}
             stroke-width={circle.strokeWidth}
             opacity={circle.opacity}
-            style={svgTransformStyle}
+            style={svgStyle(element)}
           />
         )
       }
@@ -1856,7 +2128,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
             font-weight={text.fontWeight}
             fill={typeof text.fill === 'string' ? text.fill : 'none'}
             opacity={text.opacity}
-            style={svgTransformStyle}
+            style={svgStyle(element)}
           >
             {text.text}
           </text>
@@ -1875,7 +2147,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
             stroke-width={line.strokeWidth}
             stroke-linecap={line.lineCap}
             opacity={line.opacity}
-            style={svgTransformStyle}
+            style={svgStyle(element)}
           />
         )
       }
@@ -1890,6 +2162,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
             stroke-width={path.strokeWidth}
             opacity={path.opacity}
             transform={`translate(${path.x}, ${path.y})${element.rotation ? ` rotate(${element.rotation})` : ''}`}
+            style={cssBlendFor(element.blendMode) ? `mix-blend-mode: ${cssBlendFor(element.blendMode)};` : undefined}
           />
         )
       }
@@ -2052,6 +2325,31 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
    */
   const stageOverlays = () => (
     <>
+      {/* Pivot crosshair of the selected element, when it is not the centre. */}
+      <Show when={selectedPivot()}>
+        {(pivot) => (
+          <svg class="preview-motion-trail" width="100%" height="100%" aria-hidden="true">
+            <g transform={svgCameraTransform()} stroke="#ff4fd8" stroke-width={1.5 / previewScale()} fill="none">
+              <circle cx={pivot().x} cy={pivot().y} r={5 / previewScale()} />
+              <line x1={pivot().x - 9 / previewScale()} y1={pivot().y} x2={pivot().x + 9 / previewScale()} y2={pivot().y} />
+              <line x1={pivot().x} y1={pivot().y - 9 / previewScale()} x2={pivot().x} y2={pivot().y + 9 / previewScale()} />
+            </g>
+          </svg>
+        )}
+      </Show>
+      {/* Motion trail of the selected element, in stage space under the camera. */}
+      <Show when={motionTrail()}>
+        {(trail) => (
+          <svg class="preview-motion-trail" width="100%" height="100%" aria-hidden="true">
+            <g transform={svgCameraTransform()}>
+              <path d={trail().d} fill="none" stroke="#ff9f43" stroke-width={1.5 / previewScale()} stroke-dasharray={`${4 / previewScale()} ${3 / previewScale()}`} />
+              <For each={trail().keys}>
+                {(k) => <circle cx={k.x} cy={k.y} r={3.5 / previewScale()} fill="#ff9f43" stroke="#1e1e1e" stroke-width={1 / previewScale()} />}
+              </For>
+            </g>
+          </svg>
+        )}
+      </Show>
       {/* Alignment guides shown while a snap catches during drag (artboard space). */}
       <Show when={guideX() !== null}>
         <div class="preview-guide preview-guide-v" style={{ left: `${guideX()}px` }} />
@@ -2277,6 +2575,25 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
             ✋ Pan
           </button>
         </Show>
+        <button
+          class="preview-camera-btn preview-autokey-btn"
+          classList={{ active: autoKey() }}
+          onClick={() => setAutoKey((a) => !a)}
+          title="Auto-key: moving or rotating an element on the stage keys its x / y / rotate at the playhead"
+          aria-pressed={autoKey()}
+          disabled={!props.store.state.timeline}
+        >
+          ⏺ Auto-key
+        </button>
+        <button
+          class="preview-camera-btn"
+          classList={{ active: showTrail() }}
+          onClick={() => setShowTrail((t) => !t)}
+          title="Motion trail: show the selected element's path over the timeline, with a dot per keyframe"
+          aria-pressed={showTrail()}
+        >
+          〰 Trail
+        </button>
         <Show when={rendererType() === 'canvas'}>
           <button
             class="preview-camera-btn"
@@ -2286,6 +2603,30 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
           >
             🧅 Onion
           </button>
+          <Show when={onionSkin()}>
+            <span class="preview-onion-settings">
+              <select
+                value={onionFrames()}
+                onChange={(e) => setOnionFrames(Number(e.currentTarget.value))}
+                title="Ghost frames on each side of the playhead"
+                aria-label="Onion skin frames"
+              >
+                <For each={ONION_FRAME_CHOICES}>{(n) => <option value={n}>{n}×</option>}</For>
+              </select>
+              <select
+                value={onionStep()}
+                onChange={(e) => setOnionStep(Number(e.currentTarget.value))}
+                title="Time between ghost frames"
+                aria-label="Onion skin spacing"
+              >
+                <For each={ONION_STEP_CHOICES}>{(ms) => <option value={ms}>{ms} ms</option>}</For>
+              </select>
+              <label title="Tint ghosts: red before the playhead, green after">
+                <input type="checkbox" checked={onionTinted()} onChange={(e) => setOnionTinted(e.currentTarget.checked)} />
+                Tint
+              </label>
+            </span>
+          </Show>
         </Show>
         <Show when={true}>
           <button
@@ -2321,6 +2662,13 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
             ✒️ Pen
           </button>
         </Show>
+        <span class="preview-zoom-controls" title="View zoom (editor only). Ctrl/⌘+wheel zooms at the cursor; middle-drag or Space+drag pans.">
+          <button class="preview-zoom-btn" onClick={() => zoomViewAt(view().zoom / ZOOM_STEP)} title="Zoom out (Ctrl/⌘ −)" aria-label="Zoom out">−</button>
+          <button class="preview-zoom-label" onClick={fitView} title="Fit the stage in the window (Ctrl/⌘ 0)" aria-label="Fit stage">
+            {zoomLabel(previewScale())}
+          </button>
+          <button class="preview-zoom-btn" onClick={() => zoomViewAt(view().zoom * ZOOM_STEP)} title="Zoom in (Ctrl/⌘ +)" aria-label="Zoom in">+</button>
+        </span>
         <button
           class="preview-maximize-btn"
           onClick={toggleMaximized}
@@ -2338,7 +2686,17 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
           <button onClick={toggleMaximized} title="Exit maximize (Esc)">✕</button>
         </div>
       </Show>
-      <div class="preview-container" ref={containerRef} style={{ '--preview-scale': String(previewScale()) }}>
+      <div
+        class="preview-container"
+        classList={{ 'is-panning': isViewPanning(), 'space-held': spaceHeld() }}
+        ref={containerRef}
+        style={{
+          '--preview-scale': String(previewScale()),
+          '--preview-pan-x': `${view().panX}px`,
+          '--preview-pan-y': `${view().panY}px`,
+        }}
+        onWheel={handleViewWheel}
+      >
         {/* DOM Renderer */}
         <Show when={rendererType() === 'dom'}>
           <div class="preview-canvas" ref={canvasRef} onClick={handleCanvasClick} style={{ width: `${artboardW()}px`, height: `${artboardH()}px`, background: artboardBg() }}>

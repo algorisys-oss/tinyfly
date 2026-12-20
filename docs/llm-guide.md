@@ -398,6 +398,11 @@ Loops chapter of `docs/video-rendering.md`.
 - **Canvas `x`/`y` tracks are offsets** from where the target was placed, not
   positions. A beat script's `to` is a scene x, and its tracks are offsets
   from `from` (and `ground` for y).
+- **A pivot is a track, a blend mode is a field.** In editor project JSON
+  the point an element turns about is `originX` / `originY` (percent of its
+  box; one key at time 0 for a constant), while `blendMode: 'multiply'` sits
+  on the element itself. `canvas.fps` never changes timing: keyframes stay
+  in ms. See [Editor Animation Tools](editor-animation-tools.md).
 - **Scene y grows downward.** A floor higher up the screen has a smaller y.
 - **Walk figures in front of props, not through them.** A prop stands on its
   middle; its front comes forward of that. Use its front line as the
