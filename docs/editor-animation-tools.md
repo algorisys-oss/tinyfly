@@ -10,6 +10,16 @@ Everything here is additive. Existing projects, animation JSON and APIs behave
 as before. Editor-only settings (view zoom, auto-key, trail, onion settings,
 play range, loop) are never written to the animation JSON.
 
+Four examples on the Examples page show the ones that change what plays;
+open any of them in the editor to see its tracks:
+
+| Example | Shows |
+|---------|-------|
+| Hinged Sign | A pivot on the top edge (`originY: 0`), and a pivot outside the box (the lettering turns about the board's edge, `originY: -100`) |
+| Light Mixing | `blendMode: 'screen'`: red, green and blue lights add up to white |
+| Lift & Glow | Drop-shadow and glow tracks keyed over time |
+| Path to Path Morph | A drawn heart morphing into a drawn bolt (a hidden path as the target) and its fill changing with it |
+
 ## View zoom and pan
 
 The stage fits the preview area by default. To look closer:

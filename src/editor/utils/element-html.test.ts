@@ -55,3 +55,18 @@ describe('generateElementHtml — media', () => {
     expect(html).not.toContain('<video')
   })
 })
+
+describe('generateElementHtml — blend mode', () => {
+  const rect = { ...base, type: 'rect', fill: '#f00', stroke: '#000', strokeWidth: 0, borderRadius: 0 } as const
+  const path = { ...base, type: 'path', d: 'M 0 0 L 10 10', fill: '#f00', stroke: '#000', strokeWidth: 1, lineCap: 'round', lineJoin: 'round', closed: false } as const
+
+  it('writes mix-blend-mode on boxes and on SVG-drawn shapes', () => {
+    expect(generateElementHtml({ ...rect, blendMode: 'screen' })).toContain('mix-blend-mode: screen')
+    expect(generateElementHtml({ ...path, blendMode: 'multiply' })).toContain('mix-blend-mode: multiply')
+  })
+
+  it('writes nothing for normal or no blend mode', () => {
+    expect(generateElementHtml({ ...rect, blendMode: 'normal' })).not.toContain('mix-blend-mode')
+    expect(generateElementHtml(path)).not.toContain('mix-blend-mode')
+  })
+})

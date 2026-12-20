@@ -19,6 +19,12 @@ function mediaAttrs(media: AudioElement | VideoElement): string {
   return parts.join(' ')
 }
 
+/** ` mix-blend-mode: …;` for markup that writes its own style (SVG lines, arrows, paths), or ''. */
+function blendStyle(element: SceneElement): string {
+  const blend = cssBlendFor(element.blendMode)
+  return blend ? ` mix-blend-mode: ${blend};` : ''
+}
+
 /**
  * Generate CSS style string for an element.
  */
@@ -155,7 +161,7 @@ ${indent}</div>`
       const x2 = line.x2 - minX + line.strokeWidth / 2
       const y2 = line.y2 - minY + line.strokeWidth / 2
 
-      return `${indent}<svg data-tinyfly="${element.name}" style="position: absolute; left: ${minX}px; top: ${minY}px; width: ${width}px; height: ${height}px; overflow: visible;">
+      return `${indent}<svg data-tinyfly="${element.name}" style="position: absolute; left: ${minX}px; top: ${minY}px; width: ${width}px; height: ${height}px; overflow: visible;${blendStyle(element)}">
 ${indent}  <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${line.stroke}" stroke-width="${line.strokeWidth}" stroke-linecap="${line.lineCap}" />
 ${indent}</svg>`
     }
@@ -190,7 +196,7 @@ ${indent}    </marker>`
       const markerStart = arrow.startHead ? ` marker-start="url(#${markerId}-start)"` : ''
       const markerEnd = arrow.endHead ? ` marker-end="url(#${markerId}-end)"` : ''
 
-      return `${indent}<svg data-tinyfly="${element.name}" style="position: absolute; left: ${minX - padding}px; top: ${minY - padding}px; width: ${width}px; height: ${height}px; overflow: visible;">
+      return `${indent}<svg data-tinyfly="${element.name}" style="position: absolute; left: ${minX - padding}px; top: ${minY - padding}px; width: ${width}px; height: ${height}px; overflow: visible;${blendStyle(element)}">
 ${indent}  <defs>${markers}
 ${indent}  </defs>
 ${indent}  <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${arrow.stroke}" stroke-width="${arrow.strokeWidth}"${markerStart}${markerEnd} />
@@ -199,7 +205,7 @@ ${indent}</svg>`
 
     case 'path': {
       const pathEl = element as PathElement
-      return `${indent}<svg data-tinyfly="${element.name}" style="position: absolute; left: ${element.x}px; top: ${element.y}px; width: ${element.width}px; height: ${element.height}px; overflow: visible;">
+      return `${indent}<svg data-tinyfly="${element.name}" style="position: absolute; left: ${element.x}px; top: ${element.y}px; width: ${element.width}px; height: ${element.height}px; overflow: visible;${blendStyle(element)}">
 ${indent}  <path d="${pathEl.d}" fill="${pathEl.fill}" stroke="${pathEl.stroke}" stroke-width="${pathEl.strokeWidth}" stroke-linecap="${pathEl.lineCap}" stroke-linejoin="${pathEl.lineJoin}" />
 ${indent}</svg>`
     }

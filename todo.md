@@ -1,4 +1,4 @@
-## Editor animation tools (gaps from the OpenToonz / Synfig review) — unreleased
+## Editor animation tools (gaps from the OpenToonz / Synfig review) — v0.130.0, examples v0.130.1
 
 A review of the editor against OpenToonz and Synfig found everyday tools
 missing. These additions are all optional: existing projects, JSON and APIs are
@@ -16,6 +16,8 @@ unchanged. See [docs/editor-animation-tools.md](docs/editor-animation-tools.md).
 - [x] Shape morph into another path (Fit box on/off). `path-scale.ts` (tested).
 - [x] SVG import (More → Import SVG…): shapes → paths, nested transforms applied exactly via the engine path parser, inherited fill/stroke/opacity, skipped-item count, fitted and centred, unique names. `svg-import.ts` (tested).
 - [x] Fix: changing the selection (or ending a drag) while paused no longer snaps animated elements back to their base pose in the DOM preview (Solid rewrote the whole base style; the frame is now re-applied).
+- [x] Examples (v0.130.1): Hinged Sign (pivot), Light Mixing (screen blend), Lift & Glow (shadow + glow), Path to Path Morph, on the Examples page and editable in the editor. `editor-tools-samples.ts` (tested).
+- [x] Fix (v0.130.1): a fill or stroke track on a path, line or arrow recolours the drawing. Before, the editor painted the element's box (a `fill` on a path became a background) and embeds kept the `<path>`'s own `fill` attribute; HTML embeds also now write `blendMode` on SVG-drawn elements.
 - [ ] Later: parenting between elements (beyond groups), selection handles that follow the animated pose, SVG export of a frame, a freehand vector brush with smoothing, custom bones/IK, auto-key for resize (scale tracks), blend modes in Lottie export.
 
 ## Presentations (`@algorisys/tinyfly/present`) — v0.129.0

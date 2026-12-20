@@ -1,6 +1,7 @@
 import type { SceneElement } from '../stores/scene-store'
 import type { Track, MotionPathTrack, TextTrack, InertiaTrack } from '../../engine/types'
 import { engineFeatureSamples } from './engine-feature-samples'
+import { editorToolsSamples } from './editor-tools-samples'
 
 /** Track without ID for sample definitions */
 export type SampleTrack = Omit<Track, 'id'> | Omit<MotionPathTrack, 'id'> | Omit<TextTrack, 'id'> | Omit<InertiaTrack, 'id'>
@@ -2286,6 +2287,7 @@ export const sampleDefinitions: SampleDefinition[] = [
     ],
   },
   ...engineFeatureSamples,
+  ...editorToolsSamples,
 ]
 
 /**

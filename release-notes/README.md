@@ -27,6 +27,7 @@ tinyfly follows [Semantic Versioning](https://semver.org/):
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| [v0.130.1](v0.130.1.md) | 2026-12-20 | Examples for the editor animation tools (Hinged Sign, Light Mixing, Lift & Glow, Path to Path Morph); fill and stroke tracks on paths, lines and arrows recolour the drawing |
 | [v0.130.0](v0.130.0.md) | 2026-12-20 | Editor animation tools: stage zoom/pan, auto-key, motion trails, pivots, blend modes and effects, frame stepping, play range, audio waveforms, path-to-path morph, SVG import |
 | [v0.129.0](v0.129.0.md) | 2026-11-19 | Presentations: `@algorisys/tinyfly/present` (`createDeck`, a scene per slide, presenter window, countdowns, `DeckState`) and `tinyfly present` for one offline HTML file |
 | [v0.128.0](v0.128.0.md) | 2026-11-18 | Comedy cartoon look: bigger, rounder oval eyes (`eyeScale`/`eyeAspect`), a tie on the bean figure, `buildScene` props inked to match the characters |

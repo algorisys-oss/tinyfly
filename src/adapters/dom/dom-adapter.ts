@@ -135,6 +135,14 @@ const SVG_PROPERTY_MAP: Record<string, string> = {
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 
 /**
+ * Editor element types drawn by an <svg> inside an HTML wrapper
+ * (`<div data-element-type="path"><svg><path …/></svg></div>`). Paint
+ * properties on such a wrapper belong to its drawing, not to the box: a fill
+ * track on a path recolours the shape instead of painting a background.
+ */
+const SVG_DRAWN_TYPES = new Set(['path', 'line', 'arrow'])
+
+/**
  * DOMAdapter applies animation state to HTML elements.
  * It maps animation properties to CSS styles and handles
  * transform composition.
@@ -391,10 +399,15 @@ export class DOMAdapter {
    * Apply a single style property to an element.
    */
   private applyStyleProperty(
-    element: HTMLElement,
+    target: HTMLElement,
     property: string,
     value: AnimatableValue
   ): void {
+    let element = target
+    if (property in SVG_PROPERTY_MAP && SVG_DRAWN_TYPES.has(target.dataset?.elementType ?? '')) {
+      const drawing = (target as Element).querySelector?.(':scope > svg')
+      if (drawing) element = drawing as unknown as HTMLElement
+    }
     // Map property name to CSS equivalent
     // For text elements, 'fill' should map to 'color' (text color), not 'backgroundColor'
     let cssProperty: string
@@ -402,7 +415,17 @@ export class DOMAdapter {
     if (svg && property in SVG_PROPERTY_MAP) {
       // SVG user units: no px suffix; dash patterns as a list.
       const svgValue = Array.isArray(value) ? value.join(', ') : String(value)
-      ;(element.style as unknown as Record<string, string>)[SVG_PROPERTY_MAP[property]] = svgValue
+      const styleKey = SVG_PROPERTY_MAP[property]
+      ;(element.style as unknown as Record<string, string>)[styleKey] = svgValue
+      // An <svg> wrapper's children inherit this, except a child that sets the
+      // same attribute itself (`<path fill="…">`): its attribute would hide the
+      // animated value, so set it on that child too. Arrow heads live inside
+      // <marker>, not as direct children, and are left alone.
+      const attribute = styleKey.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
+      const children = (element as Element).querySelectorAll?.(`:scope > [${attribute}]`) ?? []
+      for (const child of Array.from(children)) {
+        ;((child as SVGElement).style as unknown as Record<string, string>)[styleKey] = svgValue
+      }
       return
     } else if (property === 'fill' && element.dataset?.elementType === 'text') {
       cssProperty = 'color'
