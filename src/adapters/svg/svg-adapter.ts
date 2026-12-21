@@ -4,7 +4,8 @@ import { shineStops } from '../shine-utils'
 import { setTextContent } from '../text-content'
 import { ensureSvgTransformBox } from '../svg-transform-box'
 import { quaternionCss } from '../transform-3d'
-import { framesRotation, type TargetOptions, type TransformRest } from '../transform-rest'
+import { framesRotation, parentingRestOf, type TargetOptions, type TransformRest } from '../transform-rest'
+import { resolveStateParenting, type ParentingRest } from '../parenting'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
@@ -78,16 +79,24 @@ export class SVGAdapter {
   private targets = new Map<string, SVGElement>()
   /** Rest transforms by target id (see transform-rest.ts); most targets have none. */
   private rests = new Map<string, TransformRest>()
+  /** Boxes and parent links of targets that have, or are, a parent (see parenting.ts). */
+  private parenting = new Map<string, ParentingRest>()
 
   /**
    * Register an SVG element as an animation target. `options.rest` is the
    * transform drawn where a frame animates none of it: an element's own base
-   * rotation, kept when other transform properties are animated.
+   * rotation, kept when other transform properties are animated. With a
+   * `box`, and a `parent` name, the target moves, turns and scales with its
+   * parent (see parenting.ts); a parent needs its `box` too.
    */
   registerTarget(id: string, element: SVGElement, options?: TargetOptions): void {
     this.targets.set(id, element)
-    if (options?.rest?.rotate !== undefined) this.rests.set(id, options.rest)
+    const rest = options?.rest
+    if (rest?.rotate !== undefined) this.rests.set(id, rest)
     else this.rests.delete(id)
+    const parenting = parentingRestOf(rest)
+    if (parenting) this.parenting.set(id, parenting)
+    else this.parenting.delete(id)
   }
 
   /**
@@ -96,6 +105,7 @@ export class SVGAdapter {
   unregisterTarget(id: string): void {
     this.targets.delete(id)
     this.rests.delete(id)
+    this.parenting.delete(id)
   }
 
   /**
@@ -111,13 +121,15 @@ export class SVGAdapter {
   clearTargets(): void {
     this.targets.clear()
     this.rests.clear()
+    this.parenting.clear()
   }
 
   /**
    * Apply animation state to all registered targets.
    */
   applyState(state: AnimationState): void {
-    for (const [targetId, properties] of state.values) {
+    const values = this.parenting.size > 0 ? resolveStateParenting(state, this.parenting).values : state.values
+    for (const [targetId, properties] of values) {
       const element = this.targets.get(targetId)
       if (!element) continue
 

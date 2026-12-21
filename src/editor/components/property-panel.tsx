@@ -40,6 +40,7 @@ import { outfitPreset, type OutfitCategory } from '../../characters'
 import { fitPlaces, mapElementProps, placeId, tripTracks } from '../utils/map-element'
 import { WORLD_CITIES } from '../../maps'
 import { Scene3DProperties } from './scene3d-properties'
+import { parentCandidates } from '../utils/parent-links'
 import './property-panel.css'
 
 interface PropertyPanelProps {
@@ -3286,6 +3287,26 @@ export const PropertyPanel: Component<PropertyPanelProps> = (props) => {
                       max="1"
                       step="0.1"
                     />
+                  </div>
+                </div>
+              </Show>
+
+              {/* Parent link: the element moves, turns and scales with another one (top-level elements only). */}
+              <Show when={element().type !== 'group' && !props.sceneStore.getParentGroup(element().id)}>
+                <div class="property-section">
+                  <h4>Parent</h4>
+                  <div class="property-row" title="Move, turn and scale with another element (not its opacity). At rest it stays where it is.">
+                    <label>Follows</label>
+                    <select
+                      class="property-parent-select"
+                      value={element().parentId ?? ''}
+                      onChange={(e) => props.sceneStore.setParent(element().id, e.currentTarget.value || null)}
+                    >
+                      <option value="">None</option>
+                      <For each={parentCandidates(props.sceneStore.elements(), element().id)}>
+                        {(candidate) => <option value={candidate.id}>{candidate.name}</option>}
+                      </For>
+                    </select>
                   </div>
                 </div>
               </Show>

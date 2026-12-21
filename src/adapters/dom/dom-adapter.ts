@@ -3,7 +3,8 @@ import { quaternionCss } from '../transform-3d'
 import { FILTER_PROPERTIES, composeFilter, type FilterValues } from '../filter-utils'
 import { setTextContent } from '../text-content'
 import { ensureSvgTransformBox } from '../svg-transform-box'
-import { framesRotation, type TargetOptions, type TransformRest } from '../transform-rest'
+import { framesRotation, parentingRestOf, type TargetOptions, type TransformRest } from '../transform-rest'
+import { resolveStateParenting, type ParentingRest } from '../parenting'
 
 /** Properties that need px units when numeric */
 const PX_PROPERTIES = new Set([
@@ -152,16 +153,24 @@ export class DOMAdapter {
   private targets = new Map<string, HTMLElement>()
   /** Rest transforms by target id (see transform-rest.ts); most targets have none. */
   private rests = new Map<string, TransformRest>()
+  /** Boxes and parent links of targets that have, or are, a parent (see parenting.ts). */
+  private parenting = new Map<string, ParentingRest>()
 
   /**
    * Register an HTML element as an animation target. `options.rest` is the
    * transform drawn where a frame animates none of it: an element's own base
-   * rotation, kept when other transform properties are animated.
+   * rotation, kept when other transform properties are animated. With a
+   * `box`, and a `parent` name, the target moves, turns and scales with its
+   * parent (see parenting.ts); a parent needs its `box` too.
    */
   registerTarget(id: string, element: HTMLElement, options?: TargetOptions): void {
     this.targets.set(id, element)
-    if (options?.rest?.rotate !== undefined) this.rests.set(id, options.rest)
+    const rest = options?.rest
+    if (rest?.rotate !== undefined) this.rests.set(id, rest)
     else this.rests.delete(id)
+    const parenting = parentingRestOf(rest)
+    if (parenting) this.parenting.set(id, parenting)
+    else this.parenting.delete(id)
   }
 
   /**
@@ -170,6 +179,7 @@ export class DOMAdapter {
   unregisterTarget(id: string): void {
     this.targets.delete(id)
     this.rests.delete(id)
+    this.parenting.delete(id)
   }
 
   /**
@@ -185,6 +195,7 @@ export class DOMAdapter {
   clearTargets(): void {
     this.targets.clear()
     this.rests.clear()
+    this.parenting.clear()
   }
 
   /**
@@ -192,7 +203,8 @@ export class DOMAdapter {
    */
   applyState(state: AnimationState): void {
     const hasRests = this.rests.size > 0
-    for (const [targetId, properties] of state.values) {
+    const values = this.parenting.size > 0 ? resolveStateParenting(state, this.parenting).values : state.values
+    for (const [targetId, properties] of values) {
       const element = this.targets.get(targetId)
       if (!element) continue
 

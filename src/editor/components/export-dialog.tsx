@@ -25,6 +25,7 @@ import { buildSymbolExportLayer } from '../utils/symbol-export-layer'
 import { cameraFromState, applyCameraToCtx } from '../utils/camera'
 import { useEscapeClose } from '../utils/use-escape-close'
 import { slugifyFilename } from '../utils/filename'
+import { parentNamesByName } from '../utils/parent-links'
 import './export-dialog.css'
 
 interface ExportDialogProps {
@@ -310,6 +311,12 @@ export const ExportDialog: Component<ExportDialogProps> = (props) => {
       height: lottieHeight(),
       frameRate: lottieFrameRate(),
       name: timeline.name || 'Animation',
+      // Blend modes are element fields; layers are named by target.
+      blendModes: Object.fromEntries(
+        props.sceneStore.elements().filter((el) => el.blendMode && el.blendMode !== 'normal').map((el) => [el.name, el.blendMode])
+      ),
+      // Parent links become each child layer's `parent`.
+      parents: Object.fromEntries(parentNamesByName(props.sceneStore.elements())),
     })
   })
 

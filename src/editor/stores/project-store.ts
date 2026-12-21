@@ -4,7 +4,7 @@ import type { SceneElement, SymbolInstanceElement } from './scene-store'
 import type { SceneDefinition, SymbolDefinition } from './scene-types'
 import type { SceneTransition, SequenceDefinition, SerializedElement } from '../../player/sequence-types'
 import { DEFAULT_TRANSITION } from '../../player/sequence-types'
-import { generateElementHtml, generateSymbolInstanceHtml } from '../utils/element-html'
+import { generateElementHtml, generateSymbolInstanceHtml, htmlParentLinks } from '../utils/element-html'
 
 export const STORAGE_KEY = 'tinyfly-projects'
 export const CURRENT_PROJECT_KEY = 'tinyfly-current-project'
@@ -786,31 +786,34 @@ export function createProjectStore(options?: { backend?: ProjectBackend }) {
       name: project.name,
       canvas: { ...project.canvas },
       symbols: symbols.length ? symbols : undefined,
-      scenes: orderedScenes.map((scene) => ({
-        id: scene.id,
-        name: scene.name,
-        elements: scene.elements
-          .filter((el) => el.visible && el.type !== 'group')
-          .map((el): SerializedElement => ({
-            type: el.type,
-            name: el.name,
-            x: el.x,
-            y: el.y,
-            width: el.width,
-            height: el.height,
-            rotation: el.rotation,
-            opacity: el.opacity,
-            html:
-              el.type === 'symbol'
-                ? (() => {
-                    const sym = getSymbol((el as { symbolId: string }).symbolId)
-                    return sym ? generateSymbolInstanceHtml(el as SymbolInstanceElement, sym, '') : ''
-                  })()
-                : generateElementHtml(el, ''),
-          })),
-        timeline: scene.timeline,
-        transition: scene.transition ?? { ...DEFAULT_TRANSITION },
-      })),
+      scenes: orderedScenes.map((scene) => {
+        const links = htmlParentLinks(scene.elements)
+        return {
+          id: scene.id,
+          name: scene.name,
+          elements: scene.elements
+            .filter((el) => el.visible && el.type !== 'group')
+            .map((el): SerializedElement => ({
+              type: el.type,
+              name: el.name,
+              x: el.x,
+              y: el.y,
+              width: el.width,
+              height: el.height,
+              rotation: el.rotation,
+              opacity: el.opacity,
+              html:
+                el.type === 'symbol'
+                  ? (() => {
+                      const sym = getSymbol((el as { symbolId: string }).symbolId)
+                      return sym ? generateSymbolInstanceHtml(el as SymbolInstanceElement, sym, '', links) : ''
+                    })()
+                  : generateElementHtml(el, '', links),
+            })),
+          timeline: scene.timeline,
+          transition: scene.transition ?? { ...DEFAULT_TRANSITION },
+        }
+      }),
     }
   }
 

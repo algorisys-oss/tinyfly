@@ -451,3 +451,41 @@ describe('DOMAdapter rest rotation', () => {
     expect(el.style.transform).toBe('translateX(4px)')
   })
 })
+
+describe('DOMAdapter parenting', () => {
+  const frame = (entries: Record<string, Record<string, number>>): AnimationState =>
+    ({
+      values: new Map(Object.entries(entries).map(([t, p]) => [t, new Map<string, AnimatableValue>(Object.entries(p))])),
+      currentTime: 0,
+      playbackState: 'paused',
+      direction: 'forward',
+      loopIteration: 0,
+    }) as AnimationState
+
+  it('moves and swings a child that is not animated itself with its parent', () => {
+    const adapter = new DOMAdapter()
+    const arm = createMockElement()
+    const hand = createMockElement()
+    adapter.registerTarget('Arm', arm, { rest: { box: { x: 100, y: 100, width: 100, height: 20 } } })
+    adapter.registerTarget('Hand', hand, { rest: { box: { x: 200, y: 100, width: 20, height: 20 }, parent: 'Arm' } })
+    adapter.applyState(frame({ Arm: { x: 30 } }))
+    expect(hand.style.transform).toBe('translateX(30px) translateY(0px) rotate(0deg) scaleX(1) scaleY(1)')
+    // Turned 90° about the arm's centre (150, 110): the hand's centre goes from (210, 110) to (150, 170).
+    adapter.applyState(frame({ Arm: { rotate: 90 } }))
+    const t = hand.style.transform
+    const [x, y] = [...t.matchAll(/translate[XY]\((-?[\d.e-]+)px\)/g)].map((m) => Number(m[1]))
+    expect(x).toBeCloseTo(-60, 6)
+    expect(y).toBeCloseTo(60, 6)
+    expect(t).toContain('rotate(90deg)')
+  })
+
+  it('reads parent links and boxes from HTML attributes', async () => {
+    const { transformRestFromElement } = await import('../transform-rest')
+    const attrs: Record<string, string> = { 'data-tinyfly-box': '200 100 20 20', 'data-tinyfly-parent': 'Arm', 'data-tinyfly-rotate': '15' }
+    expect(transformRestFromElement({ getAttribute: (n) => attrs[n] ?? null })).toEqual({
+      rotate: 15,
+      box: { x: 200, y: 100, width: 20, height: 20 },
+      parent: 'Arm',
+    })
+  })
+})

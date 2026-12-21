@@ -62,6 +62,16 @@ Code: `src/editor/utils/auto-key.ts` and
 `keyValuesAtPlayhead(target, values, before?, record?)` in the editor store.
 The optional `record: false` joins a snapshot the gesture already took.
 
+## Picking lines and paths by their stroke
+
+Lines, arrows and paths are picked by what is drawn, not by their box. A
+click within about 10 screen pixels of the stroke (wider for a thick stroke or
+an arrow's heads), or inside a filled path, selects them; a click elsewhere in
+a diagonal line's box selects what is underneath. This works the same in the
+DOM, Canvas and SVG previews and at any zoom.
+
+Code: `src/editor/utils/stroke-hit.ts`.
+
 ## Selection handles follow the animation
 
 The resize and rotation handles, a line's end handles and a path's control
@@ -110,6 +120,38 @@ like any other track.
 
 Code: `src/editor/utils/pivot.ts`.
 
+## Parenting
+
+**Parent → Follows** in the properties panel links an element to another
+one: the child then moves, turns and scales with its parent, as a hand
+follows an arm. It does not take the parent's opacity or colours.
+
+- At rest a child is drawn where it is. It follows the parent's change from
+  the parent's own rest: moved, turned (about the parent's pivot) and scaled
+  with it. Linking or unlinking therefore never moves anything.
+- The child keeps its own tracks; they apply on top, about its own pivot.
+- Chains work: a finger on a hand on a forearm.
+- Both must be top-level elements, not groups or inside a group, and a link
+  may not make a loop. The list offers only elements that qualify. Grouping
+  or deleting an element removes the links it is part of.
+- With the child selected, its handles sit on its drawing; dragging,
+  resizing and rotating it work in its own space, so a drag moves it by the
+  drag on screen even under a turned parent.
+- It draws the same everywhere: the DOM, SVG and Canvas previews, raster and
+  video exports, HTML embeds and exported projects (`data-tinyfly-parent` and
+  `data-tinyfly-box`), SVG frame export, and Lottie (each child layer's
+  `parent`).
+- A parent scaled unevenly (`scaleX` ≠ `scaleY`) while the child is turned
+  relative to it would need a skew; the skew is left out.
+
+The link is stored as the child's `parentId`. For engine users the adapters
+take it as plain data: `registerTarget(id, el, { rest: { box, parent } })`
+for DOM and SVG targets (the parent needs its `box` too), and a `parent`
+field on Canvas targets. See the API reference ("Parenting").
+
+Code: `src/adapters/parenting.ts` (the maths), `src/editor/utils/parent-links.ts`
+(which links count).
+
 ## Blend modes and effects
 
 The **Blend & Effects** section in Properties applies to every element type.
@@ -120,8 +162,8 @@ lighten, colour dodge and burn, hard and soft light, difference, exclusion,
 hue, saturation, colour and luminosity. It is stored as an optional
 `blendMode` on the element. It applies in the DOM, SVG and Canvas previews,
 in raster and video exports (which draw through the Canvas renderer), and in
-HTML embeds. It does not reach Lottie export: Lottie layers are built from
-the timeline alone.
+HTML embeds, and in Lottie export, where it becomes each layer's `bm` (Lottie
+numbers the same sixteen modes).
 
 For engine users, Canvas targets take `blendMode` too, and
 `@algorisys/tinyfly/adapters` exports `BLEND_MODES`, `isBlendMode`,
@@ -169,6 +211,27 @@ scaled into this path's box, and with it off, the target keeps its drawn size.
 Draw the target with the ✒️ Pen, then hide it.
 
 Code: `src/editor/utils/path-scale.ts` (scales path data, arcs included).
+
+## SVG export of a frame
+
+**More → Export frame as SVG…** downloads the frame at the playhead as a
+standalone SVG drawing, named `<project>-<time>ms.svg`, for use in other
+vector tools or as a still.
+
+- Rectangles, circles, text, lines, arrows (heads as markers), paths, images
+  and groups are drawn with the frame's values: position or motion path,
+  rotation and scale about the pivot, fill (gradients too), stroke, stroke
+  width, opacity, text and path data. Blend modes are kept as
+  `mix-blend-mode`.
+- An animated rotate replaces the element's base rotation, as in the preview.
+- Elements drawn by code (characters, maps, 3D scenes, code panels, charts),
+  video, symbol instances and filter effects (blur, glow, shadow) are left out.
+  The editor tells you what was left out.
+- Hidden elements are left out. The artboard colour is the background.
+
+For code, `sceneFrameToSvg(elements, values, canvas)` in
+`src/editor/utils/svg-frame.ts` returns `{ svg, skipped }` and does not need a
+DOM.
 
 ## SVG import
 

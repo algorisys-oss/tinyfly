@@ -18,6 +18,47 @@ export interface LottieExportOptions {
   height?: number
   /** Background color (default: transparent) */
   backgroundColor?: string
+  /**
+   * Blend mode per target name, as CSS `mix-blend-mode` names (`'multiply'`,
+   * `'screen'`, …). Written as each layer's `bm`; a missing or unknown name is
+   * normal. Blend modes live on scene elements, not tracks, so the caller
+   * passes them.
+   */
+  blendModes?: Readonly<Record<string, string | undefined>>
+  /**
+   * Parent target name per target name: a child layer moves, turns and scales
+   * with its parent layer (written as the layer's `parent`). A link to a
+   * target with no layer, or one that would make a loop, is left out.
+   */
+  parents?: Readonly<Record<string, string | undefined>>
+}
+
+/**
+ * Lottie's layer blend mode codes (`bm`), by CSS blend mode name. Lottie
+ * numbers the same sixteen modes in the same order as CSS lists them.
+ */
+export const LOTTIE_BLEND_MODES: Readonly<Record<string, number>> = {
+  normal: 0,
+  multiply: 1,
+  screen: 2,
+  overlay: 3,
+  darken: 4,
+  lighten: 5,
+  'color-dodge': 6,
+  'color-burn': 7,
+  'hard-light': 8,
+  'soft-light': 9,
+  difference: 10,
+  exclusion: 11,
+  hue: 12,
+  saturation: 13,
+  color: 14,
+  luminosity: 15,
+}
+
+/** The Lottie `bm` code for a CSS blend mode name; 0 (normal) when missing or unknown. */
+export function lottieBlendMode(name: string | undefined): number {
+  return name !== undefined && Object.prototype.hasOwnProperty.call(LOTTIE_BLEND_MODES, name) ? LOTTIE_BLEND_MODES[name] : 0
 }
 
 /**
@@ -55,6 +96,8 @@ interface LottieLayer {
   op: number
   st: number
   bm: number
+  /** `ind` of the layer this one moves, turns and scales with. */
+  parent?: number
 }
 
 interface LottieTransform {
@@ -455,11 +498,12 @@ export function exportToLottie(timeline: Timeline, options: LottieExportOptions 
       ip: 0,
       op: endFrame,
       st: 0,
-      bm: 0,
+      bm: lottieBlendMode(options.blendModes?.[target]),
     }
 
     layers.push(layer)
   }
+  linkLottieParents(layers, options.parents)
 
   return {
     v: '5.7.4',
@@ -472,6 +516,28 @@ export function exportToLottie(timeline: Timeline, options: LottieExportOptions 
     ddd: 0,
     assets: [],
     layers,
+  }
+}
+
+/** Set each layer's `parent` from target names, leaving out missing layers and loops. */
+function linkLottieParents(layers: LottieLayer[], parents: LottieExportOptions['parents']): void {
+  if (!parents) return
+  const byName = new Map(layers.map((layer) => [layer.nm, layer]))
+  const parentOf = (name: string) => {
+    const parent = parents[name]
+    return parent !== undefined && byName.has(parent) ? parent : undefined
+  }
+  for (const layer of layers) {
+    const parent = parentOf(layer.nm)
+    if (parent === undefined) continue
+    // Walk up from the parent; reaching this layer again would be a loop.
+    const seen = new Set([layer.nm])
+    let current: string | undefined = parent
+    while (current !== undefined && !seen.has(current)) {
+      seen.add(current)
+      current = parentOf(current)
+    }
+    if (current === undefined) layer.parent = byName.get(parent)!.ind
   }
 }
 

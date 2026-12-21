@@ -803,3 +803,19 @@ describe('CanvasAdapter custom target', () => {
     expect(ctx.translate).toHaveBeenNthCalledWith(1, 60, 40)
   })
 })
+
+describe('CanvasAdapter parenting', () => {
+  it('moves and turns a child with its parent, measured from the parent\'s rest', () => {
+    const adapter = new CanvasAdapter()
+    adapter.registerTarget('Arm', { type: 'rect', x: 100, y: 100, width: 100, height: 20, rotate: 0 })
+    adapter.registerTarget('Hand', { type: 'rect', x: 200, y: 100, width: 20, height: 20, parent: 'Arm' })
+    adapter.applyState(createMockState({ Arm: { rotate: 90 } }))
+    const offset = adapter.getAnimationOffset('Hand')!
+    expect(offset.x).toBeCloseTo(-60, 6)
+    expect(offset.y).toBeCloseTo(60, 6)
+    expect(adapter.getTarget('Hand')!.rotate).toBeCloseTo(90, 6)
+    // The parent's own rotate changed on its target; the next frame still measures from its rest.
+    adapter.applyState(createMockState({ Arm: { rotate: 0 } }))
+    expect(adapter.getAnimationOffset('Hand')!.x).toBeCloseTo(0, 6)
+  })
+})

@@ -1,5 +1,6 @@
 import { cssBlendFor } from '../../adapters/blend-mode'
-import { REST_ROTATE_ATTRIBUTE } from '../../adapters/transform-rest'
+import { REST_BOX_ATTRIBUTE, REST_PARENT_ATTRIBUTE, REST_ROTATE_ATTRIBUTE, formatRestBox } from '../../adapters/transform-rest'
+import { parentNamesByName } from './parent-links'
 import type {
   SceneElement,
   RectElement,
@@ -34,6 +35,31 @@ function blendStyle(element: SceneElement): string {
  */
 export function restRotateAttr(rotation: number | undefined): string {
   return rotation ? ` ${REST_ROTATE_ATTRIBUTE}="${rotation}"` : ''
+}
+
+/** Parent links of a scene, for its HTML: who follows whom, by name. */
+export interface HtmlParentLinks {
+  /** Child name → parent name. */
+  parents: ReadonlyMap<string, string>
+  /** Every name on either end of a link: these carry their box. */
+  linked: ReadonlySet<string>
+}
+
+/** The parent links of the elements, ready for `generateElementHtml`. */
+export function htmlParentLinks(elements: readonly SceneElement[]): HtmlParentLinks {
+  const parents = parentNamesByName(elements)
+  return { parents, linked: new Set([...parents.keys(), ...parents.values()]) }
+}
+
+/**
+ * The parent link and box as data for the player (` data-tinyfly-box="…"
+ * data-tinyfly-parent="…"`), on elements at either end of a link; `box` is the
+ * box the element is drawn in, which it turns and scales about.
+ */
+function linkAttrs(name: string, box: { x: number; y: number; width: number; height: number }, links?: HtmlParentLinks): string {
+  if (!links?.linked.has(name)) return ''
+  const parent = links.parents.get(name)
+  return ` ${REST_BOX_ATTRIBUTE}="${formatRestBox(box)}"${parent !== undefined ? ` ${REST_PARENT_ATTRIBUTE}="${parent}"` : ''}`
 }
 
 /**
@@ -120,31 +146,32 @@ export function generateElementStyle(element: SceneElement): string {
 /**
  * Generate HTML string for a scene element (for embedding/sequencer).
  */
-export function generateElementHtml(element: SceneElement, indent: string = '  '): string {
+export function generateElementHtml(element: SceneElement, indent: string = '  ', links?: HtmlParentLinks): string {
   if (!element.visible) return ''
+  const box = { x: element.x, y: element.y, width: element.width, height: element.height }
 
   const style = generateElementStyle(element)
 
   switch (element.type) {
     case 'rect':
     case 'circle':
-      return `${indent}<div data-tinyfly="${element.name}"${restRotateAttr(element.rotation)} style="${style}"></div>`
+      return `${indent}<div data-tinyfly="${element.name}"${restRotateAttr(element.rotation)}${linkAttrs(element.name, box, links)} style="${style}"></div>`
 
     case 'text': {
       const text = element as TextElement
       // data-element-type tells the DOM adapter that `fill` means text colour
       // here; without it an animated fill paints the element's background.
-      return `${indent}<div data-tinyfly="${element.name}"${restRotateAttr(element.rotation)} data-element-type="text" style="${style}">${text.text}</div>`
+      return `${indent}<div data-tinyfly="${element.name}"${restRotateAttr(element.rotation)}${linkAttrs(element.name, box, links)} data-element-type="text" style="${style}">${text.text}</div>`
     }
 
     case 'image': {
       const img = element as ImageElement
       if (img.src) {
-        return `${indent}<div data-tinyfly="${element.name}"${restRotateAttr(element.rotation)} style="${style}">
+        return `${indent}<div data-tinyfly="${element.name}"${restRotateAttr(element.rotation)}${linkAttrs(element.name, box, links)} style="${style}">
 ${indent}  <img src="${img.src}" style="width: 100%; height: 100%; object-fit: ${img.objectFit};" />
 ${indent}</div>`
       }
-      return `${indent}<div data-tinyfly="${element.name}"${restRotateAttr(element.rotation)} style="${style}"></div>`
+      return `${indent}<div data-tinyfly="${element.name}"${restRotateAttr(element.rotation)}${linkAttrs(element.name, box, links)} style="${style}"></div>`
     }
 
     case 'audio': {
@@ -156,9 +183,9 @@ ${indent}</div>`
     case 'video': {
       const video = element as VideoElement
       if (!video.src) {
-        return `${indent}<div data-tinyfly="${element.name}"${restRotateAttr(element.rotation)} style="${style}"></div>`
+        return `${indent}<div data-tinyfly="${element.name}"${restRotateAttr(element.rotation)}${linkAttrs(element.name, box, links)} style="${style}"></div>`
       }
-      return `${indent}<video data-tinyfly="${element.name}"${restRotateAttr(element.rotation)} data-tinyfly-media data-tinyfly-start="${video.startTime}" ${mediaAttrs(video)} src="${video.src}" playsinline style="${style}"></video>`
+      return `${indent}<video data-tinyfly="${element.name}"${restRotateAttr(element.rotation)}${linkAttrs(element.name, box, links)} data-tinyfly-media data-tinyfly-start="${video.startTime}" ${mediaAttrs(video)} src="${video.src}" playsinline style="${style}"></video>`
     }
 
     case 'line': {
@@ -172,7 +199,7 @@ ${indent}</div>`
       const x2 = line.x2 - minX + line.strokeWidth / 2
       const y2 = line.y2 - minY + line.strokeWidth / 2
 
-      return `${indent}<svg data-tinyfly="${element.name}" style="position: absolute; left: ${minX}px; top: ${minY}px; width: ${width}px; height: ${height}px; overflow: visible;${blendStyle(element)}">
+      return `${indent}<svg data-tinyfly="${element.name}"${linkAttrs(element.name, { x: minX, y: minY, width, height }, links)} style="position: absolute; left: ${minX}px; top: ${minY}px; width: ${width}px; height: ${height}px; overflow: visible;${blendStyle(element)}">
 ${indent}  <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${line.stroke}" stroke-width="${line.strokeWidth}" stroke-linecap="${line.lineCap}" />
 ${indent}</svg>`
     }
@@ -207,7 +234,7 @@ ${indent}    </marker>`
       const markerStart = arrow.startHead ? ` marker-start="url(#${markerId}-start)"` : ''
       const markerEnd = arrow.endHead ? ` marker-end="url(#${markerId}-end)"` : ''
 
-      return `${indent}<svg data-tinyfly="${element.name}" style="position: absolute; left: ${minX - padding}px; top: ${minY - padding}px; width: ${width}px; height: ${height}px; overflow: visible;${blendStyle(element)}">
+      return `${indent}<svg data-tinyfly="${element.name}"${linkAttrs(element.name, { x: minX - padding, y: minY - padding, width, height }, links)} style="position: absolute; left: ${minX - padding}px; top: ${minY - padding}px; width: ${width}px; height: ${height}px; overflow: visible;${blendStyle(element)}">
 ${indent}  <defs>${markers}
 ${indent}  </defs>
 ${indent}  <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${arrow.stroke}" stroke-width="${arrow.strokeWidth}"${markerStart}${markerEnd} />
@@ -216,7 +243,7 @@ ${indent}</svg>`
 
     case 'path': {
       const pathEl = element as PathElement
-      return `${indent}<svg data-tinyfly="${element.name}" style="position: absolute; left: ${element.x}px; top: ${element.y}px; width: ${element.width}px; height: ${element.height}px; overflow: visible;${blendStyle(element)}">
+      return `${indent}<svg data-tinyfly="${element.name}"${linkAttrs(element.name, box, links)} style="position: absolute; left: ${element.x}px; top: ${element.y}px; width: ${element.width}px; height: ${element.height}px; overflow: visible;${blendStyle(element)}">
 ${indent}  <path d="${pathEl.d}" fill="${pathEl.fill}" stroke="${pathEl.stroke}" stroke-width="${pathEl.strokeWidth}" stroke-linecap="${pathEl.lineCap}" stroke-linejoin="${pathEl.lineJoin}" />
 ${indent}</svg>`
     }
@@ -235,7 +262,8 @@ ${indent}</svg>`
 export function generateSymbolInstanceHtml(
   inst: SymbolInstanceElement,
   symbol: SymbolDefinition,
-  indent: string = '  '
+  indent: string = '  ',
+  links?: HtmlParentLinks
 ): string {
   if (!inst.visible) return ''
   const sx = symbol.width ? inst.width / symbol.width : 1
@@ -259,5 +287,5 @@ export function generateSymbolInstanceHtml(
     .join('; ')
   const innerStyle = `position:absolute;left:0;top:0;width:${symbol.width}px;height:${symbol.height}px;transform-origin:0 0;transform:scale(${sx},${sy})`
 
-  return `${indent}<div data-tinyfly="${inst.name}"${restRotateAttr(inst.rotation)} data-tinyfly-symbol="${symbol.id}" style="${outer}"><div style="${innerStyle}">${inner}</div></div>`
+  return `${indent}<div data-tinyfly="${inst.name}"${restRotateAttr(inst.rotation)}${linkAttrs(inst.name, inst, links)} data-tinyfly-symbol="${symbol.id}" style="${outer}"><div style="${innerStyle}">${inner}</div></div>`
 }

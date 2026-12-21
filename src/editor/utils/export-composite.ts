@@ -2,6 +2,7 @@ import { CanvasAdapter, type CanvasTarget } from '../../adapters/canvas'
 import type { AnimationState } from '../../engine/types'
 import type { SceneElement, ImageElement, VideoElement, MapElement } from '../stores/scene-store'
 import { sceneElementToCanvasTarget } from './scene-to-canvas'
+import { parentNamesByName } from './parent-links'
 import { preloadMapTiles } from './map-element'
 
 /**
@@ -79,23 +80,27 @@ export async function buildExportComposite(elements: SceneElement[]): Promise<Ex
   const videos: { el: VideoElement; node: HTMLVideoElement }[] = []
   const maps = elements.filter((el): el is MapElement => el.type === 'map')
   const mediaNodes: HTMLVideoElement[] = []
+  // Children move, turn and scale with their parents (see adapters/parenting.ts).
+  const parents = parentNamesByName(elements)
 
   for (const el of elements) {
     if (el.type === 'image') {
       const image = el as ImageElement
       const node = image.src ? await loadImage(image.src) : null
-      if (node) registerImageTarget(adapter, el, node)
+      if (node) registerImageTarget(adapter, el, node, parents.get(el.name))
     } else if (el.type === 'video') {
       const video = el as VideoElement
       const node = video.src ? await loadVideo(video.src) : null
       if (node) {
-        registerImageTarget(adapter, el, node)
+        registerImageTarget(adapter, el, node, parents.get(el.name))
         videos.push({ el: video, node })
         mediaNodes.push(node)
       }
     } else {
       const target = sceneElementToCanvasTarget(el)
       if (target) {
+        const parent = parents.get(el.name)
+        if (parent !== undefined) target.parent = parent
         adapter.registerTarget(el.name, target)
         adapter.registerTarget(el.id, target, el.name)
       }
@@ -125,7 +130,7 @@ export async function buildExportComposite(elements: SceneElement[]): Promise<Ex
   return { adapter, prepareFrame, dispose }
 }
 
-function registerImageTarget(adapter: CanvasAdapter, el: SceneElement, image: CanvasImageSource) {
+function registerImageTarget(adapter: CanvasAdapter, el: SceneElement, image: CanvasImageSource, parent?: string) {
   // Both image and video carry objectFit; only video carries a borderRadius.
   const fitted = el as ImageElement | VideoElement
   const target: CanvasTarget = {
@@ -139,6 +144,7 @@ function registerImageTarget(adapter: CanvasAdapter, el: SceneElement, image: Ca
     image,
     objectFit: fitted.objectFit,
     borderRadius: el.type === 'video' ? (el as VideoElement).borderRadius : 0,
+    ...(parent !== undefined ? { parent } : {}),
   }
   adapter.registerTarget(el.name, target)
   adapter.registerTarget(el.id, target, el.name)

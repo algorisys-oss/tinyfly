@@ -1,4 +1,4 @@
-import { onMount, onCleanup, createEffect, createSignal, createMemo, on, For, Show } from 'solid-js'
+import { onMount, onCleanup, createEffect, createRenderEffect, createSignal, createMemo, on, For, Show } from 'solid-js'
 import type { Component } from 'solid-js'
 import { DOMAdapter } from '../../adapters/dom'
 import { CanvasAdapter } from '../../adapters/canvas'
@@ -47,6 +47,10 @@ import {
 import { TRAVEL_PROPERTIES, centreAt, trailMoves, trailPathData, trailTimes, type TrailPoint } from '../utils/trajectory'
 import { cssBlendFor } from '../../adapters/blend-mode'
 import { transformRestFromElement } from '../../adapters/transform-rest'
+import { IDENTITY, applyAffine, applyAffineToVector, invertAffine, isIdentityAffine, parentDelta, resolveParenting, type Affine, type ParentingRest } from '../../adapters/parenting'
+import { parentNamesByName } from '../utils/parent-links'
+import { STROKE_HIT_TYPES, hitPointerEvents, hitStrokeWidth } from '../utils/stroke-hit'
+import { transformBoxOf } from '../utils/svg-frame'
 import { pivotOnStage } from '../utils/pivot'
 import { FIT_VIEW, ZOOM_STEP, zoomAt, zoomForWheel, zoomLabel, type ViewState } from '../utils/view-zoom'
 import './preview-panel.css'
@@ -76,6 +80,8 @@ interface DragState {
   startBoundsH: number
   /** Auto-key drag: the element's animated x/y offset at the playhead when the drag began. */
   autoKey?: { target: string; x: number; y: number; recorded: boolean }
+  /** Stage → the element's own space (undoes its parent's change); identity without a parent. */
+  toOwn: Affine
 }
 
 /** An auto-key gesture: the target, whether it took its undo snapshot, and rest values for new tracks. */
@@ -98,9 +104,11 @@ interface ResizeState {
   // For line/arrow endpoints
   startX2?: number
   startY2?: number
-  /** The element's box and drawn pose when the resize began; handles sit on the drawing. */
+  /** The element's box and own pose (before its parent's change) when the resize began. */
   box: Box
   pose: Pose
+  /** Stage → the element's own space (undoes its parent's change); identity without a parent. */
+  toOwn: Affine
   /**
    * Auto-key resize: keys scales (and the x/y offset that keeps the opposite
    * handle in place) at the playhead. Holds the animated values when it began.
@@ -121,6 +129,8 @@ interface RotateState {
   startRotation: number
   /** Auto-key rotate: the drawn rotation at the playhead when the drag began. */
   autoKey?: AutoKeyGesture & { rotate: number }
+  /** Stage → the element's own space; the centre and angles are measured there. */
+  toOwn: Affine
 }
 
 interface PathPointDragState {
@@ -132,8 +142,10 @@ interface PathPointDragState {
   startPointY: number
   commands: EditableCommand[]
   points: EditablePoint[]
-  /** The drawn pose when the drag began: stage drags are turned back into the path's own units. */
+  /** The own pose when the drag began: stage drags are turned back into the path's own units. */
   pose: Pose
+  /** Stage → the element's own space (undoes its parent's change). */
+  toOwn: Affine
 }
 
 export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
@@ -269,25 +281,37 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
    * The box an element turns and scales about, as the stage draws it: its own
    * box, or for a line or arrow the padded box around its two ends.
    */
-  const transformBox = (element: SceneElement): Box => {
-    if (element.type === 'line' || element.type === 'arrow') {
-      const l = element as LineElement | ArrowElement
-      const pad = element.type === 'arrow' ? Math.max(l.strokeWidth / 2, (l as ArrowElement).headSize) : l.strokeWidth / 2
-      const minX = Math.min(l.x, l.x2)
-      const minY = Math.min(l.y, l.y2)
-      return {
-        x: minX - pad,
-        y: minY - pad,
-        width: Math.max(l.x, l.x2) - minX + pad * 2,
-        height: Math.max(Math.max(l.y, l.y2) - minY + pad * 2, pad * 2),
-      }
-    }
-    return { x: element.x, y: element.y, width: element.width, height: element.height }
+  const transformBox = transformBoxOf
+  /**
+   * Boxes, base rotations and parent links of the top-level elements, by
+   * name, as the adapters are given them (see adapters/parenting.ts).
+   */
+  const parentingRests = createMemo(() => {
+    const elements = props.sceneStore.elements()
+    const parents = parentNamesByName(elements)
+    const rests = new Map<string, ParentingRest>()
+    if (parents.size === 0) return rests
+    for (const el of elements) rests.set(el.name, { box: transformBox(el), rotate: el.rotation || undefined, parent: parents.get(el.name) })
+    return rests
+  })
+  /** The element's own pose at the playhead, before any parent's change: what gestures edit. */
+  const ownPoseOf = (element: SceneElement): Pose => {
+    props.store.timelineVersion()
+    return poseAt(valuesAtPlayhead(), element.name, element.rotation)
   }
   /** Where an element is drawn at the playhead (offset, turn, scale, pivot); see utils/selection-pose.ts. */
   const poseOf = (element: SceneElement): Pose => {
     props.store.timelineVersion()
-    return poseAt(valuesAtPlayhead(), element.name, element.rotation)
+    const values = valuesAtPlayhead()
+    const rests = parentingRests()
+    const drawn = values && rests.size > 0 ? resolveParenting(values, rests) : values
+    return poseAt(drawn, element.name, element.rotation)
+  }
+  /** Stage → the element's own space: its parent's change at the playhead, undone. */
+  const toOwnSpaceOf = (element: SceneElement): Affine => {
+    const rests = parentingRests()
+    if (rests.size === 0) return IDENTITY
+    return invertAffine(parentDelta(valuesAtPlayhead() ?? new Map(), rests, element.name))
   }
   /** Write auto-key values; the first write of a gesture takes the undo snapshot. */
   const writeAutoKeys = (state: AutoKeyGesture, values: Record<string, number>) => {
@@ -763,13 +787,15 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
 
     adapter.clearTargets()
     const elements = props.sceneStore.elements()
+    const rests = parentingRests()
 
     elements.forEach((element) => {
       const el = canvasRef!.querySelector(`[data-element-id="${element.id}"]`) as HTMLElement
       if (el) {
         // The base rotation is drawn inline; the rest keeps it under animated transforms.
         const options = { rest: element.rotation ? { rotate: element.rotation } : undefined }
-        adapter!.registerTarget(element.name, el, options)
+        // Parent links are drawn by the name the tracks target.
+        adapter!.registerTarget(element.name, el, { rest: { ...options.rest, ...rests.get(element.name) } })
         adapter!.registerTarget(element.id, el, options)
       }
     })
@@ -822,10 +848,13 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     canvasAdapter.clearTargets()
     // Flatten symbol instances so the Canvas renderer draws them (static).
     const elements = expandSymbolInstances(props.sceneStore.elements(), props.projectStore.getSymbol)
+    const parents = parentNamesByName(props.sceneStore.elements())
 
     elements.forEach((element) => {
       const target = sceneElementToCanvasTarget(element)
       if (target) {
+        const parent = parents.get(element.name)
+        if (parent !== undefined) target.parent = parent
         // Register by name (primary) for rendering
         canvasAdapter!.registerTarget(element.name, target)
         // Register by ID as alias (for lookup only, won't render twice)
@@ -840,14 +869,15 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
 
     svgAdapter.clearTargets()
     const elements = props.sceneStore.elements()
+    const rests = parentingRests()
 
     elements.forEach((element) => {
       const el = svgRef!.querySelector(`[data-element-id="${element.id}"]`) as SVGElement
       if (el) {
-        // Paths turn in their transform attribute; other shapes draw the base
-        // rotation in their style (svgStyle), which the rest keeps under animation.
-        const options = { rest: element.type !== 'path' && element.rotation ? { rotate: element.rotation } : undefined }
-        svgAdapter!.registerTarget(element.name, el, options)
+        // Shapes draw the base rotation in their style (svgStyle); the rest keeps
+        // it under animated transforms.
+        const options = { rest: element.rotation ? { rotate: element.rotation } : undefined }
+        svgAdapter!.registerTarget(element.name, el, { rest: { ...options.rest, ...rests.get(element.name) } })
         svgAdapter!.registerTarget(element.id, el, options)
       }
     })
@@ -1196,6 +1226,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
       startBoundsW: b.width,
       startBoundsH: b.height,
       autoKey: autoKeyState,
+      toOwn: toOwnSpaceOf(element),
     }
 
     // For line/arrow elements, also store x2, y2
@@ -1307,7 +1338,10 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
 
     if (!isDragging()) return
 
-    const { dx: deltaX, dy: deltaY } = applySnap(state, rawX, rawY)
+    // A parented element is drawn through its parent's change: snap on the stage
+    // only when that is nothing, and move it in its own space.
+    const snapped = isIdentityAffine(state.toOwn) ? applySnap(state, rawX, rawY) : { dx: rawX, dy: rawY }
+    const { x: deltaX, y: deltaY } = applyAffineToVector(state.toOwn, snapped.dx, snapped.dy)
     if (state.autoKey) {
       writeAutoKeys(state.autoKey, { x: state.autoKey.x + deltaX, y: state.autoKey.y + deltaY })
       return
@@ -1369,7 +1403,8 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
       startWidth: element.width,
       startHeight: element.height,
       box: transformBox(element),
-      pose: poseOf(element),
+      pose: ownPoseOf(element),
+      toOwn: toOwnSpaceOf(element),
       // Auto-key scales a box; a line's ends are still edited as they are.
       autoKey:
         canAutoKey(element) && !isLine
@@ -1408,12 +1443,14 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     if (!state) return
 
     const s = previewScale()
-    const rawX = (e.clientX - state.startMouseX) / s
-    const rawY = (e.clientY - state.startMouseY) / s
+    const stageX = (e.clientX - state.startMouseX) / s
+    const stageY = (e.clientY - state.startMouseY) / s
 
-    if (!isResizing() && (Math.abs(rawX) > 2 || Math.abs(rawY) > 2)) {
+    if (!isResizing() && (Math.abs(stageX) > 2 || Math.abs(stageY) > 2)) {
       setIsResizing(true)
     }
+    // The drag in the element's own space (its parent's change undone).
+    const { x: rawX, y: rawY } = applyAffineToVector(state.toOwn, stageX, stageY)
 
     if (!isResizing()) return
 
@@ -1441,7 +1478,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
 
     // Snap the driven edge, only when the base box is drawn as it is (edges
     // line up with the stage) and Shift is not locking the aspect ratio.
-    const canSnap = snapEnabled() && !e.shiftKey && !state.autoKey && isIdentityPose(state.pose)
+    const canSnap = snapEnabled() && !e.shiftKey && !state.autoKey && isIdentityPose(state.pose) && isIdentityAffine(state.toOwn)
     const { dx, dy } = canSnap
       ? snapResizeDelta(state, rawX, rawY)
       : ((): { dx: number; dy: number } => {
@@ -1541,7 +1578,9 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     // Turn about the pivot where it is drawn. Auto-key keys the drawn angle:
     // an animated rotate replaces the base rotation, so a new track starts
     // from the base rotation at time 0.
-    const pose = poseOf(element)
+    // Measured in the element's own space, so a parent's turn is not counted twice.
+    const pose = ownPoseOf(element)
+    const toOwn = toOwnSpaceOf(element)
     const autoKeyState = canAutoKey(element)
       ? { target: element.name, rotate: pose.rotate, recorded: false, rest: { rotate: element.rotation } }
       : undefined
@@ -1554,8 +1593,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     if (!canvasRect) return
 
     const s = previewScale()
-    const mouseX = (e.clientX - canvasRect.left) / s
-    const mouseY = (e.clientY - canvasRect.top) / s
+    const { x: mouseX, y: mouseY } = applyAffine(toOwn, (e.clientX - canvasRect.left) / s, (e.clientY - canvasRect.top) / s)
 
     // Calculate starting angle from center to mouse
     const startAngle = Math.atan2(mouseY - centerY, mouseX - centerX) * (180 / Math.PI)
@@ -1567,6 +1605,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
       startAngle,
       startRotation: element.rotation,
       autoKey: autoKeyState,
+      toOwn,
     })
     setIsRotating(false)
 
@@ -1580,8 +1619,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
 
     const canvasRect = canvasRef.getBoundingClientRect()
     const s = previewScale()
-    const mouseX = (e.clientX - canvasRect.left) / s
-    const mouseY = (e.clientY - canvasRect.top) / s
+    const { x: mouseX, y: mouseY } = applyAffine(state.toOwn, (e.clientX - canvasRect.left) / s, (e.clientY - canvasRect.top) / s)
 
     // Calculate current angle from center to mouse
     const currentAngle = Math.atan2(mouseY - state.centerY, mouseX - state.centerX) * (180 / Math.PI)
@@ -1650,7 +1688,8 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
       startPointY: point.y,
       commands,
       points,
-      pose: poseOf(element),
+      pose: ownPoseOf(element),
+      toOwn: toOwnSpaceOf(element),
     })
     setIsDraggingPathPoint(false)
 
@@ -1677,7 +1716,8 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
 
     // Calculate new point position (relative to element position), with the
     // drawn turn and scale taken out of the drag.
-    const local = stageDeltaToLocal(state.pose, deltaX, deltaY)
+    const own = applyAffineToVector(state.toOwn, deltaX, deltaY)
+    const local = stageDeltaToLocal(state.pose, own.x, own.y)
     const newX = state.startPointX + local.x
     const newY = state.startPointY + local.y
 
@@ -1918,6 +1958,24 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     document.removeEventListener('mouseup', handlePathPointDragEnd)
   })
 
+  /**
+   * Bind an element wrapper's style in an effect of its own, writing only the
+   * keys that changed. Solid writes a wrapper's class list and style in one
+   * effect and sets every style key again whenever that effect runs: selecting
+   * an element (a class change) would put its base `transform` back over the
+   * one the adapter drew at the playhead, so it jumped from under the pointer
+   * mid-click and the click landed on the stage.
+   */
+  const bindWrapperStyle = (el: HTMLElement, styleOf: () => Record<string, string>) => {
+    let prev: Record<string, string> = {}
+    createRenderEffect(() => {
+      const next = styleOf()
+      for (const key in prev) if (!(key in next)) el.style.removeProperty(key)
+      for (const key in next) if (next[key] !== prev[key]) el.style.setProperty(key, next[key])
+      prev = next
+    })
+  }
+
   const getElementStyle = (element: SceneElement) => {
     // Use left/top for base positioning, transform for animation effects
     // Animation x/y values are OFFSETS from the base position
@@ -2080,6 +2138,63 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     return { x1, y1, x2, y2 }
   }
 
+  /**
+   * Lines, arrows and paths are picked by their drawn shape, not their box (see
+   * utils/stroke-hit.ts): the box takes no pointer events, and an invisible copy
+   * of the geometry with a stroke at least a few screen pixels wide does. Used
+   * by the DOM preview and by the Canvas/SVG hit layer alike.
+   */
+  const strokeHitWrapperStyle = (element: SceneElement): Record<string, string> =>
+    STROKE_HIT_TYPES.has(element.type) ? { 'pointer-events': 'none' } : {}
+  const strokeHitShape = (element: SceneElement) => {
+    if (!STROKE_HIT_TYPES.has(element.type)) return null
+    const svgProps = {
+      class: 'stroke-hit-shape',
+      width: '100%',
+      height: '100%',
+      style: { position: 'absolute', top: '0', left: '0', overflow: 'visible', 'pointer-events': 'none' } as Record<string, string>,
+    }
+    if (element.type === 'line' || element.type === 'arrow') {
+      const l = element as LineElement | ArrowElement
+      const c = element.type === 'line' ? getLineSvgPath(l as LineElement) : getArrowSvgPath(l as ArrowElement)
+      // An arrow's heads are wider than its shaft; pick them too.
+      const drawn = element.type === 'arrow' ? Math.max(l.strokeWidth, (l as ArrowElement).headSize) : l.strokeWidth
+      return (
+        <svg {...svgProps}>
+          <line
+            x1={c.x1}
+            y1={c.y1}
+            x2={c.x2}
+            y2={c.y2}
+            stroke="transparent"
+            stroke-width={hitStrokeWidth(drawn, previewScale())}
+            stroke-linecap="round"
+            pointer-events="stroke"
+          />
+        </svg>
+      )
+    }
+    const path = element as PathElement
+    const d = () => {
+      props.store.tracks()
+      const v = props.store.state.timeline?.getStateAtTime(props.store.currentTime()).values.get(element.name)?.get('d')
+      return typeof v === 'string' ? v : path.d
+    }
+    return (
+      <svg {...svgProps}>
+        <path
+          d={d()}
+          fill="transparent"
+          stroke="transparent"
+          stroke-width={hitStrokeWidth(path.strokeWidth, previewScale())}
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          pointer-events={hitPointerEvents(path.fill)}
+        />
+      </svg>
+    )
+  }
+
   // Render SVG element for SVG renderer
   // Use transform-box and transform-origin CSS to make SVG transforms behave like CSS
   const svgTransformStyle = 'transform-box: fill-box; transform-origin: center;'
@@ -2089,6 +2204,15 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     const turn = element.rotation ? ` transform: rotate(${element.rotation}deg);` : ''
     return `${svgTransformStyle}${turn}${blend ? ` mix-blend-mode: ${blend};` : ''}`
   }
+
+  /**
+   * A path's style: it turns about the centre of the element's box, as the DOM
+   * and Canvas renderers turn it, not about its outline's centre (a star's
+   * outline is not centred in its box). Path coordinates start at the box's
+   * corner, so the centre is half the box in the path's own units.
+   */
+  const svgPathStyle = (path: PathElement) =>
+    svgStyle(path).replace(svgTransformStyle, `transform-box: view-box; transform-origin: ${path.width / 2}px ${path.height / 2}px;`)
 
   const renderSVGElement = (element: SceneElement) => {
     switch (element.type) {
@@ -2166,17 +2290,22 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
       }
       case 'path': {
         const path = element as PathElement
+        // The group places the path; the path's own style holds its turn (about
+        // its centre) and is what the adapter animates. On the path itself, an
+        // animated style.transform would replace a position held in its
+        // transform attribute, and the path would jump to the stage's corner.
         return (
-          <path
-            data-element-id={element.id}
-            d={path.d}
-            fill={typeof path.fill === 'string' ? path.fill : 'none'}
-            stroke={path.stroke}
-            stroke-width={path.strokeWidth}
-            opacity={path.opacity}
-            transform={`translate(${path.x}, ${path.y})${element.rotation ? ` rotate(${element.rotation})` : ''}`}
-            style={cssBlendFor(element.blendMode) ? `mix-blend-mode: ${cssBlendFor(element.blendMode)};` : undefined}
-          />
+          <g transform={`translate(${path.x}, ${path.y})`}>
+            <path
+              data-element-id={element.id}
+              d={path.d}
+              fill={typeof path.fill === 'string' ? path.fill : 'none'}
+              stroke={path.stroke}
+              stroke-width={path.strokeWidth}
+              opacity={path.opacity}
+              style={svgPathStyle(path)}
+            />
+          </g>
         )
       }
       default:
@@ -2507,7 +2636,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
               data-element-id={element.id}
               data-element-type={element.type}
               data-tinyfly={element.name}
-              style={getElementStyle(element)}
+              ref={(el) => bindWrapperStyle(el, () => ({ ...getElementStyle(element), ...strokeHitWrapperStyle(element) }))}
               onMouseDown={(e) => !element.locked && handleDragStart(element.id, e)}
               onClick={(e) => !element.locked && !isDragging() && handleElementClick(element.id, e)}
               onDblClick={(e) => {
@@ -2517,6 +2646,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
                 }
               }}
             >
+              {strokeHitShape(element)}
               <Show when={element.type === 'group'}>
                 <For each={getGroupChildren(element as GroupElement)}>
                   {(child) => (
@@ -2528,7 +2658,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
                       }}
                       data-element-id={child.id}
                       data-tinyfly={child.name}
-                      style={getElementStyle(child)}
+                      ref={(el) => bindWrapperStyle(el, () => getElementStyle(child))}
                       onMouseDown={(e) => {
                         e.stopPropagation()
                         if (!child.locked) handleDragStart(child.id, e)
@@ -2748,7 +2878,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
                 data-element-id={element.id}
                 data-element-type={element.type}
                 data-tinyfly={element.name}
-                style={getElementStyle(element)}
+                ref={(el) => bindWrapperStyle(el, () => ({ ...getElementStyle(element), ...strokeHitWrapperStyle(element) }))}
                 onMouseDown={(e) => !element.locked && handleDragStart(element.id, e)}
                 onClick={(e) => !element.locked && !isDragging() && handleElementClick(element.id, e)}
                 onDblClick={(e) => {
@@ -2758,6 +2888,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
                   }
                 }}
               >
+                {strokeHitShape(element)}
                 <Show when={element.type === 'text'}>
                   {(element as TextElement).text}
                 </Show>
@@ -3076,7 +3207,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
                             }}
                             data-element-id={child.id}
                             data-tinyfly={child.name}
-                            style={getElementStyle(child)}
+                            ref={(el) => bindWrapperStyle(el, () => getElementStyle(child))}
                             onMouseDown={(e) => {
                               e.stopPropagation()
                               if (!child.locked) handleDragStart(child.id, e)

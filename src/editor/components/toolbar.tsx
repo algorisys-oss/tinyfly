@@ -4,6 +4,7 @@ import type { EditorStore } from '../stores/editor-store'
 import type { ProjectStore } from '../stores/project-store'
 import type { SceneElement, SceneStore } from '../stores/scene-store'
 import { importSvg, placeOnArtboard, uniqueName } from '../utils/svg-import'
+import { sceneFrameToSvg } from '../utils/svg-frame'
 import { copyText } from '../../examples/copy-code-button'
 import { serializeTimeline } from '../../engine'
 import { toAnimationDocument } from '../utils/animation-document'
@@ -140,6 +141,31 @@ export const Toolbar: Component<ToolbarProps> = (props) => {
 
   const handleImportClick = () => {
     fileInputRef?.click()
+  }
+
+  /**
+   * Download the frame at the playhead as an SVG document (vector). Elements
+   * drawn by code, video and effects are left out; say which, so the file
+   * is not mistaken for the whole frame.
+   */
+  const handleExportFrameSvg = () => {
+    if (!props.sceneStore) return
+    const time = Math.round(props.store.currentTime())
+    const values = props.store.state.timeline?.getStateAtTime(time).values
+    const canvas = props.projectStore?.currentProject().canvas ?? { width: 800, height: 600 }
+    const { svg, skipped } = sceneFrameToSvg(props.sceneStore.elements(), values, canvas)
+    const blob = new Blob([svg], { type: 'image/svg+xml' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    const name = props.projectStore?.currentProject().name ?? ''
+    link.download = `${slugifyFilename(name)}-${time}ms.svg`
+    link.click()
+    URL.revokeObjectURL(url)
+    const left = Object.entries(skipped)
+    if (left.length > 0) {
+      alert(`Exported the frame at ${time} ms. Left out (not drawable as SVG): ${left.map(([type, count]) => `${count} ${type}`).join(', ')}.`)
+    }
   }
 
   // SVG import: each shape in the file becomes an editable path element,
@@ -429,6 +455,14 @@ export const Toolbar: Component<ToolbarProps> = (props) => {
               title="Import an SVG drawing: each shape becomes an editable path"
             >
               Import SVG…
+            </button>
+            <button
+              class="toolbar-more-item"
+              disabled={!props.sceneStore}
+              onClick={() => { handleExportFrameSvg(); setShowMore(false) }}
+              title="Download the frame at the playhead as an SVG drawing"
+            >
+              Export frame as SVG…
             </button>
             <button
               class="toolbar-more-item"

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { exportToLottie, exportToLottieJSON } from './lottie'
+import { exportToLottie, exportToLottieJSON, lottieBlendMode, LOTTIE_BLEND_MODES } from './lottie'
 import { Timeline } from '../core/timeline'
 import { createTrack } from '../core/track'
 
@@ -256,5 +256,60 @@ describe('Lottie Export', () => {
       const parsed = JSON.parse(json)
       expect(parsed.v).toBe('5.7.4')
     })
+  })
+})
+
+describe('Lottie blend modes', () => {
+  const twoBoxes = () =>
+    new Timeline({
+      id: 'blend',
+      name: 'Blend',
+      config: { duration: 500 },
+      tracks: ['Light', 'Shade'].map((target) =>
+        createTrack({ id: target, target, property: 'opacity', keyframes: [{ time: 0, value: 0 }, { time: 500, value: 1 }] })
+      ),
+    })
+
+  it('writes each layer\'s blend mode as its bm code', () => {
+    const result = exportToLottie(twoBoxes(), { blendModes: { Light: 'screen', Shade: 'multiply' } })
+    expect(result.layers.map((l) => [l.nm, l.bm])).toEqual([['Light', 2], ['Shade', 1]])
+  })
+
+  it('is normal (0) when no mode is given, and for unknown names', () => {
+    expect(exportToLottie(twoBoxes()).layers.map((l) => l.bm)).toEqual([0, 0])
+    expect(exportToLottie(twoBoxes(), { blendModes: { Light: 'add', Shade: 'toString' } }).layers.map((l) => l.bm)).toEqual([0, 0])
+  })
+
+  it('numbers the sixteen CSS modes in Lottie order', () => {
+    expect(Object.keys(LOTTIE_BLEND_MODES)).toHaveLength(16)
+    expect(Object.values(LOTTIE_BLEND_MODES)).toEqual([...Array(16).keys()])
+    expect(lottieBlendMode('color-dodge')).toBe(6)
+    expect(lottieBlendMode('luminosity')).toBe(15)
+    expect(lottieBlendMode(undefined)).toBe(0)
+  })
+})
+
+describe('Lottie parents', () => {
+  const boxes = (...names: string[]) =>
+    new Timeline({
+      id: 'parents',
+      name: 'Parents',
+      config: { duration: 500 },
+      tracks: names.map((target) =>
+        createTrack({ id: target, target, property: 'x', keyframes: [{ time: 0, value: 0 }, { time: 500, value: 10 }] })
+      ),
+    })
+  const parentsOf = (result: ReturnType<typeof exportToLottie>) =>
+    Object.fromEntries(result.layers.map((l) => [l.nm, l.parent === undefined ? null : result.layers.find((p) => p.ind === l.parent)!.nm]))
+
+  it('links each child layer to its parent layer', () => {
+    const result = exportToLottie(boxes('Arm', 'Hand', 'Finger'), { parents: { Hand: 'Arm', Finger: 'Hand' } })
+    expect(parentsOf(result)).toEqual({ Arm: null, Hand: 'Arm', Finger: 'Hand' })
+  })
+
+  it('leaves out links to targets with no layer, and loops', () => {
+    expect(parentsOf(exportToLottie(boxes('Hand'), { parents: { Hand: 'Arm' } }))).toEqual({ Hand: null })
+    expect(parentsOf(exportToLottie(boxes('A', 'B'), { parents: { A: 'B', B: 'A' } }))).toEqual({ A: null, B: null })
+    expect(exportToLottie(boxes('A')).layers[0]).not.toHaveProperty('parent')
   })
 })

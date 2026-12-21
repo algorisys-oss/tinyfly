@@ -18,6 +18,7 @@
  * - `scale` multiplies `scaleX` and `scaleY`.
  */
 import type { AnimatableValue } from '../../engine'
+import { transformPartsOf, type TransformParts } from '../../adapters/parenting'
 
 export type StateValues = ReadonlyMap<string, ReadonlyMap<string, AnimatableValue>>
 
@@ -33,19 +34,8 @@ export interface Box {
   height: number
 }
 
-export interface Pose {
-  /** Animated translation, in stage px. */
-  offsetX: number
-  offsetY: number
-  /** Drawn rotation, in degrees (the animated rotate, or the base rotation). */
-  rotate: number
-  /** Drawn scale per axis (`scale` already multiplied in). */
-  scaleX: number
-  scaleY: number
-  /** Pivot, in percent of the base box. */
-  pivotX: number
-  pivotY: number
-}
+/** How an element is drawn at the playhead: see `TransformParts` in adapters/parenting.ts. */
+export type Pose = TransformParts
 
 /** A resize handle, named by compass point. */
 export type ResizeHandle = 'nw' | 'n' | 'ne' | 'w' | 'e' | 'sw' | 's' | 'se'
@@ -62,23 +52,9 @@ export const HANDLE_FRACTIONS: Readonly<Record<ResizeHandle, Point>> = {
   se: { x: 1, y: 1 },
 }
 
-const num = (v: AnimatableValue | undefined): number | undefined =>
-  typeof v === 'number' && Number.isFinite(v) ? v : undefined
-
 /** The pose of `target` in a sampled state; `baseRotation` is the element's own rotation. */
 export function poseAt(values: StateValues | undefined, target: string, baseRotation = 0): Pose {
-  const props = values?.get(target)
-  const get = (property: string) => num(props?.get(property))
-  const uniform = get('scale') ?? 1
-  return {
-    offsetX: get('motionPathX') ?? get('x') ?? 0,
-    offsetY: get('motionPathY') ?? get('y') ?? 0,
-    rotate: get('motionPathRotate') ?? get('rotate') ?? get('rotateZ') ?? baseRotation,
-    scaleX: uniform * (get('scaleX') ?? 1),
-    scaleY: uniform * (get('scaleY') ?? 1),
-    pivotX: get('originX') ?? 50,
-    pivotY: get('originY') ?? 50,
-  }
+  return transformPartsOf(values?.get(target), baseRotation)
 }
 
 /** True when the pose draws the base box as it is (nothing moved, turned or scaled). */

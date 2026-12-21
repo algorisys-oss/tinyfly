@@ -5,6 +5,7 @@ import type { CharacterActing } from '../utils/character-acting'
 import { createStore } from 'solid-js/store'
 import { measureTextLetters } from '../utils/split-text'
 import { polyStarPath, type PolyStarSpec } from '../utils/poly-star'
+import { canLinkParent } from '../utils/parent-links'
 import type { SketchStyle } from '../../adapters/canvas'
 import type { Scene3D } from '../../scene-3d'
 
@@ -110,6 +111,11 @@ export interface BaseElement {
   locked: boolean
   /** How the element's colours mix with what is beneath it. Absent = normal. */
   blendMode?: BlendMode
+  /**
+   * The id of an element this one moves, turns and scales with (not its
+   * opacity). Both must be top-level and not groups; see utils/parent-links.ts.
+   */
+  parentId?: string
 }
 
 /**
@@ -746,6 +752,20 @@ function generateName(type: ElementType, elements: SceneElement[]): string {
 /**
  * Create a scene store for managing preview elements.
  */
+
+/**
+ * The elements with every parent link that touches `ids` removed: links to
+ * them, and with `andFrom`, their own links too.
+ */
+function withoutLinksTo(elements: SceneElement[], ids: readonly string[], andFrom = false): SceneElement[] {
+  const gone = new Set(ids)
+  return elements.map((el) => {
+    if (el.parentId === undefined) return el
+    if (!gone.has(el.parentId) && !(andFrom && gone.has(el.id))) return el
+    const { parentId: _old, ...rest } = el
+    return rest as SceneElement
+  })
+}
 export function createSceneStore() {
   const [state, setState] = createStore<SceneState>({
     elements: [],
@@ -1034,7 +1054,7 @@ export function createSceneStore() {
    */
   function removeElement(elementId: string): void {
     snapshot()
-    setState('elements', (elements) => elements.filter((el) => el.id !== elementId))
+    setState('elements', (elements) => withoutLinksTo(elements.filter((el) => el.id !== elementId), [elementId]))
 
     if (state.selectedElementId === elementId) {
       setState('selectedElementId', null)
@@ -1360,7 +1380,8 @@ export function createSceneStore() {
       }
     })
 
-    setState('elements', newElements)
+    // Grouped elements leave any parent link, in either direction.
+    setState('elements', withoutLinksTo(newElements, elementIds, true))
     setState('selectedElementId', groupId)
     setState('selectedElementIds', [groupId])
     bumpVersion()
@@ -1402,6 +1423,28 @@ export function createSceneStore() {
   /**
    * Check if an element is part of a group.
    */
+  /**
+   * Link `childId` to a parent element (it then moves, turns and scales with
+   * it), or unlink it with null. Refuses a link that would not count (see
+   * utils/parent-links.ts) and returns false. One undo step.
+   */
+  function setParent(childId: string, parentId: string | null): boolean {
+    const child = state.elements.find((el) => el.id === childId)
+    if (!child) return false
+    if (parentId !== null && !canLinkParent(state.elements, childId, parentId)) return false
+    if ((child.parentId ?? null) === parentId) return true
+    snapshot()
+    setState('elements', (elements) =>
+      elements.map((el) => {
+        if (el.id !== childId) return el
+        const { parentId: _old, ...rest } = el
+        return (parentId === null ? rest : { ...rest, parentId }) as SceneElement
+      })
+    )
+    bumpVersion()
+    return true
+  }
+
   function getParentGroup(elementId: string): GroupElement | null {
     for (const el of state.elements) {
       if (el.type === 'group' && (el as GroupElement).childIds.includes(elementId)) {
@@ -1571,6 +1614,7 @@ export function createSceneStore() {
     endInteraction,
     splitTextElement,
     getParentGroup,
+    setParent,
     getTopLevelElements,
     copyElements,
     cutElements,

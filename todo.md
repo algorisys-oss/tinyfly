@@ -22,8 +22,13 @@ unchanged. See [docs/editor-animation-tools.md](docs/editor-animation-tools.md).
 - [x] Auto-key for resize: keys `scaleX` / `scaleY` (or `scale` when the element already animates it), with `x` / `y` keeping the opposite handle in place; Alt scales about the pivot. New tracks start at time 0 from their rest value (scale 1).
 - [x] Fix: an auto-key rotate starts from the drawn angle, and a new `rotate` track starts from the base rotation (an animated rotate replaces the base one; before, an element with a base rotation jumped).
 - [x] Fix: a base rotation survives animated transforms in the DOM and SVG renderers and in exported HTML. Before, any animated transform track (an `x` alone) wrote `style.transform` over the inline `rotate(…)` at every time, while Canvas and video kept it. `registerTarget(id, el, { rest: { rotate } })` on the DOM and SVG adapters (an animated rotate still replaces it, as on Canvas); exported HTML writes `data-tinyfly-rotate`, read by the player and sequencer (`transformRestFromElement`). The SVG preview now draws a rectangle's, circle's or text's base rotation at all. `adapters/transform-rest.ts` (tested), `e2e/checks/base-rotation.mjs`.
-- [ ] Check: an animated path in the SVG preview (its position and rotation are in the `transform` attribute, which an animated `style.transform` replaces).
-- [ ] Later: parenting between elements (beyond groups), SVG export of a frame, a freehand vector brush with smoothing, custom bones/IK, blend modes in Lottie export.
+- [x] Fix: an animated path in the SVG preview kept its place. Its position was in its `transform` attribute, which an animated `style.transform` replaced, so a path with only an `x` track was drawn at the stage's corner at every time. The path is now placed by a `<g>`, and turns about its box centre (as in DOM and Canvas), not its local origin. `e2e/checks/svg-path.mjs`. Off-centre pivots (`originX/Y` tracks) on SVG paths are still percent of the outline, not the box.
+- [x] Blend modes in Lottie export: `exportToLottie(…, { blendModes })` writes each layer's `bm`; the editor passes its elements' modes. `e2e/checks/lottie-blend.mjs`.
+- [x] SVG export of a frame: More → Export frame as SVG… (`sceneFrameToSvg`, `src/editor/utils/svg-frame.ts`); elements drawn by code, video and effects are left out and reported. `e2e/checks/svg-frame.mjs`.
+- [x] Parenting between elements: Parent → Follows in Properties (`parentId`); the child moves, turns and scales with its parent from the parent's rest, chains compose, loops are ignored. Drawn by the adapters (`src/adapters/parenting.ts`, `registerTarget(…, { rest: { box, parent } })`, Canvas `parent`), so the DOM/SVG/Canvas previews, raster/video export, HTML embeds and projects (`data-tinyfly-parent` / `data-tinyfly-box`), SVG frame export and Lottie (`parent`) agree. Gestures on a child work in its own space. `e2e/checks/parenting.mjs`.
+- [x] Clicking an element that auto-key has moved selects it: wrapper styles are bound in their own effect (Solid rewrote every style key on a class change, putting the base transform back mid-click). `e2e/checks/click-animated.mjs`.
+- [ ] Rotating with the handle measures from a point ~12 px off when the artboard's content has been scrolled (an element hanging past the artboard edge): the angle comes out short (78° for a 90° drag). Found while testing parenting; exists on v0.131.0.
+- [ ] Later: a freehand vector brush with smoothing, custom bones/IK.
 
 ## Presentations (`@algorisys/tinyfly/present`) — v0.129.0
 
@@ -218,7 +223,7 @@ unchanged. See [docs/editor-animation-tools.md](docs/editor-animation-tools.md).
 - [x] All sixteen authored plays have distinct motion; ground-fielding uses its own collection position with adult/child/mixed palm-contact regressions.
 - [x] Review validation: 3,687 tests in 236 files with the configured two workers, application/library type checks and add-on build; 87 focused Chromium/Firefox/WebKit cricket checks pass, including defensive-block captions, local full-page preview and exact angle closure.
 - [x] Independent release gate passed; downloaded JSON reproduces the browser frame, copied HTML runs with fresh bundles, and the headless example renders captioned MP4 video. Organic browser checks pass, including an isolated retry after a browser closure.
-- [ ] Follow up the existing Canvas/SVG editor drag checks, reproduced on the shipped v0.108.0 baseline. Timing-sensitive stick-figure and showcase checks pass in isolation.
+- [x] Canvas/SVG editor drag checks: the check's fault, not the editor's. The text element it adds lies over the rectangle's centre and is on top, so the drag correctly moved the text. The check now grabs the rectangle where it is the topmost box (`e2e/checks/editor.mjs`). Timing-sensitive stick-figure and showcase checks pass in isolation.
 - [x] Release gate passed; main/dev merged directly and pushed, OSS mirror/CDN tag v0.109.0 published, and npm v0.109.0 available. Website/example and model guidance verified live.
 - [x] Published-page checks pass in Chromium, Firefox and WebKit for all sixteen distinct plays, three casts/formats, eight cameras, angle closure, event seeking, mobile layout and JSON download. Published CDN builders work in a Web Worker; a fresh npm consumer generates and samples a child stumping story in Node.
 
@@ -415,8 +420,10 @@ unchanged. See [docs/editor-animation-tools.md](docs/editor-animation-tools.md).
   live demos 31 are DOM, 32 Canvas 2D (every character, prop, chart, map and scene-3d card) and 9
   inline SVG; the 53 editable samples and the learn course are DOM; the 18 headless-video scenes
   are Canvas 2D in Node.
-  - [ ] Paths and lines still hit-test by bounding box, as in the DOM preview; stroke-distance
-    hit testing would help thin diagonal lines in every renderer.
+  - [x] Lines, arrows and paths are picked by their drawn shape, not their box, in every renderer:
+    an invisible copy of the geometry with a stroke at least 10 screen px wide (and the inside of a
+    filled path) takes the clicks, so a click elsewhere in a diagonal line's box reaches what is
+    under it. `utils/stroke-hit.ts` (tested), `e2e/checks/stroke-hit.mjs`.
 - [ ] **Adapter coverage gaps found by the same survey.** `SVGAdapter` is used
   only by the editor preview; no example, demo or lesson renders through it
   (the 9 SVG demos drive inline `<svg>` with `live.to()`). `WebGLAdapter` is
@@ -1365,7 +1372,7 @@ Not features. The v0.50.1 post-mortem says this is where the real gap is.
       modules against the wrong glibc and failed every page load. MP4 export is a
       note in Linux WebKit: its bundled GStreamer crashes on startup, outside tinyfly.
       The MP4 check runs in its own page, so the crash cannot hide the other results.
-- [ ] Run `npm run e2e` in CI.
+- [x] Run `npm run e2e` in CI: `.github/workflows/tests.yml` runs type checks, unit tests and the e2e checks (Chromium on pushes to main and pull requests; all three browsers by hand). Kept out of the OSS mirror (`.ossignore`). The full Chromium e2e run is 320 checks, about 20 minutes.
 
 #### 27C.2 — Performance benchmark against GSAP ✓ (first pass)
 

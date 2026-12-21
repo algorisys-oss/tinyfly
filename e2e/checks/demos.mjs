@@ -70,6 +70,13 @@ export default {
         await page.waitForTimeout(110)
         seen.add(await snap())
       }
+      // Some demos are still at first on purpose: the stick-figure parade first
+      // changes pose 1.4 s into its clock, with nothing to press. Keep looking,
+      // up to about 3 s in all, before calling a demo static.
+      for (let i = 0; i < 16 && seen.size < 2; i++) {
+        await page.waitForTimeout(110)
+        seen.add(await snap())
+      }
       if (seen.size < 2) failures.push(id)
     }
     await page.evaluate(() => window.__teardown?.())

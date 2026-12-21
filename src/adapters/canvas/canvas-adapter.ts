@@ -2,6 +2,7 @@ import type { TargetAbout } from './target-properties'
 import { canvasCompositeFor, type BlendMode } from '../blend-mode'
 import type { AnimationState, AnimatableValue } from '../../engine/types'
 import { composeFilter } from '../filter-utils'
+import { resolveStateParenting, type ParentingRest } from '../parenting'
 import { shineStops } from '../shine-utils'
 import { drawOutline, pathOutline, rectOutline } from './outline'
 import { sketchPen, type SketchPen, type SketchStyle } from './sketch'
@@ -58,6 +59,11 @@ export interface CanvasTargetBase {
   opacity?: number
   /** How this target's colours mix with what is beneath it (CSS mix-blend-mode names). Default: normal. */
   blendMode?: BlendMode
+  /**
+   * The id of a target this one moves, turns and scales with (see
+   * adapters/parenting.ts). At rest it is drawn where it is.
+   */
+  parent?: string
   rotate?: number
   rotateX?: number
   rotateY?: number
@@ -230,6 +236,8 @@ export class CanvasAdapter {
   private animationOffsets = new Map<string, { x: number; y: number }>()
   // Track alias IDs that point to the same target (for lookup only, not rendering)
   private aliases = new Map<string, string>()
+  /** Every target's base box, rotation and parent, captured when registered (see parenting.ts). */
+  private parenting = new Map<string, ParentingRest>()
   // Time of the last applied state, passed to custom draw functions
   private time = 0
   /** Offscreen layer for see-through targets in perspective (see `drawInPerspective`) */
@@ -257,6 +265,15 @@ export class CanvasAdapter {
     this.targets.set(id, target.type === 'custom' ? { ...target, props: { ...target.props } } : { ...target })
     // Initialize with zero offset
     this.animationOffsets.set(id, { x: 0, y: 0 })
+    // Captured before any frame changes the target: the rest a child's parent is measured from.
+    this.parenting.set(id, { box: this.restBox(target), rotate: target.rotate, parent: target.parent })
+  }
+
+  /** The box a target turns and scales about: its bounds, centred on its pivot centre. */
+  private restBox(target: CanvasTarget): { x: number; y: number; width: number; height: number } {
+    const width = this.getBoundsWidth(target)
+    const height = this.getBoundsHeight(target)
+    return { x: this.getCenterX(target) - width / 2, y: this.getCenterY(target) - height / 2, width, height }
   }
 
   /**
@@ -266,6 +283,7 @@ export class CanvasAdapter {
     this.targets.delete(id)
     this.animationOffsets.delete(id)
     this.aliases.delete(id)
+    this.parenting.delete(id)
     this.targetOrder = this.targetOrder.filter((tid) => tid !== id)
   }
 
@@ -283,6 +301,7 @@ export class CanvasAdapter {
     this.targets.clear()
     this.animationOffsets.clear()
     this.aliases.clear()
+    this.parenting.clear()
     this.targetOrder = []
   }
 
@@ -305,7 +324,9 @@ export class CanvasAdapter {
    */
   applyState(state: AnimationState): void {
     this.time = state.currentTime
-    for (const [targetId, properties] of state.values) {
+    // Parented targets get the move, turn and scale that draw them in their parent's frame.
+    const values = resolveStateParenting(state, this.parenting).values
+    for (const [targetId, properties] of values) {
       const target = this.targets.get(targetId)
       if (!target) continue
 

@@ -58,10 +58,28 @@ export default {
         continue
       }
       const before = await hit.evaluate((el) => `${el.style.left} ${el.style.top}`)
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      // The text added above sits over the rectangle's middle and is on top, so
+      // grab the rectangle where it is the topmost box (a drag at its centre
+      // would move the text instead, which is right).
+      const grab = await hit.evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        for (const fy of [0.5, 0.1, 0.9, 0.25, 0.75]) {
+          for (const fx of [0.5, 0.1, 0.9]) {
+            const x = r.x + r.width * fx
+            const y = r.y + r.height * fy
+            if (document.elementFromPoint(x, y) === el) return { x, y }
+          }
+        }
+        return null
+      })
+      if (!grab) {
+        results.push({ label: `${name}: click selects and drag moves on stage`, ok: false, detail: 'the rectangle is covered everywhere' })
+        continue
+      }
+      await page.mouse.move(grab.x, grab.y)
       await page.mouse.down()
-      await page.mouse.move(box.x + box.width / 2 + 20, box.y + box.height / 2 + 10, { steps: 6 })
-      await page.mouse.move(box.x + box.width / 2 + 30, box.y + box.height / 2 + 20, { steps: 6 })
+      await page.mouse.move(grab.x + 20, grab.y + 10, { steps: 6 })
+      await page.mouse.move(grab.x + 30, grab.y + 20, { steps: 6 })
       await page.mouse.up()
       await page.waitForTimeout(300)
       const after = await hit.evaluate((el) => `${el.style.left} ${el.style.top}`)

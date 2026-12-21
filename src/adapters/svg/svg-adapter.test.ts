@@ -300,3 +300,15 @@ describe('SVGAdapter rest rotation', () => {
     expect(el.style.transform).toBe('')
   })
 })
+
+describe('SVGAdapter parenting', () => {
+  it('moves a child with its parent', () => {
+    const adapter = new SVGAdapter()
+    const arm = createMockSVGElement()
+    const hand = createMockSVGElement()
+    adapter.registerTarget('Arm', arm, { rest: { box: { x: 0, y: 0, width: 100, height: 20 } } })
+    adapter.registerTarget('Hand', hand, { rest: { box: { x: 100, y: 0, width: 20, height: 20 }, parent: 'Arm' } })
+    adapter.applyState(createMockState({ Arm: { y: 40 } }))
+    expect(hand.style.transform).toContain('translate(0px, 40px)')
+  })
+})

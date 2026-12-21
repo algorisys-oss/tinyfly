@@ -15,5 +15,8 @@ media/
 # .vscode/
 # .idea/
 
+# CI for this repository (Actions minutes); the mirror has none
+.github/
+
 # Internal release validation
 .no-mistakes.yaml

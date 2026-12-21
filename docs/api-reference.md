@@ -1181,6 +1181,36 @@ nothing, so the element's own CSS stays. The SVG adapter takes the same option.
 In HTML, `data-tinyfly-rotate` carries it, read by the player and by
 `transformRestFromElement(element)`.
 
+### Parenting
+
+A target can move, turn and scale with another one. Give each target in a
+link its base `box` (the box it turns and scales about, in stage px), and the
+child its `parent` (the parent's target id):
+
+```typescript
+adapter.registerTarget('arm', arm, { rest: { box: { x: 100, y: 100, width: 100, height: 20 } } })
+adapter.registerTarget('hand', hand, { rest: { box: { x: 200, y: 100, width: 20, height: 20 }, parent: 'arm' } })
+// A frame with arm.rotate: 90 swings the hand about the arm's centre, even if the hand has no tracks.
+```
+
+At rest the child is drawn where it is; it follows the parent's change from
+the parent's rest (offset, turn and scale about the parent's pivot, with the
+parent's base `rotate` as its rest). Its own tracks apply on top. Opacity and
+colours are not inherited. Chains compose; a loop, or a parent that is not
+registered, is ignored. A non-uniform parent scale on a turned child would
+need a skew, which is dropped.
+
+The SVG adapter takes the same options. Canvas targets take a `parent` field
+(`{ type: 'rect', …, parent: 'arm' }`); their box is their own bounds. In
+HTML, `data-tinyfly-box="x y width height"` and `data-tinyfly-parent="arm"`
+carry it, read by the player and `transformRestFromElement`.
+
+`@algorisys/tinyfly/adapters` exports the pure maths too:
+`resolveParenting(values, rests)` rewrites a frame's values so each child is
+drawn in its parent's frame (what the adapters do in `applyState`), and
+`parentDelta`, `transformPartsOf`, `partsToAffine` / `affineToParts`,
+`multiplyAffine` / `invertAffine` / `applyAffine` work with the matrices.
+
 ### Property Mappings
 
 The DOM adapter maps animation properties to CSS:
@@ -1495,6 +1525,7 @@ interface LottieExportOptions {
   width?: number                    // Canvas width (default: 512)
   height?: number                   // Canvas height (default: 512)
   backgroundColor?: string          // Background color
+  blendModes?: Record<string, string> // Blend mode per target ('screen', …) → each layer's bm
 }
 
 const lottie = exportToLottie(timeline, {
@@ -1507,7 +1538,7 @@ const lottie = exportToLottie(timeline, {
 // lottie is a bodymovin-compatible JSON object
 ```
 
-Exports animations in the Lottie/bodymovin format. Supports position, rotation, scale, and opacity properties.
+Exports animations in the Lottie/bodymovin format. Supports position, rotation, scale, and opacity properties. Blend modes are scene data, not tracks, so pass them by target name in `blendModes`; `lottieBlendMode(name)` and `LOTTIE_BLEND_MODES` give the codes (normal 0 … luminosity 15).
 
 ### GIF Export
 

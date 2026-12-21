@@ -410,6 +410,14 @@ Loops chapter of `docs/video-rendering.md`.
   transforms in every renderer. A DOM or SVG target registered by hand keeps
   it with `registerTarget(id, el, { rest: { rotate: 30 } })`; in HTML, write
   `data-tinyfly-rotate="30"` next to the inline `rotate(…)`.
+- **Parenting is a link, not nesting.** In editor project JSON a child names
+  its parent with `parentId` (the parent's element `id`); both stay top-level,
+  in stage coordinates, where they are drawn at rest. The child follows the
+  parent's change from the parent's rest (move, turn about the parent's pivot,
+  scale), plus its own tracks; opacity is not inherited. Do not subtract the
+  parent's position from the child's `x` / `y`. Hand-registered targets need
+  `rest: { box }` on both ends and `parent` on the child (Canvas: a `parent`
+  field).
 - **Scene y grows downward.** A floor higher up the screen has a smaller y.
 - **Walk figures in front of props, not through them.** A prop stands on its
   middle; its front comes forward of that. Use its front line as the

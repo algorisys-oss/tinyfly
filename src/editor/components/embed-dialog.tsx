@@ -4,7 +4,7 @@ import type { EditorStore } from '../stores/editor-store'
 import type { SceneStore } from '../stores/scene-store'
 import type { ProjectStore } from '../stores/project-store'
 import { serializeTimeline } from '../../engine'
-import { generateElementHtml, generateSymbolInstanceHtml } from '../utils/element-html'
+import { generateElementHtml, generateSymbolInstanceHtml, htmlParentLinks } from '../utils/element-html'
 import type { SymbolInstanceElement } from '../stores/scene-store'
 import { useEscapeClose } from '../utils/use-escape-close'
 import './embed-dialog.css'
@@ -67,14 +67,15 @@ export const EmbedDialog: Component<EmbedDialogProps> = (props) => {
     if (elements.length === 0) {
       return '  <!-- Add your target elements here -->\n  <div data-tinyfly="Box" style="position: absolute; left: 40px; top: 70px; width: 60px; height: 60px; background: #4a9eff; border-radius: 4px;"></div>'
     }
+    const links = htmlParentLinks(props.sceneStore.elements())
     const inner = elements
       .filter((el) => el.visible && el.type !== 'group')
       .map((el) => {
         if (el.type === 'symbol') {
           const sym = props.projectStore.getSymbol((el as SymbolInstanceElement).symbolId)
-          return sym ? generateSymbolInstanceHtml(el as SymbolInstanceElement, sym) : ''
+          return sym ? generateSymbolInstanceHtml(el as SymbolInstanceElement, sym, '  ', links) : ''
         }
-        return generateElementHtml(el)
+        return generateElementHtml(el, '  ', links)
       })
       .filter(Boolean)
       .join('\n')

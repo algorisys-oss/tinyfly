@@ -757,3 +757,29 @@ describe('character elements', () => {
   })
 })
 
+
+describe('parent links in the store', () => {
+  it('links, refuses loops, and unlinks, one history step each', () => {
+    const store = createSceneStore()
+    const arm = store.addElement('rect')
+    const hand = store.addElement('rect')
+    expect(store.setParent(hand.id, arm.id)).toBe(true)
+    expect(store.elements().find((e) => e.id === hand.id)?.parentId).toBe(arm.id)
+    expect(store.setParent(arm.id, hand.id)).toBe(false) // would loop
+    expect(store.setParent(hand.id, null)).toBe(true)
+    expect(store.elements().find((e) => e.id === hand.id)).not.toHaveProperty('parentId')
+  })
+
+  it('drops links to a removed element, and grouped elements\' links', () => {
+    const store = createSceneStore()
+    const a = store.addElement('rect')
+    const b = store.addElement('rect')
+    const c = store.addElement('rect')
+    store.setParent(b.id, a.id)
+    store.setParent(c.id, b.id)
+    store.removeElement(a.id)
+    expect(store.elements().find((e) => e.id === b.id)).not.toHaveProperty('parentId')
+    store.groupElements([b.id, c.id])
+    expect(store.elements().find((e) => e.id === c.id)).not.toHaveProperty('parentId')
+  })
+})

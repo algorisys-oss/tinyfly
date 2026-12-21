@@ -52,3 +52,39 @@ describe('a base rotation in exported HTML', () => {
     container.remove()
   })
 })
+
+describe('parent links in exported HTML', () => {
+  const box = (id: string, name: string, x: number, parentId?: string) =>
+    ({
+      id, name, type: 'rect', x, y: 0, width: 20, height: 20, rotation: 0, opacity: 1, visible: true, locked: false,
+      fill: '#f00', stroke: '#000', strokeWidth: 0, borderRadius: 0, ...(parentId ? { parentId } : {}),
+    }) as never
+
+  it('writes boxes on both ends and the parent on the child', async () => {
+    const { htmlParentLinks } = await import('./element-html')
+    const scene = [box('a', 'Arm', 0), box('h', 'Hand', 100, 'a'), box('o', 'Other', 200)]
+    const links = htmlParentLinks(scene)
+    expect(generateElementHtml(scene[0], '', links)).toContain('data-tinyfly="Arm" data-tinyfly-box="0 0 20 20" style')
+    expect(generateElementHtml(scene[1], '', links)).toContain('data-tinyfly-box="100 0 20 20" data-tinyfly-parent="Arm"')
+    expect(generateElementHtml(scene[2], '', links)).not.toContain('data-tinyfly-box')
+  })
+
+  it('plays the child along with its parent in the player', async () => {
+    const { TinyflyPlayer } = await import('../../player/player')
+    const { htmlParentLinks } = await import('./element-html')
+    const scene = [box('a', 'Arm', 0), box('h', 'Hand', 100, 'a')]
+    const links = htmlParentLinks(scene)
+    const container = document.createElement('div')
+    container.innerHTML = scene.map((el) => generateElementHtml(el, '', links)).join('')
+    document.body.appendChild(container)
+    const player = new TinyflyPlayer(container)
+    await player.load({
+      id: 'p', name: 'p', config: { duration: 1000 },
+      tracks: [{ id: 'y', target: 'Arm', property: 'y', keyframes: [{ time: 0, value: 0 }, { time: 1000, value: 40 }] }],
+    } as never)
+    player.seek(500)
+    const hand = container.querySelector('[data-tinyfly="Hand"]') as HTMLElement
+    expect(hand.style.transform).toContain('translateY(20px)')
+    container.remove()
+  })
+})

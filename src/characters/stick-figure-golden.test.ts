@@ -29,7 +29,10 @@ const CASES: Array<{ name: string; figure: StickPose; style: StickStyle; time?: 
   { name: 'think-lean-tilt', figure: { ...POSES.think, lean: 12, headTilt: -15 }, style: {} },
   { name: 'hips-rubber', figure: POSES.handsOnHips, style: { rubber: 1 } },
   { name: 'crouch-left-rubber', figure: POSES.crouch, style: { facing: -1, rubber: 0.6 } },
-  { name: 'jump', figure: POSES.jump, style: { label: 'Tum' } },
+  // The label font is named: @napi-rs/canvas picks its own fallback for a bare
+  // sans-serif, which differs between machines. This is the face it drew
+  // the golden with (fonts-urw-base35), at the default size: round(260 × 0.11).
+  { name: 'jump', figure: POSES.jump, style: { label: 'Tum', labelFont: '700 29px "Nimbus Sans Narrow"' } },
   // walkPose(0.3, POSES.point) as 0.75.0 computed it (the walk has since gained lean and elbow swing).
   { name: 'walk-stretch', figure: { ...WALK_075, stretch: 0.8 }, style: { rubber: 0.5 } },
   { name: 'shocked', figure: withExpression(POSES.surprised, 'shocked'), style: { headFill: '#F2C49B' } },

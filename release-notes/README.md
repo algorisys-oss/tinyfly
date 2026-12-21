@@ -27,6 +27,7 @@ tinyfly follows [Semantic Versioning](https://semver.org/):
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| [v0.132.0](v0.132.0.md) | 2026-12-21 | Parenting between elements (Parent → Follows; adapters take `rest: { box, parent }`); Export frame as SVG; Lottie blend modes and layer parents; lines and paths picked by their stroke; clicking an auto-keyed element selects it |
 | [v0.131.0](v0.131.0.md) | 2026-12-21 | Selection handles on the animated pose; auto-key for resize (scaleX/scaleY); base rotation kept under animated transforms in DOM, SVG and HTML embeds (`registerTarget(…, { rest })`) |
 | [v0.130.1](v0.130.1.md) | 2026-12-20 | Examples for the editor animation tools (Hinged Sign, Light Mixing, Lift & Glow, Path to Path Morph); fill and stroke tracks on paths, lines and arrows recolour the drawing |
 | [v0.130.0](v0.130.0.md) | 2026-12-20 | Editor animation tools: stage zoom/pan, auto-key, motion trails, pivots, blend modes and effects, frame stepping, play range, audio waveforms, path-to-path morph, SVG import |
