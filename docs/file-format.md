@@ -535,6 +535,16 @@ reader would misread bumps it. Writers use the lowest version a file needs:
 |---|---|
 | 1 | the original format |
 | 2 | [`interpolation: "slerp"`](#rotation-tracks-interpolation-slerp) on keyframe tracks |
+| 3 | load-time tokens: a value may be `{ "$ref": "name", "default": value }`, filled in by the host when it loads the file |
+
+**Load-time tokens.** A keyframe `value`, a number inside an array value, or a
+spring's `from` / `to` may name a value the host supplies, such as the viewport
+width or a brand colour: `{ "$ref": "viewportWidth", "default": 400 }`. The
+player fills every token once at load (`play(el, json, { values: { viewportWidth:
+1280 } })`); a token it is not given takes its `default`, and one with no
+default stops the load with an error naming it. Nothing is computed per frame
+and no code is stored: the file stays plain data, and the same values always
+give the same animation. See the API reference, "Load-time values".
 
 `repeatDelay` applies when the timeline loops (`loop` is not `0`). Going
 forward, the playhead **holds the last frame** for the delay, then wraps to the

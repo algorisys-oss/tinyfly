@@ -3,6 +3,7 @@ import type { AnimationState } from '../../engine/types'
 import type { SceneElement, ImageElement, VideoElement, MapElement } from '../stores/scene-store'
 import { sceneElementToCanvasTarget } from './scene-to-canvas'
 import { parentNamesByName } from './parent-links'
+import { flattenGroups } from './flatten-groups'
 import { preloadMapTiles } from './map-element'
 
 /**
@@ -80,27 +81,34 @@ export async function buildExportComposite(elements: SceneElement[]): Promise<Ex
   const videos: { el: VideoElement; node: HTMLVideoElement }[] = []
   const maps = elements.filter((el): el is MapElement => el.type === 'map')
   const mediaNodes: HTMLVideoElement[] = []
-  // Children move, turn and scale with their parents (see adapters/parenting.ts).
+  // Children move, turn and scale with their parents (see adapters/parenting.ts);
+  // a group's children are drawn on the stage and follow the group.
   const parents = parentNamesByName(elements)
+  const flat = flattenGroups(elements)
+  const linkOf = (el: SceneElement) => {
+    const group = flat.groupLinks.get(el.name)?.group
+    return { parent: group ?? parents.get(el.name), followParentOpacity: group !== undefined }
+  }
 
-  for (const el of elements) {
+  for (const el of flat.elements) {
     if (el.type === 'image') {
       const image = el as ImageElement
       const node = image.src ? await loadImage(image.src) : null
-      if (node) registerImageTarget(adapter, el, node, parents.get(el.name))
+      if (node) registerImageTarget(adapter, el, node, linkOf(el))
     } else if (el.type === 'video') {
       const video = el as VideoElement
       const node = video.src ? await loadVideo(video.src) : null
       if (node) {
-        registerImageTarget(adapter, el, node, parents.get(el.name))
+        registerImageTarget(adapter, el, node, linkOf(el))
         videos.push({ el: video, node })
         mediaNodes.push(node)
       }
     } else {
       const target = sceneElementToCanvasTarget(el)
       if (target) {
-        const parent = parents.get(el.name)
+        const { parent, followParentOpacity } = linkOf(el)
         if (parent !== undefined) target.parent = parent
+        if (followParentOpacity) target.followParentOpacity = true
         adapter.registerTarget(el.name, target)
         adapter.registerTarget(el.id, target, el.name)
       }
@@ -130,7 +138,12 @@ export async function buildExportComposite(elements: SceneElement[]): Promise<Ex
   return { adapter, prepareFrame, dispose }
 }
 
-function registerImageTarget(adapter: CanvasAdapter, el: SceneElement, image: CanvasImageSource, parent?: string) {
+function registerImageTarget(
+  adapter: CanvasAdapter,
+  el: SceneElement,
+  image: CanvasImageSource,
+  link: { parent?: string; followParentOpacity: boolean }
+) {
   // Both image and video carry objectFit; only video carries a borderRadius.
   const fitted = el as ImageElement | VideoElement
   const target: CanvasTarget = {
@@ -144,7 +157,8 @@ function registerImageTarget(adapter: CanvasAdapter, el: SceneElement, image: Ca
     image,
     objectFit: fitted.objectFit,
     borderRadius: el.type === 'video' ? (el as VideoElement).borderRadius : 0,
-    ...(parent !== undefined ? { parent } : {}),
+    ...(link.parent !== undefined ? { parent: link.parent } : {}),
+    ...(link.followParentOpacity ? { followParentOpacity: true } : {}),
   }
   adapter.registerTarget(el.name, target)
   adapter.registerTarget(el.id, target, el.name)

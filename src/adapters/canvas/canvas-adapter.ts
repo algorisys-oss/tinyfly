@@ -64,6 +64,8 @@ export interface CanvasTargetBase {
    * adapters/parenting.ts). At rest it is drawn where it is.
    */
   parent?: string
+  /** Also take the parent's opacity (own opacity × parent's), as a group's children do. */
+  followParentOpacity?: boolean
   rotate?: number
   rotateX?: number
   rotateY?: number
@@ -266,7 +268,13 @@ export class CanvasAdapter {
     // Initialize with zero offset
     this.animationOffsets.set(id, { x: 0, y: 0 })
     // Captured before any frame changes the target: the rest a child's parent is measured from.
-    this.parenting.set(id, { box: this.restBox(target), rotate: target.rotate, parent: target.parent })
+    this.parenting.set(id, {
+      box: this.restBox(target),
+      rotate: target.rotate,
+      parent: target.parent,
+      opacity: target.opacity,
+      followOpacity: target.followParentOpacity,
+    })
   }
 
   /** The box a target turns and scales about: its bounds, centred on its pivot centre. */

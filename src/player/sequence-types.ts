@@ -1,4 +1,4 @@
-import type { TimelineDefinition } from '../engine'
+import type { TimelineDefinition, RefValues } from '../engine'
 
 /** Available transition effects between scenes */
 export type TransitionType = 'none' | 'fade' | 'slide-left' | 'slide-right' | 'slide-up' | 'slide-down'
@@ -64,6 +64,8 @@ export interface SequenceDefinition {
 export interface SequencerOptions {
   /** Loop count override (-1 for infinite, 0 for no loop) */
   loop?: number
+  /** Values for the scenes' `{ "$ref": name }` tokens, filled in at load (see the player's `values`). */
+  values?: RefValues
   /** Auto-play on load (default: false) */
   autoplay?: boolean
   /** Callback when entire sequence completes */

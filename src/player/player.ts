@@ -1,7 +1,7 @@
 import { Timeline, deserializeTimeline, playheadCrossings } from '../engine'
 import { DOMAdapter } from '../adapters/dom'
 import { transformRestFromElement } from '../adapters/transform-rest'
-import type { TimelineDefinition, AnimationState, TimelineMarker, Playhead } from '../engine'
+import type { TimelineDefinition, AnimationState, TimelineMarker, Playhead, RefValues } from '../engine'
 import { MediaSync, syncMediaElement, type SyncableMedia, type MediaSyncOptions } from './media-sync'
 
 interface MediaTarget {
@@ -19,6 +19,12 @@ export interface PlayerOptions {
   alternate?: boolean
   /** Auto-play on load (default: false) */
   autoplay?: boolean
+  /**
+   * Values for the animation's `{ "$ref": name }` tokens (an object, or a
+   * function from name to value), filled in once at load. Tokens not named
+   * here take their `default`.
+   */
+  values?: RefValues
   /**
    * Which frame to show as soon as the animation loads, before anything plays:
    * `'start'` (default), `'end'`, a time in milliseconds, or `'none'` to leave the
@@ -207,7 +213,7 @@ export class TinyflyPlayer {
     if (this.options.loop !== undefined) config.loop = this.options.loop
     if (this.options.alternate !== undefined) config.alternate = this.options.alternate
 
-    this.timeline = deserializeTimeline({ ...definition, config })
+    this.timeline = deserializeTimeline({ ...definition, config }, { resolve: this.options.values })
     this.markerList = this.timeline.markers
     this.lastMarkerId = null
 
@@ -583,7 +589,7 @@ export class TinyflyPlayer {
         const name = node.getAttribute('data-tinyfly')
         if (name) adapter.registerTarget(name, node as HTMLElement, { rest: transformRestFromElement(node) })
       })
-      this.symbolInstances.push({ adapter, timeline: deserializeTimeline(sym.timeline) })
+      this.symbolInstances.push({ adapter, timeline: deserializeTimeline(sym.timeline, { resolve: this.options.values }) })
     })
   }
 

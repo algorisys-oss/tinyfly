@@ -2,6 +2,17 @@ import type { Keyframe, AnimatableValue, Track, TimelineDefinition, AnyTrack, Mo
 import { isMotionPathTrack, isSpringTrack, isTextTrack, isInertiaTrack, FORMAT_VERSION, formatVersionFor } from '../types'
 import { Timeline } from '../core/timeline'
 import { createTrack } from '../core/track'
+import { resolveValueRefs, type RefValues } from './value-refs'
+
+/** Options for reading animation JSON. */
+export interface DeserializeOptions {
+  /**
+   * Values for the file's `{ "$ref": name }` tokens, filled in once before the
+   * timeline is built (see value-refs.ts). A token this does not name takes its
+   * `default`.
+   */
+  resolve?: RefValues
+}
 
 /**
  * Serialize a track to a plain JSON-compatible object.
@@ -182,13 +193,15 @@ export function serializeTimeline(timeline: Timeline): TimelineDefinition {
  * Deserialize a TimelineDefinition to a Timeline instance. A file written for a
  * newer format version is refused with a clear error rather than played wrongly.
  */
-export function deserializeTimeline(definition: TimelineDefinition): Timeline {
-  const version = definition.formatVersion ?? 1
+export function deserializeTimeline(source: TimelineDefinition, options: DeserializeOptions = {}): Timeline {
+  const version = source.formatVersion ?? 1
   if (version > FORMAT_VERSION) {
     throw new Error(
       `tinyfly: this animation uses format version ${version}, but this tinyfly reads up to version ${FORMAT_VERSION}. Update tinyfly to play it.`
     )
   }
+  // Tokens are filled before anything else reads the values.
+  const definition = resolveValueRefs(source, options.resolve)
   return new Timeline({
     id: definition.id,
     name: definition.name,
@@ -208,7 +221,7 @@ export function toJSON(timeline: Timeline): string {
 /**
  * Parse a JSON string to a Timeline instance.
  */
-export function fromJSON(json: string): Timeline {
+export function fromJSON(json: string, options: DeserializeOptions = {}): Timeline {
   const definition = JSON.parse(json) as TimelineDefinition
-  return deserializeTimeline(definition)
+  return deserializeTimeline(definition, options)
 }

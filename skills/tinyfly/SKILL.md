@@ -224,6 +224,9 @@ names.
   from it); `x` / `y` add and scales multiply. Hand-registered DOM/SVG targets
   keep a base rotation with `registerTarget(id, el, { rest: { rotate } })`, or
   `data-tinyfly-rotate="30"` in HTML for the player.
+- Load-time values: a keyframe value can be `{ "$ref": "name", "default": v }`
+  (set `"formatVersion": 3`); the page passes `values` to `play()` / the
+  player. Filled once at load, never per frame; always give a default.
 - Parenting: a child element names its parent with `parentId` (an element
   `id`); both stay top-level, with stage `x` / `y` where they are drawn at rest
   (do not make the child's position relative). The child moves, turns and

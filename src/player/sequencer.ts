@@ -355,7 +355,7 @@ export class TinyflySequencer {
         const name = inner.getAttribute('data-tinyfly')
         if (name) a.registerTarget(name, inner as HTMLElement, { rest: transformRestFromElement(inner) })
       })
-      nested.push({ adapter: a, timeline: deserializeTimeline(def) })
+      nested.push({ adapter: a, timeline: deserializeTimeline(def, { resolve: this.options.values }) })
     })
     if (nested.length) this.nestedByAdapter.set(adapter, nested)
     else this.nestedByAdapter.delete(adapter)
@@ -377,7 +377,7 @@ export class TinyflySequencer {
 
   private createTimeline(scene: SequenceScene): Timeline | null {
     if (!scene.timeline) return null
-    return deserializeTimeline(scene.timeline)
+    return deserializeTimeline(scene.timeline, { resolve: this.options.values })
   }
 
   private onSceneComplete(): void {

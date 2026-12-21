@@ -179,7 +179,7 @@ and `seek()` or `stop()` cancels a pending one.
 
 ```typescript
 interface TimelineDefinition {
-  formatVersion?: number  // 1, or 2 when a track uses `interpolation`; readers refuse newer
+  formatVersion?: number  // 1, 2 when a track uses `interpolation`, 3 for `$ref` tokens; readers refuse newer
   id: string
   name?: string
   config: TimelineConfig
@@ -816,16 +816,50 @@ longer of the two strings, so typing towards shorter text deletes as it goes.
 
 ```typescript
 function serializeTimeline(timeline: Timeline): TimelineDefinition
-function deserializeTimeline(definition: TimelineDefinition): Timeline
+function deserializeTimeline(definition: TimelineDefinition, options?: { resolve?: RefValues }): Timeline
 ```
 
 Convert between `Timeline` instances and JSON-serializable `TimelineDefinition` objects.
+`resolve` fills the file's load-time tokens (below); `serializeTimeline` writes
+the filled values, not the tokens.
+
+### Load-time values (`$ref` tokens)
+
+A keyframe value, a number inside an array value, or a spring's `from` / `to`
+can be a named token that the host fills in when it loads the animation:
+
+```json
+{ "time": 1000, "value": { "$ref": "viewportWidth", "default": 400 } }
+```
+
+```typescript
+type RefValues = ((name: string) => AnimatableValue | undefined) | Record<string, AnimatableValue>
+
+const timeline = deserializeTimeline(json, { resolve: { viewportWidth: window.innerWidth } })
+play('#stage', json, { values: { viewportWidth: window.innerWidth, brand: '#e4572e' } })
+```
+
+Tokens are filled **once, at load**, before the timeline is built: the engine
+sees only plain values, nothing is evaluated per frame, and the same values
+always give the same animation. A token the host does not name takes its
+`default`; one with neither is an error that names it and where it is. A value
+of the wrong kind (a string inside an array) is an error too. Files that use
+tokens should say `"formatVersion": 3`, so older players refuse them rather
+than read a token as a value.
+
+The player (`values`), the sequencer (`values`) and the headless
+`FrameRenderer` (`{ values }`) take the same option. `listValueRefs(definition)`
+lists a file's tokens with their defaults and places; `resolveValueRefs(definition,
+values)` returns the filled definition. `validateEmbed` (and `tinyfly validate`)
+warns about a token with no default and a token file that says an older version.
+`renderFrame(markup, definition, at, { values })` and `tinyfly render … --values
+values.json` fill them for a still frame.
 
 ### toJSON / fromJSON
 
 ```typescript
 function toJSON(timeline: Timeline): string
-function fromJSON(json: string): Timeline
+function fromJSON(json: string, options?: { resolve?: RefValues }): Timeline
 ```
 
 Convert between `Timeline` instances and JSON strings.
@@ -1200,8 +1234,19 @@ colours are not inherited. Chains compose; a loop, or a parent that is not
 registered, is ignored. A non-uniform parent scale on a turned child would
 need a skew, which is dropped.
 
+A child can follow its parent's opacity too, as the children of a group do:
+give it `followOpacity: true` and each target its own base `opacity`
+(default 1). It is then drawn at its own opacity times its parent's, animated
+or not, down a chain.
+
+```typescript
+adapter.registerTarget('group', g, { rest: { box: groupBox, opacity: 0.5 } })
+adapter.registerTarget('badge', b, { rest: { box: badgeBox, parent: 'group', opacity: 1, followOpacity: true } })
+```
+
 The SVG adapter takes the same options. Canvas targets take a `parent` field
-(`{ type: 'rect', …, parent: 'arm' }`); their box is their own bounds. In
+(`{ type: 'rect', …, parent: 'arm' }`) and `followParentOpacity: true`; their
+box is their own bounds and their `opacity` is their own. In
 HTML, `data-tinyfly-box="x y width height"` and `data-tinyfly-parent="arm"`
 carry it, read by the player and `transformRestFromElement`.
 
@@ -1631,6 +1676,25 @@ uses them to render each frame into its cell and download `…-spritesheet.png` 
 `…-spritesheet.json`. See [sprite-sheet-export.md](sprite-sheet-export.md).
 
 ---
+
+### Motion blur
+
+```typescript
+import { withMotionBlur, shutterSampleTimes } from '@algorisys/tinyfly/export'
+
+const blurred = withMotionBlur(renderFrame, { samples: 8, shutter: 0.5, fps: 30 })
+await exportToMP4({ width, height, fps: 30, durationMs, renderFrame: blurred })
+shutterSampleTimes(1000, 25, 4) // [1000, 1005, 1010, 1015]: a 180° shutter at 25 fps
+```
+
+Wraps any `renderFrame(ctx, timeMs)` callback: each frame becomes the average
+of `samples` drawings spread across the open shutter (`shutter` as a share of
+the frame, default 0.5), drawn over what the exporter put on the canvas (its
+background). Deterministic; `samples` times the work. It redraws the whole
+canvas, so use it for one-frame canvases (video, GIF, WebP), not a sprite
+sheet's cells. `createCanvas` overrides the scratch canvases (default
+`OffscreenCanvas`, else a DOM canvas). The headless renderer has the same as
+`VideoScene.motionBlur`.
 
 ### Captions (SRT / WebVTT)
 

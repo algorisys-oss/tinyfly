@@ -28,6 +28,10 @@ export interface TransformRest {
   box?: Box
   /** The target name of the parent this target moves, turns and scales with. */
   parent?: string
+  /** The target's own base opacity (default 1); used with `followOpacity`. */
+  opacity?: number
+  /** Also take the parent's opacity, as a group's children do (default: transform only). */
+  followOpacity?: boolean
 }
 
 /** Options for registering a DOM or SVG target. */
@@ -77,7 +81,7 @@ export function hasRest(rest: TransformRest | undefined): rest is TransformRest 
 /** The parenting view of a target's rest; undefined when it has no box. */
 export function parentingRestOf(rest: TransformRest | undefined): ParentingRest | undefined {
   if (!rest?.box) return undefined
-  return { box: rest.box, rotate: rest.rotate, parent: rest.parent }
+  return { box: rest.box, rotate: rest.rotate, parent: rest.parent, opacity: rest.opacity, followOpacity: rest.followOpacity }
 }
 
 /** Whether a frame's properties already rotate the target. */

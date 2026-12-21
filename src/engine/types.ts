@@ -209,8 +209,11 @@ export interface TimelineMarker {
  *
  * - 1: the original format.
  * - 2: tracks may set `interpolation: 'slerp'` (quaternion rotations).
+ * - 3: values may be `{ "$ref": name, "default": value }` tokens, filled in at
+ *   load (see serialization/value-refs.ts). A file using them should say 3,
+ *   so an older player refuses it instead of reading a token as a value.
  */
-export const FORMAT_VERSION = 2;
+export const FORMAT_VERSION = 3;
 
 /** The format version a timeline's tracks need: 2 when any track sets `interpolation`, else 1. */
 export function formatVersionFor(tracks: ReadonlyArray<{ interpolation?: TrackInterpolation }>): number {

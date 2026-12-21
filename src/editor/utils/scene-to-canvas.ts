@@ -19,7 +19,9 @@ import { chartElementTarget } from './chart-element'
  *
  * Shared by the live Canvas preview and the video exporter so both draw scenes
  * identically. Returns `null` for element types the Canvas renderer does not
- * support (image, video, audio, arrow, group) — video/image are DOM-only.
+ * support (image, video, audio, arrow) — video/image are DOM-only. A group maps
+ * to an empty anchor; flatten the scene first (flatten-groups.ts) to draw its
+ * children.
  */
 export function sceneElementToCanvasTarget(element: SceneElement): CanvasTarget | null {
   const base = {
@@ -116,6 +118,10 @@ export function sceneElementToCanvasTarget(element: SceneElement): CanvasTarget 
       } catch {
         return null
       }
+    case 'group':
+      // Draws nothing: an anchor its children follow (see flatten-groups.ts),
+      // turned and scaled about its box like the group's box in the DOM preview.
+      return { ...base, type: 'custom', width: element.width, height: element.height, draw: () => {} }
     default:
       return null
   }

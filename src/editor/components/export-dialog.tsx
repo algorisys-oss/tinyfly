@@ -19,6 +19,7 @@ import {
   frameCell,
   spriteFrameTimes,
   spriteSheetMeta,
+  withMotionBlur,
 } from '../../engine/export'
 import { buildExportComposite } from '../utils/export-composite'
 import { buildSymbolExportLayer } from '../utils/symbol-export-layer'
@@ -26,6 +27,7 @@ import { cameraFromState, applyCameraToCtx } from '../utils/camera'
 import { useEscapeClose } from '../utils/use-escape-close'
 import { slugifyFilename } from '../utils/filename'
 import { parentNamesByName } from '../utils/parent-links'
+import { flattenGroups } from '../utils/flatten-groups'
 import './export-dialog.css'
 
 interface ExportDialogProps {
@@ -73,6 +75,8 @@ export const ExportDialog: Component<ExportDialogProps> = (props) => {
   // GIF settings
   const [gifColors, setGifColors] = createSignal(255)
   const [gifDither, setGifDither] = createSignal(true)
+  /** Drawings averaged per frame for motion blur (1 = off); video, GIF and WebP. */
+  const [motionBlur, setMotionBlur] = createSignal(1)
 
   // WebP settings
   const [webpQuality, setWebpQuality] = createSignal(0.85)
@@ -239,6 +243,10 @@ export const ExportDialog: Component<ExportDialogProps> = (props) => {
       ctx.restore()
     }
 
+    // Motion blur averages several drawings across a 180° shutter (engine/export/motion-blur.ts).
+    // Sprite sheets keep sharp frames: their cells share one canvas.
+    const frame = withMotionBlur(draw, { samples: motionBlur(), fps: fps() })
+
     try {
       if (format() === 'sprite') {
         await runSpriteSheet(draw, outW, outH, controller.signal)
@@ -250,7 +258,7 @@ export const ExportDialog: Component<ExportDialogProps> = (props) => {
           backgroundColor: effectiveBackground(),
           dither: gifDither(),
           maxColors: gifColors(),
-          renderFrame: (ctx, _values, time) => draw(ctx, time),
+          renderFrame: (ctx, _values, time) => frame(ctx, time),
           onProgress: setProgress,
           signal: controller.signal,
         })
@@ -262,7 +270,7 @@ export const ExportDialog: Component<ExportDialogProps> = (props) => {
           frameRate: fps(),
           quality: webpQuality(),
           backgroundColor: effectiveBackground(),
-          renderFrame: (ctx, _values, time) => draw(ctx, time),
+          renderFrame: (ctx, _values, time) => frame(ctx, time),
           onProgress: setProgress,
           signal: controller.signal,
         })
@@ -275,7 +283,7 @@ export const ExportDialog: Component<ExportDialogProps> = (props) => {
           durationMs: timeline.duration,
           format: videoFormat(),
           background: background(),
-          renderFrame: draw,
+          renderFrame: frame,
           onProgress: setProgress,
           signal: controller.signal,
         })
@@ -315,8 +323,11 @@ export const ExportDialog: Component<ExportDialogProps> = (props) => {
       blendModes: Object.fromEntries(
         props.sceneStore.elements().filter((el) => el.blendMode && el.blendMode !== 'normal').map((el) => [el.name, el.blendMode])
       ),
-      // Parent links become each child layer's `parent`.
-      parents: Object.fromEntries(parentNamesByName(props.sceneStore.elements())),
+      // Parent links, and each group child's group, become the layer's `parent`.
+      parents: Object.fromEntries([
+        ...parentNamesByName(props.sceneStore.elements()),
+        ...[...flattenGroups(props.sceneStore.elements()).groupLinks].map(([child, link]) => [child, link.group] as const),
+      ]),
     })
   })
 
@@ -585,6 +596,21 @@ export const ExportDialog: Component<ExportDialogProps> = (props) => {
                         <For each={videoFormats}>
                           {(f) => <option value={f.id}>{f.label}</option>}
                         </For>
+                      </select>
+                    </label>
+                  </Show>
+                  <Show when={format() !== 'sprite'}>
+                    <label title="Smear fast moves like a film camera: each frame averages several drawings across a 180° shutter (that many times slower to export)">
+                      Motion blur:
+                      <select
+                        class="export-motion-blur"
+                        value={String(motionBlur())}
+                        disabled={exporting()}
+                        onChange={(e) => setMotionBlur(parseInt(e.currentTarget.value))}
+                      >
+                        <option value="1">Off</option>
+                        <option value="4">Light (4 samples)</option>
+                        <option value="8">Smooth (8 samples)</option>
                       </select>
                     </label>
                   </Show>

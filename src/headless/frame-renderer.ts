@@ -1,5 +1,5 @@
 import type { Timeline } from '../engine/core/timeline'
-import { deserializeTimeline } from '../engine/serialization'
+import { deserializeTimeline, type RefValues } from '../engine/serialization'
 import { CanvasAdapter, applyBloom, applyCamera, cameraFromValues, canvasLike } from '../adapters/canvas'
 import type { DrawFunction, FrameInfo, VideoScene } from './video-scene'
 import { DEFAULT_FPS } from './video-scene'
@@ -23,11 +23,11 @@ export class FrameRenderer {
   private readonly timeline?: Timeline
   private readonly adapter = new CanvasAdapter()
 
-  constructor(scene: VideoScene, options: { scale?: number } = {}) {
+  constructor(scene: VideoScene, options: { scale?: number; values?: RefValues } = {}) {
     this.scene = scene
     this.fps = scene.fps ?? DEFAULT_FPS
     this.scale = options.scale ?? 1
-    this.timeline = scene.timeline ? deserializeTimeline(scene.timeline) : undefined
+    this.timeline = scene.timeline ? deserializeTimeline(scene.timeline, { resolve: options.values }) : undefined
     this.duration = scene.duration ?? this.timeline?.duration ?? 0
     if (!(this.fps > 0)) throw new Error(`video: fps must be positive (got ${scene.fps})`)
     if (!(this.duration > 0)) {

@@ -22,7 +22,7 @@
  *       are checked together, including repeated ids and data-tinyfly-choose
  *       hotspots that name no scenario.
  *
- *   tinyfly render <timeline.json> <figure.svg|.html> [--at start|end|<ms>|<marker id>]
+ *   tinyfly render <timeline.json> <figure.svg|.html> [--at start|end|<ms>|<marker id>] [--values <values.json>]
  *       Print the markup with that frame written in, for places that run no
  *       JavaScript (RSS, email, print, previews).
  *
@@ -92,7 +92,7 @@ const usage = () => {
       '  tinyfly capabilities [--json]\n' +
       '  tinyfly check <beats.json>\n' +
       '  tinyfly validate <timeline.json> [<timeline.json> …] [--markup <file>]\n' +
-      '  tinyfly render <timeline.json> <markup file> [--at start|end|<ms>|<marker id>]\n' +
+      '  tinyfly render <timeline.json> <markup file> [--at start|end|<ms>|<marker id>] [--values <values.json>]\n' +
       '  tinyfly video <scene.mjs> [-o <out.mp4>] [--stills <dir>] [--frames <i,j,…> | --times <ms,…>] [--loop-check]\n' +
       '                [--scale <n>] [--fps <n>] [--crf <n>] [--codec h264|prores] [--no-audio] [--srt <file>] [--vtt <file>]\n' +
       '  tinyfly present <deck.html> [-o <out.html>] [--allow-remote]'
@@ -153,10 +153,13 @@ if (command === 'capabilities') {
   console.error(`${timelineFile}: ok${problems.length ? ` (${problems.length} warning(s))` : ''}`)
 } else if (command === 'render') {
   const at = flag('--at') ?? 'end'
+  // Values for the timeline's { "$ref" } tokens: a JSON object of name → value.
+  const valuesFile = flag('--values')
   const [timelineFile, markupFile] = rest
   if (!timelineFile || !markupFile) usage()
   const frame = /^\d+(\.\d+)?$/.test(at) ? Number(at) : at
-  process.stdout.write(renderFrame(readFileSync(markupFile, 'utf8'), readJson(timelineFile), frame))
+  const values = valuesFile ? readJson(valuesFile) : undefined
+  process.stdout.write(renderFrame(readFileSync(markupFile, 'utf8'), readJson(timelineFile), frame, { values }))
 } else if (command === 'video') {
   await video()
 } else if (command === 'present') {

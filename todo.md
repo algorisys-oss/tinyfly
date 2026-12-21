@@ -28,7 +28,8 @@ unchanged. See [docs/editor-animation-tools.md](docs/editor-animation-tools.md).
 - [x] Parenting between elements: Parent → Follows in Properties (`parentId`); the child moves, turns and scales with its parent from the parent's rest, chains compose, loops are ignored. Drawn by the adapters (`src/adapters/parenting.ts`, `registerTarget(…, { rest: { box, parent } })`, Canvas `parent`), so the DOM/SVG/Canvas previews, raster/video export, HTML embeds and projects (`data-tinyfly-parent` / `data-tinyfly-box`), SVG frame export and Lottie (`parent`) agree. Gestures on a child work in its own space. `e2e/checks/parenting.mjs`.
 - [x] Clicking an element that auto-key has moved selects it: wrapper styles are bound in their own effect (Solid rewrote every style key on a class change, putting the base transform back mid-click). `e2e/checks/click-animated.mjs`.
 - [x] Rotating with the handle turned short (78° for a 90° drag) when an element hung past the artboard's edge: the browser scrolled the `overflow: hidden` artboard by ~12 px, shifting the drawing while gestures measured from the unscrolled box. The artboard is now `overflow: clip` (cannot scroll). `e2e/checks/rotate-overflow.mjs`.
-- [ ] Later: a freehand vector brush with smoothing, custom bones/IK.
+- [x] A freehand vector brush with smoothing: 🖌️ Brush beside the pen; a drag is simplified (Ramer–Douglas–Peucker, ~1.5 screen px) and smoothed (Catmull–Rom handles) into an ordinary open path (`src/editor/utils/freehand.ts`). `e2e/checks/brush.mjs`.
+- [ ] Later: custom bones/IK.
 
 ## Presentations (`@algorisys/tinyfly/present`) — v0.129.0
 
@@ -78,7 +79,8 @@ unchanged. See [docs/editor-animation-tools.md](docs/editor-animation-tools.md).
 - [x] Sound effects from numbers (`src/headless/sound-effects.ts`): `soundWhoosh`, `soundPop`, `soundThud`, `soundShimmer`, `soundTick`, `soundClick`, `soundPad` (seeded Float32Array samples); `renderMix` layers take `samples` as well as `file`.
 - [x] `COSMIC_KIT` in the capabilities catalog, docs/cosmic-explainer.md, README, the `cosmic-explainer.mjs` headless example; tests (pixels, determinism, timing, errors, the mix).
 - [x] The Cosmic Dive live example (`live-cosmic-dive`, v0.127.1): play or scrub a dive through scale.
-- [ ] Later: motion blur / smear frames for fast moves; word-level caption timing from narration alignment; a helper for the depth at which a level covers the frame.
+- [x] Motion blur in the editor's exports: GIF / WebP / MP4 take Light (4) or Smooth (8) samples over a 180° shutter; `withMotionBlur` wraps any `renderFrame` (`src/engine/export/motion-blur.ts`), as the headless `VideoScene.motionBlur` does. `e2e/checks/motion-blur.mjs`, a step in `exports`.
+- [ ] Later: smear frames for fast moves; word-level caption timing from narration alignment; a helper for the depth at which a level covers the frame.
 
 ## Noir / detective kit and bean household clothes — v0.123.0
 
@@ -401,6 +403,8 @@ unchanged. See [docs/editor-animation-tools.md](docs/editor-animation-tools.md).
 - [x] Group selected elements into a group
 - [x] Ungroup to restore individual elements
 - [x] Group rendering with child elements
+- [x] Groups draw the same everywhere: the Canvas and SVG previews, video/raster export and scene thumbnails draw a group's children on the stage and make them follow the group's move, turn, scale and opacity (`src/editor/utils/flatten-groups.ts`, the parenting resolver with `followOpacity`); HTML embeds and exported projects write a group as a box holding its children's HTML; Lottie links each child layer to its group. Before, the SVG preview and embeds left grouped elements out and the Canvas preview and exports drew them at their stored, relative places. `e2e/checks/groups.mjs`.
+- [x] Grouping a line or arrow moves its end (`x2`/`y2`) too, and the group's box spans both ends (it moved only the start).
 
 ## Phase 12: Canvas Interaction ✓
 
@@ -1237,12 +1241,19 @@ the value and keeps the JSON a complete description of the animation.
 
 #### 27A.1 — Load-time value resolution
 
-- [ ] `deserializeTimeline(definition, { resolve })` where `resolve(token)`
-      turns a named token into a value.
-- [ ] JSON carries a token, not code: `{ "value": { "$ref": "viewportWidth" } }`.
-- [ ] The host supplies the values; the engine never evaluates anything.
-- [ ] Unresolved tokens fall back to a `default` recorded alongside the token,
-      so a player with no resolver still plays something sensible.
+- [x] `deserializeTimeline(definition, { resolve })` where `resolve` is a
+      function from token name to value or a plain object
+      (`src/engine/serialization/value-refs.ts`); `fromJSON` too.
+- [x] JSON carries a token, not code: `{ "value": { "$ref": "viewportWidth" } }`,
+      in keyframe values, inside array values, and in a spring's `from` / `to`.
+- [x] The host supplies the values; the engine never evaluates anything. The
+      player and sequencer take `values`, the headless `FrameRenderer` `{ values }`.
+- [x] Unresolved tokens fall back to a `default` recorded alongside the token,
+      so a player with no resolver still plays something sensible; a token with
+      neither is an error naming it and its place.
+- [x] Format version 3 marks files that use tokens (older players refuse them);
+      `listValueRefs` lists a file's tokens; `validateEmbed` / `tinyfly validate`
+      warns about tokens without defaults.
 
 **Why this clears the bar:** deterministic given its inputs, fully serializable,
 and the player stays free of an expression evaluator. Covers the real use case

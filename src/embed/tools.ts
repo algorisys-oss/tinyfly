@@ -1,4 +1,4 @@
-import { deserializeTimeline, FORMAT_VERSION, type TimelineDefinition } from '../engine'
+import { deserializeTimeline, listValueRefs, FORMAT_VERSION, type RefValues, type TimelineDefinition } from '../engine'
 import type { Scenario } from '../player/player'
 import { DOMAdapter } from '../adapters/dom'
 
@@ -39,9 +39,18 @@ export function validateEmbed(definition: TimelineDefinition, options: { markup?
     error(`format version ${definition.formatVersion} is newer than this tinyfly reads (${FORMAT_VERSION})`)
     return problems
   }
+  // Load-time tokens: a host fills them in; one with no default needs the host.
+  const refs = listValueRefs(definition)
+  for (const ref of refs) {
+    if (ref.default === undefined) warning(`"${ref.name}" (${ref.path}) has no default: a player must be given its value`)
+  }
+  if (refs.length > 0 && (definition.formatVersion ?? 1) < 3) {
+    warning(`the file uses { "$ref" } tokens but says format version ${definition.formatVersion ?? 1}; set "formatVersion": 3 so older players refuse it`)
+  }
   let duration = 0
   try {
-    duration = deserializeTimeline(definition).duration
+    // Timing never depends on token values, so a stand-in is enough here.
+    duration = deserializeTimeline(definition, { resolve: (name) => refs.find((ref) => ref.name === name)?.default ?? 0 }).duration
   } catch (thrown) {
     error(`the timeline does not load: ${thrown instanceof Error ? thrown.message : String(thrown)}`)
     return problems
@@ -139,8 +148,14 @@ export type FrameAt = 'start' | 'end' | number | string
  * animated element's `style` (and text), so it shows that frame with no script.
  * Styles are appended to any the element already has, so they win.
  */
-export function renderFrame(markup: string, definition: TimelineDefinition, at: FrameAt = 'end'): string {
-  const timeline = deserializeTimeline(definition)
+export function renderFrame(
+  markup: string,
+  definition: TimelineDefinition,
+  at: FrameAt = 'end',
+  options: { values?: RefValues } = {}
+): string {
+  // `values` fills the animation's load-time tokens, as the player's option does.
+  const timeline = deserializeTimeline(definition, { resolve: options.values })
   const markers = definition.config?.markers ?? []
   const time =
     at === 'start' ? 0 : at === 'end' ? timeline.duration : typeof at === 'number' ? at : (markers.find((marker) => marker.id === at)?.time ?? timeline.duration)

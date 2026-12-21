@@ -783,3 +783,20 @@ describe('parent links in the store', () => {
     expect(store.elements().find((e) => e.id === c.id)).not.toHaveProperty('parentId')
   })
 })
+
+describe('grouping lines and arrows', () => {
+  it('moves both ends into the group and back out, and boxes the group around them', () => {
+    const store = createSceneStore()
+    const line = store.addElement('line')
+    store.updateElement(line.id, { x: 200, y: 150, x2: 120, y2: 190 } as never)
+    const rect = store.addElement('rect')
+    store.updateElement(rect.id, { x: 130, y: 160, width: 20, height: 20 })
+    const group = store.groupElements([line.id, rect.id])!
+    // The line spans x 120..200 and y 150..190.
+    expect(group).toMatchObject({ x: 120, y: 150, width: 80, height: 40 })
+    expect(store.elements().find((e) => e.id === line.id)).toMatchObject({ x: 80, y: 0, x2: 0, y2: 40 })
+    store.ungroupElement(group.id)
+    expect(store.elements().find((e) => e.id === line.id)).toMatchObject({ x: 200, y: 150, x2: 120, y2: 190 })
+    expect(store.elements().find((e) => e.id === rect.id)).toMatchObject({ x: 130, y: 160 })
+  })
+})

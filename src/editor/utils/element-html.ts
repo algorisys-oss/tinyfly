@@ -10,7 +10,7 @@ import type {
   AudioElement,
   VideoElement,
 } from '../stores/scene-store'
-import type { LineElement, ArrowElement, PathElement, SymbolInstanceElement } from '../stores/scene-store'
+import type { LineElement, ArrowElement, PathElement, SymbolInstanceElement, GroupElement } from '../stores/scene-store'
 import type { SymbolDefinition } from '../stores/scene-types'
 
 /** Common media attributes (volume/muted/loop) for embedded <audio>/<video>. */
@@ -143,10 +143,36 @@ export function generateElementStyle(element: SceneElement): string {
   return styles.join('; ')
 }
 
+/** A group's children, in scene order. */
+export type GroupChildren = (group: GroupElement) => SceneElement[]
+
+/** The children lookup for a scene, for {@link generateElementHtml}. */
+export function groupChildrenOf(elements: readonly SceneElement[]): GroupChildren {
+  return (group) => elements.filter((el) => group.childIds.includes(el.id))
+}
+
+/** The elements drawn at the top of the scene: everything not inside a group. */
+export function topLevelElements(elements: readonly SceneElement[]): SceneElement[] {
+  const inGroup = new Set<string>()
+  for (const el of elements) if (el.type === 'group') for (const id of (el as GroupElement).childIds) inGroup.add(id)
+  return elements.filter((el) => !inGroup.has(el.id))
+}
+
 /**
  * Generate HTML string for a scene element (for embedding/sequencer).
+ *
+ * A group is a box holding its children's HTML (they are stored relative to
+ * its corner), as the editor's DOM preview draws it, so the group's rotation,
+ * opacity and animation reach them. Pass `children` to write groups; without
+ * it a group writes nothing.
  */
-export function generateElementHtml(element: SceneElement, indent: string = '  ', links?: HtmlParentLinks): string {
+export function generateElementHtml(
+  element: SceneElement,
+  indent: string = '  ',
+  links?: HtmlParentLinks,
+  children?: GroupChildren,
+  seen: ReadonlySet<string> = new Set()
+): string {
   if (!element.visible) return ''
   const box = { x: element.x, y: element.y, width: element.width, height: element.height }
 
@@ -246,6 +272,16 @@ ${indent}</svg>`
       return `${indent}<svg data-tinyfly="${element.name}"${linkAttrs(element.name, box, links)} style="position: absolute; left: ${element.x}px; top: ${element.y}px; width: ${element.width}px; height: ${element.height}px; overflow: visible;${blendStyle(element)}">
 ${indent}  <path d="${pathEl.d}" fill="${pathEl.fill}" stroke="${pathEl.stroke}" stroke-width="${pathEl.strokeWidth}" stroke-linecap="${pathEl.lineCap}" stroke-linejoin="${pathEl.lineJoin}" />
 ${indent}</svg>`
+    }
+
+    case 'group': {
+      if (!children || seen.has(element.id)) return ''
+      const within = new Set(seen).add(element.id)
+      const inner = children(element as GroupElement)
+        .map((child) => generateElementHtml(child, `${indent}  `, links, children, within))
+        .filter(Boolean)
+        .join('\n')
+      return `${indent}<div data-tinyfly="${element.name}"${restRotateAttr(element.rotation)} style="${style}">${inner ? `\n${inner}\n${indent}` : ''}</div>`
     }
 
     default:

@@ -34,6 +34,33 @@ async function imageExports() {
     results.push({ label: 'GIF export', ok: false, detail: String(e.message) })
   }
 
+  // Motion blur, on this browser's own canvases (OffscreenCanvas): a box moving
+  // 1 px per ms, four samples over a full 40 ms shutter, smears over 40 px.
+  try {
+    const canvas = document.createElement('canvas')
+    canvas.width = 100
+    canvas.height = 10
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#000000'
+    ctx.fillRect(0, 0, 100, 10)
+    const box = (c, t) => {
+      c.fillStyle = '#ffffff'
+      c.fillRect(Math.round(t), 0, 10, 10)
+    }
+    await engine.withMotionBlur(box, { samples: 4, shutter: 1, fps: 25 })(ctx, 0)
+    const red = (x) => ctx.getImageData(x, 5, 1, 1).data[0]
+    const smeared = red(5) > 50 && red(5) < 90 && red(35) > 50 && red(60) === 0
+    const gif = await engine.exportToGIF(timeline, {
+      width: 80,
+      height: 40,
+      frameRate: 10,
+      renderFrame: (c, _values, time) => engine.withMotionBlur((cc, t) => renderFrame(cc, timeline.getStateAtTime(t).values), { samples: 4, fps: 10 })(c, time),
+    })
+    results.push({ label: 'Motion blur smears a moving shape, and a blurred GIF exports', ok: smeared && (await head(gif, 6)) === 'GIF89a', detail: `x=5: ${red(5)}, x=35: ${red(35)}, x=60: ${red(60)}; GIF ${gif.size} bytes` })
+  } catch (e) {
+    results.push({ label: 'Motion blur smears a moving shape, and a blurred GIF exports', ok: false, detail: String(e.message) })
+  }
+
   if (engine.isWebPExportSupported()) {
     try {
       const webp = await engine.exportToWebP(timeline, { width: 80, height: 40, frameRate: 10, renderFrame })

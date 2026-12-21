@@ -22,7 +22,8 @@ export async function renderSceneThumbnail(
 ): Promise<string | null> {
   // Flatten symbol instances so they appear in the thumbnail.
   const flat = getSymbol ? expandSymbolInstances(elements, getSymbol) : elements
-  const drawable = flat.filter((el) => el.visible && el.type !== 'group' && el.type !== 'symbol')
+  // Groups stay: the compositor draws their children on the stage (flatten-groups.ts).
+  const drawable = flat.filter((el) => el.visible && el.type !== 'symbol')
   if (drawable.length === 0) return null
   if (canvas.width <= 0 || canvas.height <= 0) return null
 
@@ -43,6 +44,8 @@ export async function renderSceneThumbnail(
   try {
     composite = await buildExportComposite(drawable)
     await composite.prepareFrame(0)
+    // A frame with no tracks: links still apply (a group's opacity reaches its children).
+    composite.adapter.applyState({ values: new Map(), currentTime: 0, playbackState: 'idle', direction: 'forward', loopIteration: 0 })
     ctx.save()
     ctx.scale(scale, scale)
     composite.adapter.render(ctx)

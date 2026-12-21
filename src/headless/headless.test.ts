@@ -77,6 +77,20 @@ describe('FrameRenderer', () => {
     ;(globalThis as { Path2D?: unknown }).Path2D ??= Path2D
   })
 
+  it('fills load-time tokens from the values option', () => {
+    const tokens = {
+      ...timeline,
+      formatVersion: 3,
+      tracks: [{ id: 'move', target: 'box', property: 'x', keyframes: [{ time: 0, value: 0 }, { time: 1000, value: { $ref: 'travel', default: 60 } }] }],
+    } as unknown as TimelineDefinition
+    const ctx = createCanvas(80, 40).getContext('2d') as unknown as CanvasRenderingContext2D
+    new FrameRenderer({ ...scene(), timeline: tokens }, { values: { travel: 20 } }).render(ctx, 1000)
+    expect(pixel(ctx, 25, 5)).toEqual([255, 0, 0]) // box at x=20
+    expect(pixel(ctx, 65, 5)).toEqual([0, 0, 0])
+    new FrameRenderer({ ...scene(), timeline: tokens }).render(ctx, 1000)
+    expect(pixel(ctx, 65, 5)).toEqual([255, 0, 0]) // the default, x=60
+  })
+
   it('draws background, timeline targets, custom targets and the draw hook at a time', () => {
     const renderer = new FrameRenderer(scene())
     const ctx = createCanvas(80, 40).getContext('2d') as unknown as CanvasRenderingContext2D

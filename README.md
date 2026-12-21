@@ -20,6 +20,7 @@ A lightweight, API-driven animation engine and visual editor for creating high-p
 - **Framework-agnostic** - Works in any JavaScript environment (browser, Node.js, Web Workers)
 - **JSON-first** - Animations are fully serializable, perfect for AI generation and persistence
 - **Deterministic** - Same input always produces the same output
+- **Load-time values** - A keyframe value can be a `{ "$ref": "viewportWidth", "default": 400 }` token the page fills in when it loads the animation (`play(el, json, { values })`): viewport-relative distances and theme colours, still plain JSON, resolved once so playback stays deterministic
 - **Lightweight** - No heavy dependencies, minimal footprint
 
 ### Animation Capabilities
@@ -110,6 +111,7 @@ A lightweight, API-driven animation engine and visual editor for creating high-p
 - **Timeline view** - Visual keyframe editing with drag-and-drop
 - **Camera** - Animate a pan/zoom/rotate over the whole stage (a reserved `Camera` layer driven by ordinary tracks). One-click add, a **🎥 Camera inspector** (Pan/Zoom/Rotation keyframed at the playhead), on-stage **✋ Pan** dragging, and a dedicated 🎥 lane at the top of the timeline; applies in every preview, export, and embed. Ready-made Push In / Pan Across / Orbit Reveal samples
 - **Polygon & star shapes** - ⬡ Polygon and ★ Star elements are parametric paths — edit sides / points / inner ratio in Properties and they regenerate and rescale; they render and export like any path
+- **Brush** - 🖌️ Draw freehand: a drag becomes a smooth, editable path (jitter dropped, curves fitted through the points that matter); it stays on for more strokes
 - **Pen tool** - ✒️ Draw custom bezier paths: click for corners, click-drag for curves (Alt for a cusp), drag existing anchors/handles to adjust, snap points to grid/guides, click the first point or Enter to finish
 - **Loop check** - `tinyfly video scene.mjs --loop-check` renders five frames and says whether a video loops: whether the frame at the duration matches the first, and whether the last → first seam looks like any other step (exit 1 when it does not). `--frames 0,79,88` renders stills at chosen frames. See [docs/video-rendering.md](docs/video-rendering.md#loops) A scene with `loop: true` is checked before it renders, its frames carry the `period`, and periodic helpers repeat exactly over it: `wobble`, `loopEase`, `loopNoise` (seeded noise round a circle), `torusNoise`; `nestedZoom` draws a Droste picture (a `similarityAbout` step, one level per loop, only the visible levels); `applyZoomBlur` and `drawDiveLines` for dives; the Penrose triangle and stairs as boxes that line up from one viewpoint (`penroseTriangle`, `penroseStairs`, `penroseTriangle3D`); goo as geometry: metaballs that merge and split (`metaballContours`), drips (`dripPath`), bubbles that grow, wobble and pop (`bubblePath`, `bubblePop`) and area-keeping squash and stretch (`squashStretch`)
 - **Bloom** - `bloom: true` on a video scene adds a deterministic glow around bright things (bright pass, blur, add; no `ctx.filter`), and 3D materials take `emissive` light that shines in the dark and feeds it. `applyBloom(ctx)` works on any 2D canvas. See [docs/video-rendering.md](docs/video-rendering.md#bloom)
@@ -123,10 +125,11 @@ A lightweight, API-driven animation engine and visual editor for creating high-p
 - **Auto-key** - ⏺ With it on, moving, rotating or resizing an element on the stage keys its `x` / `y` / `rotate` / `scaleX` / `scaleY` at the playhead (one undo step per drag) instead of changing its base pose; the selection handles follow the animated pose
 - **Motion trail** - 〰 The selected element's path over the whole scene, with a dot per keyframe, drawn on the stage in every renderer
 - **Pivot** - Rotate and scale about any point: a 3×3 picker and exact X/Y % in Properties, a crosshair on the stage; stored as constant `originX`/`originY` tracks, so it works in every renderer and export
-- **Parenting** - Parent → Follows links an element to another: it moves, turns and scales with its parent (a hand on an arm, chains too), drawn where it is at rest, in every preview, export and embed, and as Lottie layer parents. The adapters take it as data (`registerTarget(…, { rest: { box, parent } })`, a Canvas target's `parent`)
+- **Parenting** - Parent → Follows links an element to another: it moves, turns and scales with its parent (a hand on an arm, chains too), drawn where it is at rest, in every preview, export and embed, and as Lottie layer parents. The adapters take it as data (`registerTarget(…, { rest: { box, parent } })`, a Canvas target's `parent`). Groups work the same way: a group's move, turn, scale and opacity reach its children in every preview, export and embed
 - **Blend modes & effects** - 16 CSS blend modes (multiply, screen, overlay, …) on any element, in the DOM, SVG and Canvas previews, raster/video exports, Lottie and embeds; Blur, Brightness, Glow and Drop shadow keyed at the playhead
 - **Frame rate, frame stepping, loop & play range** - A project frame rate (12–60 fps) for the frame readout and exports, `,` / `.` to step frames, 🔁 loop, and an In/Out play range (keys `I` / `O`) shaded on the ruler, all without moving a keyframe
 - **Audio waveforms** - Each audio element gets a waveform lane under the ruler, at its start time and repeated when it loops, to time keys to the sound
+- **Motion blur on export** - GIF, WebP and MP4 exports can average 4 or 8 drawings per frame over a 180° shutter, so fast moves smear like film; `withMotionBlur(renderFrame, { samples, fps })` for your own exporters
 - **SVG frame export** - More → Export frame as SVG… downloads the frame at the playhead as a vector drawing: shapes, text, paths, arrows, gradients and groups, posed as the preview draws them
 - **SVG import** - More → Import SVG… turns a drawing into editable paths: basic shapes and paths, nested transforms applied exactly, fills and strokes kept, fitted onto the artboard
 - **Curve editor** - Switch the timeline between the **Dope Sheet** (keyframes & timing) and a **Curves** graph view where each numeric track is a value-over-time curve with the real easing drawn between keyframes; drag points in 2D (time + value), drag the easing handles to shape the cubic-bezier, double-click a lane to add a keyframe, Ctrl/Cmd-click to multi-select
@@ -329,7 +332,7 @@ GSAP-shaped functions at the top level. Teaching embeds are included: add
 itself.
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.132.1/cdn/tinyfly.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.133.0/cdn/tinyfly.iife.js"></script>
 <script>
   tinyfly.to('.box', { x: 200, rotate: 90, duration: 1, ease: 'power2.out' })
 
@@ -366,7 +369,7 @@ A teaching figure needs no code at all:
   <script type="application/json" data-tinyfly-timeline>{ …timeline JSON with markers… }</script>
   <figcaption>Appending to a full slice</figcaption>
 </figure>
-<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.132.1/cdn/tinyfly.iife.js" data-tinyfly-auto></script>
+<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.133.0/cdn/tinyfly.iife.js" data-tinyfly-auto></script>
 ```
 
 See [Teaching Animations](docs/teaching.md).
@@ -465,7 +468,7 @@ Without a build step, the player bundle puts the same functions on a `tinyfly` g
   <div data-tinyfly="box" style="width: 60px; height: 60px; background: #4a9eff;"></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.132.1/cdn/tinyfly-player.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.133.0/cdn/tinyfly-player.iife.js"></script>
 <script>
   tinyfly.play('#animation', './animation.json', { loop: -1 })
 </script>
@@ -574,7 +577,7 @@ Or skip the code entirely with declarative embeds (see [Teaching Animations](doc
   <svg viewBox="0 0 720 200">…</svg>
   <script type="application/json" data-tinyfly-timeline>{ …timeline JSON… }</script>
 </figure>
-<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.132.1/cdn/tinyfly-embed.iife.js" data-tinyfly-auto></script>
+<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.133.0/cdn/tinyfly-embed.iife.js" data-tinyfly-auto></script>
 ```
 
 ### Audio / Video Sync

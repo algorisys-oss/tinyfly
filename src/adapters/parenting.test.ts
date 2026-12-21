@@ -143,3 +143,32 @@ describe('parentDelta', () => {
     expectPoint(applyAffine(parentDelta(values, r, 'Hand'), 0, 0), 7, 0)
   })
 })
+
+describe('following a parent\'s opacity', () => {
+  it('draws a follower at its own opacity times its parent\'s, animated or not', () => {
+    const r = rests({ Group: { box: arm, opacity: 0.5 }, Child: { box: hand, parent: 'Group', opacity: 0.8, followOpacity: true } })
+    expect(resolveParenting(frame({}), r).get('Child')?.get('opacity')).toBeCloseTo(0.4, 9)
+    expect(resolveParenting(frame({ Group: { opacity: 0.25 } }), r).get('Child')?.get('opacity')).toBeCloseTo(0.2, 9)
+    expect(resolveParenting(frame({ Group: { opacity: 0.25 }, Child: { opacity: 0.5 } }), r).get('Child')?.get('opacity')).toBeCloseTo(0.125, 9)
+  })
+
+  it('multiplies down a chain, and a plain link keeps its own opacity', () => {
+    const r = rests({
+      Outer: { box: arm, opacity: 0.5 },
+      Inner: { box: arm, parent: 'Outer', followOpacity: true },
+      Leaf: { box: hand, parent: 'Inner', opacity: 0.5, followOpacity: true },
+      Linked: { box: hand, parent: 'Outer', opacity: 0.9 },
+    })
+    const out = resolveParenting(frame({ Outer: { x: 10 } }), r)
+    expect(out.get('Leaf')?.get('opacity')).toBeCloseTo(0.25, 9)
+    expect(out.get('Linked')?.has('opacity')).toBe(false)
+    expect(out.get('Linked')?.get('x')).toBeCloseTo(10, 9)
+  })
+
+  it('follows the transform and the opacity together', () => {
+    const r = rests({ Group: { box: arm }, Child: { box: hand, parent: 'Group', followOpacity: true } })
+    const out = resolveParenting(frame({ Group: { x: 30, opacity: 0.5 } }), r)
+    expect(out.get('Child')?.get('opacity')).toBeCloseTo(0.5, 9)
+    expect(out.get('Child')?.get('x')).toBeCloseTo(30, 9)
+  })
+})

@@ -27,6 +27,7 @@ tinyfly follows [Semantic Versioning](https://semver.org/):
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| [v0.133.0](v0.133.0.md) | 2026-12-21 | Groups draw the same in every preview, export and embed; load-time values (`{ "$ref": name, "default": v }` filled by `values`); freehand brush; motion blur for GIF/WebP/MP4 export (`withMotionBlur`) |
 | [v0.132.1](v0.132.1.md) | 2026-12-21 | Fix: the artboard no longer scrolls when an element hangs past its edge, so rotating with the handle turns by the angle dragged and the drawing stays in place |
 | [v0.132.0](v0.132.0.md) | 2026-12-21 | Parenting between elements (Parent → Follows; adapters take `rest: { box, parent }`); Export frame as SVG; Lottie blend modes and layer parents; lines and paths picked by their stroke; clicking an auto-keyed element selects it |
 | [v0.131.0](v0.131.0.md) | 2026-12-21 | Selection handles on the animated pose; auto-key for resize (scaleX/scaleY); base rotation kept under animated transforms in DOM, SVG and HTML embeds (`registerTarget(…, { rest })`) |

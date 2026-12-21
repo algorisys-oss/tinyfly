@@ -88,3 +88,49 @@ describe('parent links in exported HTML', () => {
     container.remove()
   })
 })
+
+describe('groups in exported HTML', () => {
+  const box = (id: string, x: number, y: number) =>
+    ({
+      id, name: id, type: 'rect', x, y, width: 20, height: 20, rotation: 0, opacity: 1, visible: true, locked: false,
+      fill: '#f00', stroke: '#000', strokeWidth: 0, borderRadius: 0,
+    }) as never
+  const group = { id: 'G', name: 'G', type: 'group', x: 100, y: 50, width: 80, height: 40, rotation: 30, opacity: 0.5, visible: true, locked: false, childIds: ['A', 'B'] } as never
+
+  it('writes a group as a box holding its children, which are listed once', async () => {
+    const { groupChildrenOf, topLevelElements } = await import('./element-html')
+    const scene = [group, box('A', 0, 0), box('B', 40, 10), box('C', 5, 5)]
+    const html = generateElementHtml(group, '', undefined, groupChildrenOf(scene))
+    const host = document.createElement('div')
+    host.innerHTML = html
+    const g = host.querySelector('[data-tinyfly="G"]') as HTMLElement
+    expect(g.style.left).toBe('100px')
+    expect(g.style.opacity).toBe('0.5')
+    expect(g.getAttribute('data-tinyfly-rotate')).toBe('30')
+    expect([...g.querySelectorAll('[data-tinyfly]')].map((el) => el.getAttribute('data-tinyfly'))).toEqual(['A', 'B'])
+    expect((g.querySelector('[data-tinyfly="B"]') as HTMLElement).style.left).toBe('40px')
+    expect(topLevelElements(scene).map((el) => (el as { id: string }).id)).toEqual(['G', 'C'])
+    // Without the lookup a group writes nothing (callers that do not handle groups).
+    expect(generateElementHtml(group, '')).toBe('')
+  })
+
+  it('plays the group\'s track on the box that holds the children', async () => {
+    const { TinyflyPlayer } = await import('../../player/player')
+    const { groupChildrenOf } = await import('./element-html')
+    const scene = [group, box('A', 0, 0), box('B', 40, 10)]
+    const container = document.createElement('div')
+    container.innerHTML = generateElementHtml(group, '', undefined, groupChildrenOf(scene))
+    document.body.appendChild(container)
+    const player = new TinyflyPlayer(container)
+    await player.load({
+      id: 'p', name: 'p', config: { duration: 1000 },
+      tracks: [{ id: 'x', target: 'G', property: 'x', keyframes: [{ time: 0, value: 0 }, { time: 1000, value: 40 }] }],
+    } as never)
+    player.seek(500)
+    const g = container.querySelector('[data-tinyfly="G"]') as HTMLElement
+    expect(g.style.transform).toContain('translateX(20px)')
+    expect(g.style.transform).toContain('rotate(30deg)')
+    expect(g.contains(container.querySelector('[data-tinyfly="A"]'))).toBe(true)
+    container.remove()
+  })
+})

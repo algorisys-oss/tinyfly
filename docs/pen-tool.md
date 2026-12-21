@@ -63,3 +63,15 @@ aren't constrained.
   raw SVG field in Properties.
 - Backspace removes points from the end; the first anchor is reserved for closing,
   so it can't be repositioned mid-draw (its handle still can).
+
+## Freehand brush
+
+**🖌️ Brush** (next to the pen) makes the same Path elements from a freehand
+drag. On release the stroke is simplified (Ramer–Douglas–Peucker: only the
+points needed to stay within about 1.5 screen pixels of what you drew are kept)
+and smoothed (each kept point gets Bézier handles along the line through its
+neighbours, so there are no corners). The result is deterministic: the same
+drag always gives the same path. It stays on for more strokes; Esc stops it.
+
+Code: `src/editor/utils/freehand.ts` (`freehandNodes`, `simplifyPoints`,
+`smoothNodes`).

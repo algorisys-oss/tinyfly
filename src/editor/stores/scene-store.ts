@@ -6,6 +6,7 @@ import { createStore } from 'solid-js/store'
 import { measureTextLetters } from '../utils/split-text'
 import { polyStarPath, type PolyStarSpec } from '../utils/poly-star'
 import { canLinkParent } from '../utils/parent-links'
+import { moveElement as shiftElement } from '../utils/flatten-groups'
 import type { SketchStyle } from '../../adapters/canvas'
 import type { Scene3D } from '../../scene-3d'
 
@@ -1330,10 +1331,12 @@ export function createSceneStore() {
     // Calculate bounding box
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
     elementsToGroup.forEach((el) => {
-      minX = Math.min(minX, el.x)
-      minY = Math.min(minY, el.y)
-      maxX = Math.max(maxX, el.x + el.width)
-      maxY = Math.max(maxY, el.y + el.height)
+      // A line or arrow spans its two ends.
+      const ends = el.type === 'line' || el.type === 'arrow' ? (el as LineElement) : null
+      minX = Math.min(minX, ends ? Math.min(ends.x, ends.x2) : el.x)
+      minY = Math.min(minY, ends ? Math.min(ends.y, ends.y2) : el.y)
+      maxX = Math.max(maxX, ends ? Math.max(ends.x, ends.x2) : el.x + el.width)
+      maxY = Math.max(maxY, ends ? Math.max(ends.y, ends.y2) : el.y + el.height)
     })
 
     // Create group
@@ -1356,13 +1359,8 @@ export function createSceneStore() {
 
     // Update child positions to be relative to group
     const updatedElements = state.elements.map((el) => {
-      if (elementIds.includes(el.id)) {
-        return {
-          ...el,
-          x: el.x - minX,
-          y: el.y - minY,
-        } as SceneElement
-      }
+      // Line and arrow ends move with them.
+      if (elementIds.includes(el.id)) return shiftElement(el, -minX, -minY)
       return el
     })
 
@@ -1401,11 +1399,7 @@ export function createSceneStore() {
     const children = state.elements.filter((el) => group.childIds.includes(el.id))
 
     // Restore child positions to absolute
-    const restoredChildren = children.map((child) => ({
-      ...child,
-      x: child.x + group.x,
-      y: child.y + group.y,
-    } as SceneElement))
+    const restoredChildren = children.map((child) => shiftElement(child, group.x, group.y))
 
     // Remove group and update children
     const newElements = state.elements

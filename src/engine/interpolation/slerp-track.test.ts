@@ -54,8 +54,8 @@ describe("Track.interpolation: 'slerp'", () => {
 })
 
 describe('format version', () => {
-  it('reads up to version 2, and writes the lowest version a file needs', () => {
-    expect(FORMAT_VERSION).toBe(2)
+  it('reads up to version 3, and writes the lowest version a file needs', () => {
+    expect(FORMAT_VERSION).toBe(3)
     expect(formatVersionFor([{}, {}])).toBe(1)
     expect(formatVersionFor([{}, { interpolation: 'slerp' }])).toBe(2)
 
@@ -77,6 +77,6 @@ describe('format version', () => {
 
   it('refuses a file from a newer format rather than playing it wrongly', () => {
     const definition = serializeTimeline(new Timeline({ id: 'r', tracks: [spin('slerp')] }))
-    expect(() => deserializeTimeline({ ...definition, formatVersion: 3 })).toThrow(/format version 3/)
+    expect(() => deserializeTimeline({ ...definition, formatVersion: 4 })).toThrow(/format version 4/)
   })
 })

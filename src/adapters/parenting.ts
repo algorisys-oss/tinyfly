@@ -66,6 +66,14 @@ export interface ParentingRest {
   rotate?: number
   /** The parent's target name. */
   parent?: string
+  /** The target's own base opacity (default 1), drawn when the frame animates none. */
+  opacity?: number
+  /**
+   * Also take the parent's drawn opacity: the target is drawn at its own
+   * opacity times its parent's, as the children of a group are. Off by
+   * default: a linked element follows its parent's transform only.
+   */
+  followOpacity?: boolean
 }
 
 /**
@@ -233,6 +241,19 @@ class ParentingFrame {
     return world
   }
 
+  /**
+   * The opacity a target is drawn at: its own (animated, or its base), times
+   * its parent's drawn opacity when it follows it.
+   */
+  opacity(target: string, seen: Set<string> = new Set()): number {
+    const rest = this.rests.get(target)
+    const own = num(this.values.get(target)?.get('opacity')) ?? rest?.opacity ?? 1
+    seen.add(target)
+    const parent = rest?.followOpacity ? rest.parent : undefined
+    if (parent === undefined || !this.rests.has(parent) || seen.has(parent)) return own
+    return own * this.opacity(parent, seen)
+  }
+
   /** Whether the target or any of its ancestors is animated in this frame. */
   chainAnimated(target: string): boolean {
     const seen = new Set<string>()
@@ -272,13 +293,21 @@ export function resolveParenting(values: StateValues, rests: ReadonlyMap<string,
   let resolved: Map<string, ReadonlyMap<string, AnimatableValue>> | null = null
   for (const [target, rest] of rests) {
     if (rest.parent === undefined || !rests.has(rest.parent)) continue
+    // The adapters draw a target at its own opacity, so a follower always gets
+    // its product written, animated or not.
+    if (rest.followOpacity) {
+      const props = new Map(resolved?.get(target) ?? values.get(target) ?? [])
+      props.set('opacity', frame.opacity(target))
+      resolved ??= new Map(values)
+      resolved.set(target, props)
+    }
     // A chain with nothing animated draws everything at rest: leave it alone.
     if (!frame.chainAnimated(target)) continue
     const own = transformPartsOf(values.get(target), rest.rotate ?? 0)
     const delta = frame.delta(target)
     const hint = own.rotate + (Math.atan2(delta[1], delta[0]) * 180) / Math.PI
     const world = affineToParts(frame.world(target), rest.box, own.pivotX, own.pivotY, hint)
-    const props = new Map(values.get(target) ?? [])
+    const props = new Map(resolved?.get(target) ?? values.get(target) ?? [])
     for (const property of REPLACED) props.delete(property)
     props.set('x', world.offsetX)
     props.set('y', world.offsetY)

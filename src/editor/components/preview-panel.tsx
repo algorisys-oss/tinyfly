@@ -12,6 +12,7 @@ import { snapAxis, gridLinesFor } from '../../interaction/snap'
 import { ScrollPreview } from './scroll-preview'
 import { elementsBounds } from '../utils/element-bounds'
 import { buildPenPath, localizePenPath, mirrorHandle, type PenNode } from '../utils/pen-path'
+import { DEFAULT_FREEHAND_TOLERANCE, freehandNodes, type Point } from '../utils/freehand'
 import type { EditorStore } from '../stores/editor-store'
 import type { ProjectStore } from '../stores/project-store'
 import { fillToCss, type SceneStore, type SceneElement, type RectElement, type CircleElement, type TextElement, type LineElement, type ArrowElement, type PathElement, type ImageElement, type AudioElement, type VideoElement, type GroupElement, type SymbolInstanceElement, type CharacterElement, type MapElement, type Scene3DElement, type CodeElement, type ChartElement } from '../stores/scene-store'
@@ -51,6 +52,7 @@ import { IDENTITY, applyAffine, applyAffineToVector, invertAffine, isIdentityAff
 import { parentNamesByName } from '../utils/parent-links'
 import { STROKE_HIT_TYPES, hitPointerEvents, hitStrokeWidth } from '../utils/stroke-hit'
 import { transformBoxOf } from '../utils/svg-frame'
+import { flattenGroups, flatParentingRests } from '../utils/flatten-groups'
 import { pivotOnStage } from '../utils/pivot'
 import { FIT_VIEW, ZOOM_STEP, zoomAt, zoomForWheel, zoomLabel, type ViewState } from '../utils/view-zoom'
 import './preview-panel.css'
@@ -391,6 +393,55 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     penDrag = null
     setGuideX(null)
     setGuideY(null)
+  }
+
+  // Freehand brush: drag to draw a stroke; on release it is simplified and
+  // smoothed (utils/freehand.ts) into an ordinary path. Stays on for more
+  // strokes; Esc (or the button) turns it off. Points are in stage coords.
+  const [brushMode, setBrushMode] = createSignal(false)
+  const [brushPoints, setBrushPoints] = createSignal<Point[]>([])
+  let brushing = false
+
+  const handleBrushMouseDown = (e: MouseEvent) => {
+    if (e.button !== 0) return
+    e.preventDefault()
+    e.stopPropagation()
+    brushing = true
+    setBrushPoints([clientToStage(e.clientX, e.clientY)])
+  }
+  const handleBrushMouseMove = (e: MouseEvent) => {
+    if (!brushing) return
+    const p = clientToStage(e.clientX, e.clientY)
+    const last = brushPoints()[brushPoints().length - 1]
+    // About a screen pixel apart is enough detail; the stroke is simplified anyway.
+    if (!last || Math.hypot(p.x - last.x, p.y - last.y) >= 1 / previewScale()) setBrushPoints((ps) => [...ps, p])
+  }
+  const finishBrushStroke = () => {
+    if (!brushing) return
+    brushing = false
+    // The tolerance is in screen px, so a stroke drawn zoomed in keeps its detail.
+    const nodes = freehandNodes(brushPoints(), DEFAULT_FREEHAND_TOLERANCE / previewScale())
+    setBrushPoints([])
+    if (nodes.length < 2) return
+    const { x, y, width, height, d } = localizePenPath(nodes, false)
+    props.sceneStore.addElement('path', {
+      x,
+      y,
+      width,
+      height,
+      d,
+      closed: false,
+      fill: 'transparent',
+      stroke: '#4a9eff',
+      strokeWidth: 3,
+      lineCap: 'round',
+      lineJoin: 'round',
+    } as Partial<import('../stores/scene-store').PathElement>)
+  }
+  const stopBrush = () => {
+    brushing = false
+    setBrushPoints([])
+    setBrushMode(false)
   }
 
   const cancelPen = () => {
@@ -846,15 +897,18 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     if (!canvasAdapter) return
 
     canvasAdapter.clearTargets()
-    // Flatten symbol instances so the Canvas renderer draws them (static).
-    const elements = expandSymbolInstances(props.sceneStore.elements(), props.projectStore.getSymbol)
+    // Flatten symbol instances so the Canvas renderer draws them (static), and
+    // groups so their children are drawn on the stage, following the group.
+    const flat = flattenGroups(expandSymbolInstances(props.sceneStore.elements(), props.projectStore.getSymbol))
     const parents = parentNamesByName(props.sceneStore.elements())
 
-    elements.forEach((element) => {
+    flat.elements.forEach((element) => {
       const target = sceneElementToCanvasTarget(element)
       if (target) {
-        const parent = parents.get(element.name)
+        const group = flat.groupLinks.get(element.name)?.group
+        const parent = group ?? parents.get(element.name)
         if (parent !== undefined) target.parent = parent
+        if (group !== undefined) target.followParentOpacity = true
         // Register by name (primary) for rendering
         canvasAdapter!.registerTarget(element.name, target)
         // Register by ID as alias (for lookup only, won't render twice)
@@ -868,10 +922,11 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     if (!svgAdapter || !svgRef) return
 
     svgAdapter.clearTargets()
-    const elements = props.sceneStore.elements()
-    const rests = parentingRests()
+    // Group children are drawn on the stage (flatten-groups.ts) and follow their group.
+    const flat = flattenGroups(props.sceneStore.elements())
+    const rests = flatParentingRests(flat, parentNamesByName(props.sceneStore.elements()))
 
-    elements.forEach((element) => {
+    flat.elements.forEach((element) => {
       const el = svgRef!.querySelector(`[data-element-id="${element.id}"]`) as SVGElement
       if (el) {
         // Shapes draw the base rotation in their style (svgStyle); the rest keeps
@@ -1754,6 +1809,11 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
 
     // Pen tool: Enter finishes the open path, Backspace removes the last point,
     // Escape cancels.
+    if (brushMode() && e.key === 'Escape') {
+      e.preventDefault()
+      stopBrush()
+      return
+    }
     if (penMode()) {
       if (e.key === 'Enter') {
         e.preventDefault()
@@ -2216,6 +2276,21 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
 
   const renderSVGElement = (element: SceneElement) => {
     switch (element.type) {
+      case 'group':
+        // An invisible anchor: tracks animate it, and its children (drawn on
+        // the stage after it) follow it through the adapter's parenting.
+        return (
+          <rect
+            data-element-id={element.id}
+            x={element.x}
+            y={element.y}
+            width={element.width}
+            height={element.height}
+            fill="none"
+            stroke="none"
+            pointer-events="none"
+          />
+        )
       case 'rect': {
         const rect = element as RectElement
         return (
@@ -2543,6 +2618,27 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
           <span class="preview-camera-pan-hint">✋ Drag to pan · keyframes at the playhead</span>
         </div>
       </Show>
+      {/* Brush: capture drags and draw the stroke being drawn. */}
+      <Show when={brushMode()}>
+        <div
+          class="preview-pen-overlay preview-brush-overlay"
+          onMouseDown={handleBrushMouseDown}
+          onMouseMove={handleBrushMouseMove}
+          onMouseUp={finishBrushStroke}
+          onMouseLeave={finishBrushStroke}
+        >
+          <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
+            <polyline
+              points={brushPoints().map((p) => `${p.x},${p.y}`).join(' ')}
+              fill="none"
+              stroke="#4a9eff"
+              stroke-width={3}
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </Show>
       {/* Pen tool: capture clicks and draw the in-progress path + handles. */}
       <Show when={penMode()}>
         <div
@@ -2809,10 +2905,18 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
           <button
             class="preview-camera-btn"
             classList={{ active: penMode() }}
-            onClick={() => (penMode() ? (cancelPen(), setPenMode(false)) : setPenMode(true))}
+            onClick={() => (penMode() ? (cancelPen(), setPenMode(false)) : (stopBrush(), setPenMode(true)))}
             title="Pen tool — click to place points, click-drag for curves, click the first point (or Enter) to finish, Esc to cancel"
           >
             ✒️ Pen
+          </button>
+          <button
+            class="preview-camera-btn preview-brush-btn"
+            classList={{ active: brushMode() }}
+            onClick={() => (brushMode() ? stopBrush() : (cancelPen(), setPenMode(false), setBrushMode(true)))}
+            title="Brush — drag to draw a freehand stroke; it is smoothed into a path you can edit. Esc to stop"
+          >
+            🖌️ Brush
           </button>
         </Show>
         <span class="preview-zoom-controls" title="View zoom (editor only). Ctrl/⌘+wheel zooms at the cursor; middle-drag or Space+drag pans.">
@@ -3332,8 +3436,8 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
             >
               <g transform={svgCameraTransform()}>
                 <For
-                  each={expandSymbolInstances(props.sceneStore.elements(), props.projectStore.getSymbol).filter(
-                    (el) => el.type !== 'symbol' && !isGroupChild(el.id)
+                  each={flattenGroups(expandSymbolInstances(props.sceneStore.elements(), props.projectStore.getSymbol)).elements.filter(
+                    (el) => el.type !== 'symbol'
                   )}
                 >
                   {(element) => renderSVGElement(element)}

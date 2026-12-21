@@ -394,6 +394,19 @@ In the **DOM** preview, click **✒️ Pen** to draw a custom path:
 
 The result is a normal Path element. See [pen-tool.md](pen-tool.md).
 
+### Brush (freehand strokes)
+
+Next to the pen, **🖌️ Brush** draws freehand: drag across the stage and let go.
+The stroke is cleaned up as you release it: jitter smaller than about 1.5
+screen pixels is dropped, and the path curves smoothly through the points that
+are left, so a hand-drawn line becomes a few editable points rather than
+hundreds. Draw zoomed in for more detail. The brush stays on for more strokes;
+**Esc** (or the button) turns it off.
+
+Each stroke is a normal Path element (open, stroked, 3 px, round ends): edit its
+points, colour and width, animate it, write it on with **drawOn**, or morph it,
+as any path. See [pen-tool.md](pen-tool.md#freehand-brush).
+
 ### Grid, Snapping, Rulers & Guides
 
 In the **DOM** preview header:
@@ -426,7 +439,10 @@ Select multiple elements, then:
 - **Ctrl+G** — Group selected elements into a single group
 - **Ctrl+Shift+G** — Ungroup a selected group
 
-Groups move and transform as a unit.
+Groups move and transform as a unit. A group's animation (move, turn, scale,
+opacity) reaches its children in every preview (DOM, Canvas, SVG), in video
+and image exports, in HTML embeds and exported projects, and in Lottie export
+(as layer parents; Lottie does not pass a parent's opacity on).
 
 ### Layer Ordering
 
@@ -1156,7 +1172,7 @@ The dialog shows the generated HTML/JavaScript code with a **Copy Code** button.
 **Steps to embed:**
 1. Build the player: `npm run build:player`
 2. Copy `lib/player/tinyfly-player.iife.js` to your project (or load
-   `https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.132.1/cdn/tinyfly-player.iife.js`
+   `https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.133.0/cdn/tinyfly-player.iife.js`
    instead; see [Deployment](DEPLOYMENT.md))
 3. Copy the generated code into your HTML
 4. Adjust the script `src` path if needed
@@ -1180,6 +1196,13 @@ Click **Export** in the toolbar and pick a format:
 **JSON** export/import lives in the **More** (⋯) menu — the standard tinyfly
 format, which can be re-imported. GIF/WebP/MP4/Sprite composite shapes, text,
 paths, images, video layers, symbols, **and the camera**.
+
+**Motion blur** (GIF, WebP and MP4): smear fast moves the way a film camera
+does. **Light** averages 4 drawings per frame and **Smooth** 8, spread over a
+180° shutter (half the frame's time, starting at the frame), so the export
+takes 4 or 8 times as long. Slow or still parts stay sharp. It is
+deterministic: the same project exports the same file. Sprite sheets keep
+sharp frames.
 
 ### Import
 

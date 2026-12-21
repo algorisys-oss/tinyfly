@@ -410,6 +410,16 @@ Loops chapter of `docs/video-rendering.md`.
   transforms in every renderer. A DOM or SVG target registered by hand keeps
   it with `registerTarget(id, el, { rest: { rotate: 30 } })`; in HTML, write
   `data-tinyfly-rotate="30"` next to the inline `rotate(…)`.
+- **Motion blur is an export setting, not a track.** For headless video set
+  `motionBlur: { samples: 8 }` on the scene; for your own exporter wrap the
+  frame callback with `withMotionBlur(renderFrame, { samples, fps })`. Do not
+  fake it with extra keyframes or opacity trails.
+- **A value the page decides goes in a `$ref` token, not in code.** For a
+  distance or colour known only where the animation plays (the viewport width,
+  a brand colour), write `{ "$ref": "viewportWidth", "default": 400 }` as the
+  keyframe value, set `"formatVersion": 3`, and have the page pass
+  `play(el, json, { values: { viewportWidth: innerWidth } })`. Always give a
+  `default`. Tokens are filled once at load; there are no expressions.
 - **Parenting is a link, not nesting.** In editor project JSON a child names
   its parent with `parentId` (the parent's element `id`); both stay top-level,
   in stage coordinates, where they are drawn at rest. The child follows the
