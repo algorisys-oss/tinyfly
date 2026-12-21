@@ -1420,22 +1420,34 @@ at the write site.
 Now that the adapter is identified as the hot half, in rough order of expected
 value:
 
-- [ ] Reuse the state `Map` between frames instead of rebuilding a
-      Map-of-Maps every tick. Needs care: `getStateAtTime` is currently pure and
-      callers may hold the result.
-- [ ] Compose transforms with the individual CSS properties (`translate`,
-      `rotate`, `scale`) where supported, avoiding string building entirely.
-- [ ] Cache per-target property→handler dispatch instead of re-testing each
-      property against several `Set`s every frame.
+- [x] Measured first (v0.133.1): at 2,000 elements `applyState` ~9–10 ms, the
+      same writes done directly ~3–4 ms, reading the state Map alone 0.2 ms.
+- [~] Reuse the state `Map` between frames: **not worth it**. Reading the Map
+      costs 0.2 ms at 2,000 elements, and `getStateAtTime` would stop being pure.
+- [~] Individual CSS `translate` / `rotate` / `scale`: **not done**. CSS applies
+      them in a fixed order before `transform`, which cannot hold
+      `perspective()` first or 3D turns before scale, and callers (Flip, the
+      editor, tests) read `style.transform`.
+- [x] Property→handler dispatch: one Map lookup per property instead of a chain
+      of `Set` tests, and transform values in fixed slots reused per element.
+      **`applyState` 20–30% faster** (A/B in one page, bench/README.md).
+- [x] Tried and dropped: `style.setProperty` with cached names, no faster.
+- [ ] Re-run the GSAP comparison (`/bench/work-bench.html`) on a quiet machine
+      and update the headline table.
 - [ ] Re-measure after each. The transform-cache result is the cautionary tale:
       **measure, do not assume.**
 
 #### 27C.3 — Exercise the WebGL adapter for real
 
-- [ ] Only `quadMatrix` and `parseColor` are tested. **No GL call has ever
-      run** — shader compilation, texture upload and draw are unverified.
-- [ ] Needs a real context (headless-gl in CI, or a Playwright browser test).
-- [ ] Until then the adapter should be described as experimental in the docs.
+- [x] Run on a real context: `e2e/checks/webgl-adapter.mjs` (Playwright) compiles
+      the shaders and reads pixels back: placement, animated move/turn/scale,
+      opacity against the Canvas adapter, texture orientation, a 3D card against
+      the Canvas adapter (same pixels), hidden back faces, no GL errors, destroy.
+- [x] It found a real bug: blending alpha by alpha stored a half-opaque quad at
+      0.25, so it showed far too faint on the page. Now `blendFuncSeparate`
+      (alpha composites "over"; the canvas holds premultiplied colour).
+- [ ] Textures are uploaded once; a video or a redrawn canvas does not update
+      (documented: register the target again).
 
 #### 27C.4 — Framework wrappers
 

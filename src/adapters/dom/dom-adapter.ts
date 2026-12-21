@@ -110,6 +110,58 @@ const CLIP_PROPERTIES = new Set(['clipTop', 'clipRight', 'clipBottom', 'clipLeft
  */
 const CANVAS_ONLY_PROPERTIES = new Set(['drawOn'])
 
+/**
+ * How the adapter handles each property, looked up once per property per
+ * frame. Anything not listed is a plain style write. This replaces a chain of
+ * Set tests that every property walked in turn; with three properties on
+ * each of thousands of elements, that chain was a measurable share of the
+ * frame (see bench/README.md).
+ */
+type PropertyKind =
+  | 'skip'
+  | 'transform'
+  | 'childPerspective'
+  | 'origin'
+  | 'clip'
+  | 'filter'
+  | 'perspective'
+  | 'shine'
+  | 'text'
+  | 'd'
+  | 'style'
+
+const PROPERTY_KINDS = new Map<string, PropertyKind>()
+for (const [kind, names] of [
+  // First listed wins, matching the order the properties were once tested in.
+  ['skip', CANVAS_ONLY_PROPERTIES],
+  ['transform', TRANSFORM_PROPERTIES],
+  ['childPerspective', CHILD_PERSPECTIVE_PROPERTIES],
+  ['origin', ORIGIN_PROPERTIES],
+  ['clip', CLIP_PROPERTIES],
+  ['filter', FILTER_PROPERTIES],
+  ['perspective', ['perspective']],
+  ['shine', ['shine']],
+  ['text', ['text']],
+  ['d', ['d']],
+] as const) {
+  for (const name of names) if (!PROPERTY_KINDS.has(name)) PROPERTY_KINDS.set(name, kind)
+}
+
+/** Each transform property's place in TRANSFORM_ORDER. */
+const TRANSFORM_SLOT = new Map<string, number>(TRANSFORM_ORDER.map((property, slot) => [property, slot]))
+
+/**
+ * Motion-path values stand in for x, y and rotate: slot → the slot that
+ * replaces it when both are present. The replacing slot always comes later in
+ * TRANSFORM_ORDER.
+ */
+const REPLACED_BY: ReadonlyMap<number, number> = new Map([
+  [TRANSFORM_SLOT.get('x')!, TRANSFORM_SLOT.get('motionPathX')!],
+  [TRANSFORM_SLOT.get('y')!, TRANSFORM_SLOT.get('motionPathY')!],
+  [TRANSFORM_SLOT.get('rotate')!, TRANSFORM_SLOT.get('motionPathRotate')!],
+  [TRANSFORM_SLOT.get('rotateZ')!, TRANSFORM_SLOT.get('motionPathRotate')!],
+])
+
 /** Map animation property names to CSS property names */
 const PROPERTY_MAP: Record<string, string> = {
   fill: 'backgroundColor',
@@ -145,6 +197,21 @@ const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 const SVG_DRAWN_TYPES = new Set(['path', 'line', 'arrow'])
 
 /**
+ * Shape morph: drive the child <path>'s geometry (the registered target is the
+ * element wrapper; the actual path is inside its <svg>). Avoids
+ * `instanceof SVGPathElement` so this is safe in non-DOM environments.
+ */
+function setPathData(element: HTMLElement, d: string): void {
+  const el = element as unknown as {
+    tagName?: string
+    setAttribute?: (n: string, v: string) => void
+    querySelector?: (s: string) => { setAttribute?: (n: string, v: string) => void } | null
+  }
+  const path = el.tagName?.toLowerCase() === 'path' ? el : el.querySelector?.('path')
+  path?.setAttribute?.('d', d)
+}
+
+/**
  * DOMAdapter applies animation state to HTML elements.
  * It maps animation properties to CSS styles and handles
  * transform composition.
@@ -155,6 +222,12 @@ export class DOMAdapter {
   private rests = new Map<string, TransformRest>()
   /** Boxes and parent links of targets that have, or are, a parent (see parenting.ts). */
   private parenting = new Map<string, ParentingRest>()
+  /**
+   * One element's transform values by TRANSFORM_ORDER slot, while its
+   * transform is composed. Reused for every element (cleared first) rather
+   * than allocated per element per frame.
+   */
+  private transformSlots: (AnimatableValue | undefined)[] = new Array(TRANSFORM_ORDER.length).fill(undefined)
 
   /**
    * Register an HTML element as an animation target. `options.rest` is the
@@ -220,8 +293,12 @@ export class DOMAdapter {
     properties: Map<string, AnimatableValue>,
     rest?: TransformRest
   ): void {
-    // Collected by name and written in TRANSFORM_ORDER after the loop.
-    let transforms: Record<string, AnimatableValue> | null = null
+    // Transform values by slot, written in TRANSFORM_ORDER after the loop.
+    const slots = this.transformSlots
+    slots.fill(undefined)
+    let hasTransform = false
+    let perspective: AnimatableValue | undefined
+    let shine: AnimatableValue | undefined
     let childPerspective: Record<string, number> | null = null
 
     // Lazily allocated. These three were previously created for every element on
@@ -233,81 +310,76 @@ export class DOMAdapter {
     let clip: Record<string, number> | null = null
     let filter: FilterValues | null = null
 
-    // Check if motion path values are present (they take priority over x/y/rotate)
-    const hasMotionPathX = properties.has('motionPathX')
-    const hasMotionPathY = properties.has('motionPathY')
-    const hasMotionPathRotate = properties.has('motionPathRotate')
-
     for (const [property, value] of properties) {
-      // Skip regular x/y/rotate if motion path equivalents are present
-      if (property === 'x' && hasMotionPathX) continue
-      if (property === 'y' && hasMotionPathY) continue
-      if ((property === 'rotate' || property === 'rotateZ') && hasMotionPathRotate) continue
-      if (CANVAS_ONLY_PROPERTIES.has(property)) continue
-
-      if (TRANSFORM_PROPERTIES.has(property)) {
-        ;(transforms ??= {})[property] = value
-      } else if (CHILD_PERSPECTIVE_PROPERTIES.has(property)) {
-        if (typeof value === 'number') (childPerspective ??= {})[property] = value
-      } else if (ORIGIN_PROPERTIES.has(property)) {
-        if (typeof value === 'number') (origin ??= {})[property] = value
-      } else if (CLIP_PROPERTIES.has(property)) {
-        if (typeof value === 'number') (clip ??= {})[property] = value
-      } else if (FILTER_PROPERTIES.has(property)) {
-        ;((filter ??= {}) as Record<string, AnimatableValue>)[property] = value
-      } else if (property === 'perspective') {
-        // Consumed below, as the first function of the composed transform.
-      } else if (property === 'shine') {
-        // Handled after the loop (needs the composed base colour).
-      } else if (property === 'text' && typeof value === 'string') {
-        setTextContent(element, value)
-      } else if (property === 'd' && typeof value === 'string') {
-        // Shape morph: drive the child <path>'s geometry (the registered target
-        // is the element wrapper; the actual path is inside its <svg>). Avoid
-        // `instanceof SVGPathElement` so this is safe in non-DOM environments.
-        const el = element as unknown as {
-          tagName?: string
-          setAttribute?: (n: string, v: string) => void
-          querySelector?: (s: string) => { setAttribute?: (n: string, v: string) => void } | null
-        }
-        const path = el.tagName?.toLowerCase() === 'path' ? el : el.querySelector?.('path')
-        path?.setAttribute?.('d', value)
-      } else {
-        this.applyStyleProperty(element, property, value)
+      switch (PROPERTY_KINDS.get(property) ?? 'style') {
+        case 'skip':
+          break
+        case 'transform':
+          slots[TRANSFORM_SLOT.get(property)!] = value
+          hasTransform = true
+          break
+        case 'childPerspective':
+          if (typeof value === 'number') (childPerspective ??= {})[property] = value
+          break
+        case 'origin':
+          if (typeof value === 'number') (origin ??= {})[property] = value
+          break
+        case 'clip':
+          if (typeof value === 'number') (clip ??= {})[property] = value
+          break
+        case 'filter':
+          ;((filter ??= {}) as Record<string, AnimatableValue>)[property] = value
+          break
+        case 'perspective':
+          // Written below, as the first function of the composed transform.
+          perspective = value
+          break
+        case 'shine':
+          // Written after the loop (needs the composed base colour).
+          shine = value
+          break
+        case 'text':
+          if (typeof value === 'string') setTextContent(element, value)
+          else this.applyStyleProperty(element, property, value)
+          break
+        case 'd':
+          if (typeof value === 'string') setPathData(element, value)
+          else this.applyStyleProperty(element, property, value)
+          break
+        default:
+          this.applyStyleProperty(element, property, value)
       }
     }
 
     // Shine sweep: a highlight band travels across the text, clipped to the
     // glyphs via background-clip:text, while the base colour stays visible.
-    const shine = properties.get('shine')
     if (typeof shine === 'number') {
       this.applyShine(element, shine)
     }
 
     // A frame that writes a transform but no rotation keeps the rest rotation;
     // without it the written transform would replace the element's own.
-    if (transforms && rest?.rotate !== undefined && !framesRotation((p) => properties.has(p))) {
-      transforms.rotate = rest.rotate
+    if (hasTransform && rest?.rotate !== undefined && !framesRotation((p) => properties.has(p))) {
+      slots[TRANSFORM_SLOT.get('rotate')!] = rest.rotate
     }
 
-    // Apply composed transform, in TRANSFORM_ORDER. `perspective` must come
-    // first in the function list to affect the 3D transforms that follow it.
-    const transformParts: string[] = []
+    // Compose the transform in TRANSFORM_ORDER. `perspective` must come first
+    // in the function list to affect the 3D transforms that follow it.
     // 0 (or less) is no perspective, as on Canvas and WebGL; CSS would clamp it to 1px.
-    const perspective = properties.get('perspective')
-    if (typeof perspective === 'number' && perspective > 0) {
-      transformParts.push(`perspective(${perspective}px)`)
-    }
-    if (transforms) {
-      for (const property of TRANSFORM_ORDER) {
-        const value = transforms[property]
+    let transform = typeof perspective === 'number' && perspective > 0 ? `perspective(${perspective}px)` : ''
+    if (hasTransform) {
+      for (let slot = 0; slot < slots.length; slot++) {
+        const value = slots[slot]
         if (value === undefined) continue
-        const part = this.buildTransformPart(property, value)
-        if (part) transformParts.push(part)
+        // A motion-path value present for the same axis wins.
+        const replacement = REPLACED_BY.get(slot)
+        if (replacement !== undefined && slots[replacement] !== undefined) continue
+        const part = this.buildTransformPart(TRANSFORM_ORDER[slot], value)
+        if (part) transform = transform ? `${transform} ${part}` : part
       }
     }
 
-    if (transformParts.length > 0) {
+    if (transform) {
       // Deliberately written unconditionally.
       //
       // Caching the last string to skip an unchanged write was tried and made
@@ -316,7 +388,7 @@ export class DOMAdapter {
       // so the cache never hits and each element pays an extra WeakMap get and
       // set for nothing. It would only pay off for tracks that have settled,
       // which is not the case worth optimising for.
-      element.style.transform = transformParts.join(' ')
+      element.style.transform = transform
       ensureSvgTransformBox(element)
     }
 
@@ -478,7 +550,9 @@ export class DOMAdapter {
     }
 
     // Apply to element style
-    // TypeScript doesn't know all CSS properties, so we use index access
+    // TypeScript doesn't know all CSS properties, so we use index access.
+    // (style.setProperty with cached hyphenated names was tried instead and
+    // measured no faster; see bench/README.md.)
     ;(element.style as unknown as Record<string, string>)[cssProperty] = cssValue
   }
 }

@@ -94,6 +94,34 @@ for origins, clipping and filters, whether or not the element used any of them �
 about a million throwaway objects a second at 4,000 elements. Now allocated
 lazily. Adapter cost at 4,000 elements: **7.10 ms → 6.00 ms**.
 
+**The adapter's per-property dispatch (v0.133.1).** A profile against a floor
+of writing the same three values straight to `style` (what GSAP does) showed
+where the adapter's time went at 2,000 elements, Chromium:
+
+| | ms per frame |
+|---|---:|
+| `applyState` before | ~9–10 |
+| the same writes done directly (the floor) | ~3–4 |
+| reading the engine's state Map alone | 0.2 |
+
+So the state Map is not the cost (reusing it between frames would save almost
+nothing), and about 6 ms is the adapter's own code. Two changes:
+
+- Each property now finds its handling with **one Map lookup** instead of
+  walking a chain of up to seven `Set` tests.
+- Transform values go into **fixed slots**, one per place in the transform
+  order, in an array reused for every element, instead of an object with
+  computed keys that was then read back once per possible transform function.
+  Motion-path values replacing `x`, `y` and `rotate` are settled while
+  composing.
+
+Measured A/B in one page (the old adapter and the new one take turns on the
+same elements and states, so machine noise hits both): **`applyState` 20–30%
+faster** at 1,000 and 2,000 elements. On identical code the same harness reads
+within ±5% (comparing each side's fastest round), which is the noise to read
+these numbers against. `node bench/run-bench.mjs split` runs the split harness
+headless; the A/B harness was a one-off.
+
 ## An optimisation that made things worse
 
 Caching the last composed transform string per element to skip an unchanged
@@ -105,6 +133,10 @@ set for nothing.
 It is recorded in a comment at the write site so nobody re-derives it. It would
 only pay off for tracks that have already settled, which is not the case worth
 optimising for.
+
+**`style.setProperty` with cached hyphenated names** instead of
+`style[name] = value` (v0.133.1) measured no faster in the A/B harness, so it
+was not kept.
 
 ## Caveats
 

@@ -218,7 +218,11 @@ export class WebGLAdapter {
     gl.clear(gl.COLOR_BUFFER_BIT)
 
     gl.enable(gl.BLEND)
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+    // Colour blends by the source's alpha; alpha itself adds as "over" does
+    // (a + b·(1 − a)). Blending alpha by alpha too squared it: a half-opaque
+    // quad stored 0.25 and showed far too faint on the page. The result is
+    // premultiplied, which is what the canvas composites by default.
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     gl.useProgram(this.program)
 
     bindAttribute(gl, this.positionBuffer, this.locations.position)

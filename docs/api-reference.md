@@ -1885,8 +1885,22 @@ timeline.onUpdate = (state) => {
 }
 ```
 
-Pure helpers `quadMatrix(target, canvasWidth, canvasHeight)` and
-`parseColor(hex)` are exported for testing and for building your own renderer.
+A target's `x` / `y` is its **centre** (the Canvas adapter's rect uses its
+top-left corner); animated `x` / `y` move it from there. `opacity` composites
+as the Canvas adapter does (half-transparent red over white shows pink), and
+the canvas holds premultiplied colour, which is what browsers expect. 3D
+values (`rotateX`, `rotateY`, `z`, `perspective`, `quaternion`,
+`backfaceVisibility`) land on the same pixels as the Canvas adapter. A
+`texture` is uploaded once, the first time it is drawn: to show a new image
+(or a video's next frame), unregister and register the target again.
+
+The browser check `e2e/checks/webgl-adapter.mjs` runs it on a real context:
+shaders, placement, animated move/turn/scale, opacity, texture orientation, 3D
+against the Canvas adapter, hidden back faces, and no GL errors.
+
+Pure helpers `quadMatrix(target, canvasWidth, canvasHeight)`, `quadMatrix3d`
+and `parseColor(hex)` are exported for testing and for building your own
+renderer.
 
 ---
 

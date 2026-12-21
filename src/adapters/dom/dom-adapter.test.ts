@@ -353,6 +353,47 @@ describe('DOMAdapter quaternion', () => {
   })
 })
 
+describe('DOMAdapter per-frame dispatch', () => {
+  it('lets motion-path values replace x, y and rotate on the same element', () => {
+    const adapter = new DOMAdapter()
+    const element = createMockElement()
+    adapter.registerTarget('dot', element)
+    adapter.applyState(
+      createMockState({ dot: { x: 1, y: 2, rotate: 3, rotateZ: 4, motionPathX: 10, motionPathY: 20, motionPathRotate: 30 } })
+    )
+    expect(element.style.transform).toBe('translateX(10px) translateY(20px) rotate(30deg)')
+  })
+
+  it('keeps x where only some motion-path values are present', () => {
+    const adapter = new DOMAdapter()
+    const element = createMockElement()
+    adapter.registerTarget('dot', element)
+    adapter.applyState(createMockState({ dot: { x: 5, motionPathY: 20, rotate: 3 } }))
+    expect(element.style.transform).toBe('translateX(5px) translateY(20px) rotate(3deg)')
+  })
+
+  it('does not carry one element’s transform into the next', () => {
+    const adapter = new DOMAdapter()
+    const first = createMockElement()
+    const second = createMockElement()
+    adapter.registerTarget('first', first)
+    adapter.registerTarget('second', second)
+    adapter.applyState(createMockState({ first: { x: 10, scale: 2 }, second: { rotate: 45 } }))
+    expect(first.style.transform).toBe('translateX(10px) scale(2)')
+    expect(second.style.transform).toBe('rotate(45deg)')
+  })
+
+  it('skips properties only the Canvas renderer draws, and writes the rest', () => {
+    const adapter = new DOMAdapter()
+    const element = createMockElement()
+    adapter.registerTarget('shape', element)
+    adapter.applyState(createMockState({ shape: { drawOn: 0.5, opacity: 0.25 } }))
+    // The mock style reads '' for anything never written.
+    expect((element.style as unknown as Record<string, unknown>).drawOn).toBe('')
+    expect(element.style.opacity).toBe('0.25')
+  })
+})
+
 describe('DOMAdapter transform order', () => {
   it('writes transforms in one order, whatever order the tracks came in: perspective, translate, rotate, scale, skew', () => {
     const adapter = new DOMAdapter()
