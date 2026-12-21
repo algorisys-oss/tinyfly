@@ -1,4 +1,5 @@
 import { cssBlendFor } from '../../adapters/blend-mode'
+import { REST_ROTATE_ATTRIBUTE } from '../../adapters/transform-rest'
 import type {
   SceneElement,
   RectElement,
@@ -23,6 +24,16 @@ function mediaAttrs(media: AudioElement | VideoElement): string {
 function blendStyle(element: SceneElement): string {
   const blend = cssBlendFor(element.blendMode)
   return blend ? ` mix-blend-mode: ${blend};` : ''
+}
+
+/**
+ * The base rotation as data for the player (` data-tinyfly-rotate="30"`), next
+ * to the inline `rotate(…)` it draws at rest. Animated transforms replace the
+ * inline transform; the player keeps this rotation in them (see
+ * adapters/transform-rest.ts). Empty when the element is not turned.
+ */
+export function restRotateAttr(rotation: number | undefined): string {
+  return rotation ? ` ${REST_ROTATE_ATTRIBUTE}="${rotation}"` : ''
 }
 
 /**
@@ -117,23 +128,23 @@ export function generateElementHtml(element: SceneElement, indent: string = '  '
   switch (element.type) {
     case 'rect':
     case 'circle':
-      return `${indent}<div data-tinyfly="${element.name}" style="${style}"></div>`
+      return `${indent}<div data-tinyfly="${element.name}"${restRotateAttr(element.rotation)} style="${style}"></div>`
 
     case 'text': {
       const text = element as TextElement
       // data-element-type tells the DOM adapter that `fill` means text colour
       // here; without it an animated fill paints the element's background.
-      return `${indent}<div data-tinyfly="${element.name}" data-element-type="text" style="${style}">${text.text}</div>`
+      return `${indent}<div data-tinyfly="${element.name}"${restRotateAttr(element.rotation)} data-element-type="text" style="${style}">${text.text}</div>`
     }
 
     case 'image': {
       const img = element as ImageElement
       if (img.src) {
-        return `${indent}<div data-tinyfly="${element.name}" style="${style}">
+        return `${indent}<div data-tinyfly="${element.name}"${restRotateAttr(element.rotation)} style="${style}">
 ${indent}  <img src="${img.src}" style="width: 100%; height: 100%; object-fit: ${img.objectFit};" />
 ${indent}</div>`
       }
-      return `${indent}<div data-tinyfly="${element.name}" style="${style}"></div>`
+      return `${indent}<div data-tinyfly="${element.name}"${restRotateAttr(element.rotation)} style="${style}"></div>`
     }
 
     case 'audio': {
@@ -145,9 +156,9 @@ ${indent}</div>`
     case 'video': {
       const video = element as VideoElement
       if (!video.src) {
-        return `${indent}<div data-tinyfly="${element.name}" style="${style}"></div>`
+        return `${indent}<div data-tinyfly="${element.name}"${restRotateAttr(element.rotation)} style="${style}"></div>`
       }
-      return `${indent}<video data-tinyfly="${element.name}" data-tinyfly-media data-tinyfly-start="${video.startTime}" ${mediaAttrs(video)} src="${video.src}" playsinline style="${style}"></video>`
+      return `${indent}<video data-tinyfly="${element.name}"${restRotateAttr(element.rotation)} data-tinyfly-media data-tinyfly-start="${video.startTime}" ${mediaAttrs(video)} src="${video.src}" playsinline style="${style}"></video>`
     }
 
     case 'line': {
@@ -248,5 +259,5 @@ export function generateSymbolInstanceHtml(
     .join('; ')
   const innerStyle = `position:absolute;left:0;top:0;width:${symbol.width}px;height:${symbol.height}px;transform-origin:0 0;transform:scale(${sx},${sy})`
 
-  return `${indent}<div data-tinyfly="${inst.name}" data-tinyfly-symbol="${symbol.id}" style="${outer}"><div style="${innerStyle}">${inner}</div></div>`
+  return `${indent}<div data-tinyfly="${inst.name}"${restRotateAttr(inst.rotation)} data-tinyfly-symbol="${symbol.id}" style="${outer}"><div style="${innerStyle}">${inner}</div></div>`
 }

@@ -271,3 +271,32 @@ describe('SVGAdapter in 3D', () => {
     expect(element.style.transform).toBe('rotate(45deg)')
   })
 })
+
+describe('SVGAdapter rest rotation', () => {
+  const frame = (target: string, entries: Record<string, number>): AnimationState =>
+    ({ values: new Map([[target, new Map<string, AnimatableValue>(Object.entries(entries))]]), currentTime: 0, playbackState: 'paused', direction: 'forward', loopIteration: 0 }) as AnimationState
+
+  it('keeps the rest rotation when only other transforms are animated', () => {
+    const adapter = new SVGAdapter()
+    const el = createMockSVGElement()
+    adapter.registerTarget('box', el, { rest: { rotate: 30 } })
+    adapter.applyState(frame('box', { x: 60 }))
+    expect(el.style.transform).toBe('translate(60px, 0px) rotate(30deg)')
+  })
+
+  it('lets an animated rotation replace the rest one', () => {
+    const adapter = new SVGAdapter()
+    const el = createMockSVGElement()
+    adapter.registerTarget('box', el, { rest: { rotate: 30 } })
+    adapter.applyState(frame('box', { rotate: -45 }))
+    expect(el.style.transform).toBe('rotate(-45deg)')
+  })
+
+  it('writes nothing when the frame animates no transform', () => {
+    const adapter = new SVGAdapter()
+    const el = createMockSVGElement()
+    adapter.registerTarget('box', el, { rest: { rotate: 30 } })
+    adapter.applyState(frame('box', { opacity: 0.5 }))
+    expect(el.style.transform).toBe('')
+  })
+})

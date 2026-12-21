@@ -1,4 +1,4 @@
-## Editor animation tools (gaps from the OpenToonz / Synfig review) — v0.130.0, examples v0.130.1
+## Editor animation tools (gaps from the OpenToonz / Synfig review) — v0.130.0, examples v0.130.1, handles / resize auto-key / rest rotation v0.131.0
 
 A review of the editor against OpenToonz and Synfig found everyday tools
 missing. These additions are all optional: existing projects, JSON and APIs are
@@ -18,7 +18,12 @@ unchanged. See [docs/editor-animation-tools.md](docs/editor-animation-tools.md).
 - [x] Fix: changing the selection (or ending a drag) while paused no longer snaps animated elements back to their base pose in the DOM preview (Solid rewrote the whole base style; the frame is now re-applied).
 - [x] Examples (v0.130.1): Hinged Sign (pivot), Light Mixing (screen blend), Lift & Glow (shadow + glow), Path to Path Morph, on the Examples page and editable in the editor. `editor-tools-samples.ts` (tested).
 - [x] Fix (v0.130.1): a fill or stroke track on a path, line or arrow recolours the drawing. Before, the editor painted the element's box (a `fill` on a path became a background) and embeds kept the `<path>`'s own `fill` attribute; HTML embeds also now write `blendMode` on SVG-drawn elements.
-- [ ] Later: parenting between elements (beyond groups), selection handles that follow the animated pose, SVG export of a frame, a freehand vector brush with smoothing, custom bones/IK, auto-key for resize (scale tracks), blend modes in Lottie export.
+- [x] Selection handles follow the animated pose: resize/rotation handles, line ends and path points are drawn on the element as it is at the playhead (offset or motion path, rotation, scale about the pivot); cursors turn with it; resizing a turned or scaled element works along its own sides and keeps the opposite handle in place. `selection-pose.ts` (tested), `e2e/checks/editor-pose.mjs`.
+- [x] Auto-key for resize: keys `scaleX` / `scaleY` (or `scale` when the element already animates it), with `x` / `y` keeping the opposite handle in place; Alt scales about the pivot. New tracks start at time 0 from their rest value (scale 1).
+- [x] Fix: an auto-key rotate starts from the drawn angle, and a new `rotate` track starts from the base rotation (an animated rotate replaces the base one; before, an element with a base rotation jumped).
+- [x] Fix: a base rotation survives animated transforms in the DOM and SVG renderers and in exported HTML. Before, any animated transform track (an `x` alone) wrote `style.transform` over the inline `rotate(…)` at every time, while Canvas and video kept it. `registerTarget(id, el, { rest: { rotate } })` on the DOM and SVG adapters (an animated rotate still replaces it, as on Canvas); exported HTML writes `data-tinyfly-rotate`, read by the player and sequencer (`transformRestFromElement`). The SVG preview now draws a rectangle's, circle's or text's base rotation at all. `adapters/transform-rest.ts` (tested), `e2e/checks/base-rotation.mjs`.
+- [ ] Check: an animated path in the SVG preview (its position and rotation are in the `transform` attribute, which an animated `style.transform` replaces).
+- [ ] Later: parenting between elements (beyond groups), SVG export of a frame, a freehand vector brush with smoothing, custom bones/IK, blend modes in Lottie export.
 
 ## Presentations (`@algorisys/tinyfly/present`) — v0.129.0
 

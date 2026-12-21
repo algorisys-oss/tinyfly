@@ -3,6 +3,7 @@ import { quaternionCss } from '../transform-3d'
 import { FILTER_PROPERTIES, composeFilter, type FilterValues } from '../filter-utils'
 import { setTextContent } from '../text-content'
 import { ensureSvgTransformBox } from '../svg-transform-box'
+import { framesRotation, type TargetOptions, type TransformRest } from '../transform-rest'
 
 /** Properties that need px units when numeric */
 const PX_PROPERTIES = new Set([
@@ -149,12 +150,18 @@ const SVG_DRAWN_TYPES = new Set(['path', 'line', 'arrow'])
  */
 export class DOMAdapter {
   private targets = new Map<string, HTMLElement>()
+  /** Rest transforms by target id (see transform-rest.ts); most targets have none. */
+  private rests = new Map<string, TransformRest>()
 
   /**
-   * Register an HTML element as an animation target.
+   * Register an HTML element as an animation target. `options.rest` is the
+   * transform drawn where a frame animates none of it: an element's own base
+   * rotation, kept when other transform properties are animated.
    */
-  registerTarget(id: string, element: HTMLElement): void {
+  registerTarget(id: string, element: HTMLElement, options?: TargetOptions): void {
     this.targets.set(id, element)
+    if (options?.rest?.rotate !== undefined) this.rests.set(id, options.rest)
+    else this.rests.delete(id)
   }
 
   /**
@@ -162,6 +169,7 @@ export class DOMAdapter {
    */
   unregisterTarget(id: string): void {
     this.targets.delete(id)
+    this.rests.delete(id)
   }
 
   /**
@@ -176,17 +184,19 @@ export class DOMAdapter {
    */
   clearTargets(): void {
     this.targets.clear()
+    this.rests.clear()
   }
 
   /**
    * Apply animation state to all registered targets.
    */
   applyState(state: AnimationState): void {
+    const hasRests = this.rests.size > 0
     for (const [targetId, properties] of state.values) {
       const element = this.targets.get(targetId)
       if (!element) continue
 
-      this.applyProperties(element, properties)
+      this.applyProperties(element, properties, hasRests ? this.rests.get(targetId) : undefined)
     }
   }
 
@@ -195,7 +205,8 @@ export class DOMAdapter {
    */
   private applyProperties(
     element: HTMLElement,
-    properties: Map<string, AnimatableValue>
+    properties: Map<string, AnimatableValue>,
+    rest?: TransformRest
   ): void {
     // Collected by name and written in TRANSFORM_ORDER after the loop.
     let transforms: Record<string, AnimatableValue> | null = null
@@ -259,6 +270,12 @@ export class DOMAdapter {
     const shine = properties.get('shine')
     if (typeof shine === 'number') {
       this.applyShine(element, shine)
+    }
+
+    // A frame that writes a transform but no rotation keeps the rest rotation;
+    // without it the written transform would replace the element's own.
+    if (transforms && rest?.rotate !== undefined && !framesRotation((p) => properties.has(p))) {
+      transforms.rotate = rest.rotate
     }
 
     // Apply composed transform, in TRANSFORM_ORDER. `perspective` must come

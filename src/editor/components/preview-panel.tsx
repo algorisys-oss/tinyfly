@@ -24,9 +24,29 @@ import { mapElementProps, onMapTile, paintMapCanvas } from '../utils/map-element
 import { codeElementProps, paintCodeCanvas } from '../utils/code-element'
 import { chartElementProps, paintChartCanvas } from '../utils/chart-element'
 import { MediaSync, syncMediaElement } from '../../player/media-sync'
-import { animatedOffset, autoKeyLeadIn, roundKeyValue } from '../utils/auto-key'
+import { animatedOffset, autoKeyLeadIn, roundKeyValue, scaleKeysFor } from '../utils/auto-key'
+import {
+  boxPointOnStage,
+  handleAxes,
+  isIdentityPose,
+  keepAnchorOnResize,
+  oppositeFraction,
+  pivotPoint,
+  poseAt,
+  poseToStage,
+  rescalePose,
+  resizeBox,
+  resizeCursor,
+  rotationHandleOnStage,
+  stageDeltaToLocal,
+  HANDLE_FRACTIONS,
+  type Box,
+  type Pose,
+  type ResizeHandle,
+} from '../utils/selection-pose'
 import { TRAVEL_PROPERTIES, centreAt, trailMoves, trailPathData, trailTimes, type TrailPoint } from '../utils/trajectory'
 import { cssBlendFor } from '../../adapters/blend-mode'
+import { transformRestFromElement } from '../../adapters/transform-rest'
 import { pivotOnStage } from '../utils/pivot'
 import { FIT_VIEW, ZOOM_STEP, zoomAt, zoomForWheel, zoomLabel, type ViewState } from '../utils/view-zoom'
 import './preview-panel.css'
@@ -58,7 +78,13 @@ interface DragState {
   autoKey?: { target: string; x: number; y: number; recorded: boolean }
 }
 
-type ResizeHandle = 'nw' | 'n' | 'ne' | 'w' | 'e' | 'sw' | 's' | 'se'
+/** An auto-key gesture: the target, whether it took its undo snapshot, and rest values for new tracks. */
+interface AutoKeyGesture {
+  target: string
+  recorded: boolean
+  /** Values a new track starts from at time 0, where they are not the defaults (a base rotation). */
+  rest?: Record<string, number>
+}
 
 interface ResizeState {
   elementId: string
@@ -72,6 +98,19 @@ interface ResizeState {
   // For line/arrow endpoints
   startX2?: number
   startY2?: number
+  /** The element's box and drawn pose when the resize began; handles sit on the drawing. */
+  box: Box
+  pose: Pose
+  /**
+   * Auto-key resize: keys scales (and the x/y offset that keeps the opposite
+   * handle in place) at the playhead. Holds the animated values when it began.
+   */
+  autoKey?: AutoKeyGesture & {
+    hasUniformScale: boolean
+    start: { x: number; y: number; scale: number; scaleX: number; scaleY: number }
+    /** Offsets written once in this gesture keep being written, so they never go stale. */
+    movesOffset: boolean
+  }
 }
 
 interface RotateState {
@@ -80,8 +119,8 @@ interface RotateState {
   centerY: number
   startAngle: number
   startRotation: number
-  /** Auto-key rotate: the animated rotate offset at the playhead when the drag began. */
-  autoKey?: { target: string; rotate: number; recorded: boolean }
+  /** Auto-key rotate: the drawn rotation at the playhead when the drag began. */
+  autoKey?: AutoKeyGesture & { rotate: number }
 }
 
 interface PathPointDragState {
@@ -93,6 +132,8 @@ interface PathPointDragState {
   startPointY: number
   commands: EditableCommand[]
   points: EditablePoint[]
+  /** The drawn pose when the drag began: stage drags are turned back into the path's own units. */
+  pose: Pose
 }
 
 export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
@@ -224,10 +265,35 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
   const valuesAtPlayhead = () => props.store.state.timeline?.getStateAtTime(props.store.currentTime())?.values
   /** Auto-key applies to elements the timeline can target (not group children). */
   const canAutoKey = (element: SceneElement) => autoKey() && !!props.store.state.timeline && !isGroupChild(element.id)
+  /**
+   * The box an element turns and scales about, as the stage draws it: its own
+   * box, or for a line or arrow the padded box around its two ends.
+   */
+  const transformBox = (element: SceneElement): Box => {
+    if (element.type === 'line' || element.type === 'arrow') {
+      const l = element as LineElement | ArrowElement
+      const pad = element.type === 'arrow' ? Math.max(l.strokeWidth / 2, (l as ArrowElement).headSize) : l.strokeWidth / 2
+      const minX = Math.min(l.x, l.x2)
+      const minY = Math.min(l.y, l.y2)
+      return {
+        x: minX - pad,
+        y: minY - pad,
+        width: Math.max(l.x, l.x2) - minX + pad * 2,
+        height: Math.max(Math.max(l.y, l.y2) - minY + pad * 2, pad * 2),
+      }
+    }
+    return { x: element.x, y: element.y, width: element.width, height: element.height }
+  }
+  /** Where an element is drawn at the playhead (offset, turn, scale, pivot); see utils/selection-pose.ts. */
+  const poseOf = (element: SceneElement): Pose => {
+    props.store.timelineVersion()
+    return poseAt(valuesAtPlayhead(), element.name, element.rotation)
+  }
   /** Write auto-key values; the first write of a gesture takes the undo snapshot. */
-  const writeAutoKeys = (state: { target: string; recorded: boolean }, values: Record<string, number>) => {
-    const rounded = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, roundKeyValue(v)]))
-    props.store.keyValuesAtPlayhead(state.target, rounded, autoKeyLeadIn, !state.recorded)
+  const writeAutoKeys = (state: AutoKeyGesture, values: Record<string, number>) => {
+    const rounded = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, roundKeyValue(v, k)]))
+    const leadIn = (property: string, time: number) => autoKeyLeadIn(property, time, state.rest?.[property])
+    props.store.keyValuesAtPlayhead(state.target, rounded, leadIn, !state.recorded)
     state.recorded = true
     applyStateToRenderer()
   }
@@ -701,8 +767,10 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     elements.forEach((element) => {
       const el = canvasRef!.querySelector(`[data-element-id="${element.id}"]`) as HTMLElement
       if (el) {
-        adapter!.registerTarget(element.name, el)
-        adapter!.registerTarget(element.id, el)
+        // The base rotation is drawn inline; the rest keeps it under animated transforms.
+        const options = { rest: element.rotation ? { rotate: element.rotation } : undefined }
+        adapter!.registerTarget(element.name, el, options)
+        adapter!.registerTarget(element.id, el, options)
       }
     })
 
@@ -732,7 +800,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
       const adapter = new DOMAdapter()
       container.querySelectorAll('[data-tinyfly]').forEach((node) => {
         const name = node.getAttribute('data-tinyfly')
-        if (name) adapter.registerTarget(name, node as HTMLElement)
+        if (name) adapter.registerTarget(name, node as HTMLElement, { rest: transformRestFromElement(node) })
       })
       instanceAdapters.set(el.id, { adapter, timeline: deserializeTimeline(sym.timeline) })
     }
@@ -776,8 +844,11 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     elements.forEach((element) => {
       const el = svgRef!.querySelector(`[data-element-id="${element.id}"]`) as SVGElement
       if (el) {
-        svgAdapter!.registerTarget(element.name, el)
-        svgAdapter!.registerTarget(element.id, el)
+        // Paths turn in their transform attribute; other shapes draw the base
+        // rotation in their style (svgStyle), which the rest keeps under animation.
+        const options = { rest: element.type !== 'path' && element.rotation ? { rotate: element.rotation } : undefined }
+        svgAdapter!.registerTarget(element.name, el, options)
+        svgAdapter!.registerTarget(element.id, el, options)
       }
     })
   }
@@ -1285,6 +1356,9 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
 
     props.sceneStore.beginInteraction()
 
+    const isLine = element.type === 'line' || element.type === 'arrow'
+    const values = valuesAtPlayhead()
+    const hasUniformScale = !!props.store.state.timeline?.tracks.some((t) => t.target === element.name && t.property === 'scale')
     const state: ResizeState = {
       elementId,
       handle,
@@ -1294,10 +1368,29 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
       startY: element.y,
       startWidth: element.width,
       startHeight: element.height,
+      box: transformBox(element),
+      pose: poseOf(element),
+      // Auto-key scales a box; a line's ends are still edited as they are.
+      autoKey:
+        canAutoKey(element) && !isLine
+          ? {
+              target: element.name,
+              recorded: false,
+              hasUniformScale,
+              movesOffset: false,
+              start: {
+                x: animatedOffset(values, element.name, 'x'),
+                y: animatedOffset(values, element.name, 'y'),
+                scale: animatedOffset(values, element.name, 'scale'),
+                scaleX: animatedOffset(values, element.name, 'scaleX'),
+                scaleY: animatedOffset(values, element.name, 'scaleY'),
+              },
+            }
+          : undefined,
     }
 
     // For line/arrow elements
-    if (element.type === 'line' || element.type === 'arrow') {
+    if (isLine) {
       const lineEl = element as LineElement | ArrowElement
       state.startX2 = lineEl.x2
       state.startY2 = lineEl.y2
@@ -1327,152 +1420,75 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     const element = props.sceneStore.elements().find((el) => el.id === state.elementId)
     if (!element) return
 
-    // For line/arrow elements, resize means moving endpoints (no edge snapping)
+    // For line/arrow elements, resize means moving endpoints (no edge snapping).
+    // The handles sit on the drawn line, so the drag is turned back into its own units.
     if ((element.type === 'line' || element.type === 'arrow') && state.startX2 !== undefined && state.startY2 !== undefined) {
+      const local = stageDeltaToLocal(state.pose, rawX, rawY)
       // 'w' or 'nw' or 'sw' moves start point, 'e' or 'ne' or 'se' moves end point
       if (state.handle === 'w' || state.handle === 'nw' || state.handle === 'sw') {
         props.sceneStore.updateElement(state.elementId, {
-          x: state.startX + rawX,
-          y: state.startY + rawY,
+          x: state.startX + local.x,
+          y: state.startY + local.y,
         })
       } else {
         props.sceneStore.updateElement(state.elementId, {
-          x2: state.startX2 + rawX,
-          y2: state.startY2 + rawY,
+          x2: state.startX2 + local.x,
+          y2: state.startY2 + local.y,
         })
       }
       return
     }
 
-    // Snap the driven edge (skip while Shift locks aspect ratio).
-    const { dx: deltaX, dy: deltaY } =
-      snapEnabled() && !e.shiftKey
-        ? snapResizeDelta(state, rawX, rawY)
-        : ((): { dx: number; dy: number } => {
-            setGuideX(null)
-            setGuideY(null)
-            return { dx: rawX, dy: rawY }
-          })()
+    // Snap the driven edge, only when the base box is drawn as it is (edges
+    // line up with the stage) and Shift is not locking the aspect ratio.
+    const canSnap = snapEnabled() && !e.shiftKey && !state.autoKey && isIdentityPose(state.pose)
+    const { dx, dy } = canSnap
+      ? snapResizeDelta(state, rawX, rawY)
+      : ((): { dx: number; dy: number } => {
+          setGuideX(null)
+          setGuideY(null)
+          return { dx: rawX, dy: rawY }
+        })()
 
-    // For regular elements, calculate new bounds based on handle
-    let newX = state.startX
-    let newY = state.startY
-    let newWidth = state.startWidth
-    let newHeight = state.startHeight
-    const minSize = 10
+    // The drag in the box's own units: the drawn turn and scale taken back out.
+    const local = stageDeltaToLocal(state.pose, dx, dy)
+    const lockAspect = e.shiftKey || !!state.autoKey?.hasUniformScale
+    const start = { x: state.startX, y: state.startY, width: state.startWidth, height: state.startHeight }
+    const resized = resizeBox(start, state.handle, local.x, local.y, lockAspect)
+    // Alt scales about the pivot; otherwise the opposite handle stays where it is drawn.
+    const anchor = oppositeFraction(state.handle)
 
-    switch (state.handle) {
-      case 'nw': {
-        let w = Math.max(minSize, state.startWidth - deltaX)
-        let h = Math.max(minSize, state.startHeight - deltaY)
-        if (e.shiftKey) {
-          // Use the larger proportional change
-          const scaleW = w / state.startWidth
-          const scaleH = h / state.startHeight
-          const scale = Math.min(scaleW, scaleH)
-          w = Math.max(minSize, state.startWidth * scale)
-          h = Math.max(minSize, state.startHeight * scale)
-        }
-        newWidth = w
-        newHeight = h
-        newX = state.startX + state.startWidth - w
-        newY = state.startY + state.startHeight - h
-        break
+    if (state.autoKey) {
+      const ak = state.autoKey
+      const rx = resized.width / state.startWidth
+      const ry = resized.height / state.startHeight
+      const keys = scaleKeysFor(handleAxes(state.handle), { hasUniformScale: ak.hasUniformScale, lockAspect: e.shiftKey })
+      const scalesX = keys.includes('scale') || keys.includes('scaleX')
+      const scalesY = keys.includes('scale') || keys.includes('scaleY')
+      const next = rescalePose(
+        state.box,
+        state.pose,
+        state.pose.scaleX * (scalesX ? rx : 1),
+        state.pose.scaleY * (scalesY ? ry : 1),
+        e.altKey ? undefined : anchor
+      )
+      const values: Record<string, number> = {}
+      if (keys.includes('scale')) values.scale = ak.start.scale * rx
+      if (keys.includes('scaleX')) values.scaleX = ak.start.scaleX * rx
+      if (keys.includes('scaleY')) values.scaleY = ak.start.scaleY * ry
+      const shiftX = next.offsetX - state.pose.offsetX
+      const shiftY = next.offsetY - state.pose.offsetY
+      if (ak.movesOffset || Math.abs(shiftX) > 0.005 || Math.abs(shiftY) > 0.005) {
+        ak.movesOffset = true
+        values.x = ak.start.x + shiftX
+        values.y = ak.start.y + shiftY
       }
-      case 'n': {
-        let h = Math.max(minSize, state.startHeight - deltaY)
-        if (e.shiftKey) {
-          const scale = h / state.startHeight
-          newWidth = Math.max(minSize, state.startWidth * scale)
-          newX = state.startX + (state.startWidth - newWidth) / 2
-        }
-        newHeight = h
-        newY = state.startY + state.startHeight - h
-        break
-      }
-      case 'ne': {
-        let w = Math.max(minSize, state.startWidth + deltaX)
-        let h = Math.max(minSize, state.startHeight - deltaY)
-        if (e.shiftKey) {
-          const scaleW = w / state.startWidth
-          const scaleH = h / state.startHeight
-          const scale = Math.min(scaleW, scaleH)
-          w = Math.max(minSize, state.startWidth * scale)
-          h = Math.max(minSize, state.startHeight * scale)
-        }
-        newWidth = w
-        newHeight = h
-        newY = state.startY + state.startHeight - h
-        break
-      }
-      case 'w': {
-        let w = Math.max(minSize, state.startWidth - deltaX)
-        if (e.shiftKey) {
-          const scale = w / state.startWidth
-          newHeight = Math.max(minSize, state.startHeight * scale)
-          newY = state.startY + (state.startHeight - newHeight) / 2
-        }
-        newWidth = w
-        newX = state.startX + state.startWidth - w
-        break
-      }
-      case 'e': {
-        let w = Math.max(minSize, state.startWidth + deltaX)
-        if (e.shiftKey) {
-          const scale = w / state.startWidth
-          newHeight = Math.max(minSize, state.startHeight * scale)
-          newY = state.startY + (state.startHeight - newHeight) / 2
-        }
-        newWidth = w
-        break
-      }
-      case 'sw': {
-        let w = Math.max(minSize, state.startWidth - deltaX)
-        let h = Math.max(minSize, state.startHeight + deltaY)
-        if (e.shiftKey) {
-          const scaleW = w / state.startWidth
-          const scaleH = h / state.startHeight
-          const scale = Math.min(scaleW, scaleH)
-          w = Math.max(minSize, state.startWidth * scale)
-          h = Math.max(minSize, state.startHeight * scale)
-        }
-        newWidth = w
-        newHeight = h
-        newX = state.startX + state.startWidth - w
-        break
-      }
-      case 's': {
-        let h = Math.max(minSize, state.startHeight + deltaY)
-        if (e.shiftKey) {
-          const scale = h / state.startHeight
-          newWidth = Math.max(minSize, state.startWidth * scale)
-          newX = state.startX + (state.startWidth - newWidth) / 2
-        }
-        newHeight = h
-        break
-      }
-      case 'se': {
-        let w = Math.max(minSize, state.startWidth + deltaX)
-        let h = Math.max(minSize, state.startHeight + deltaY)
-        if (e.shiftKey) {
-          const scaleW = w / state.startWidth
-          const scaleH = h / state.startHeight
-          const scale = Math.min(scaleW, scaleH)
-          w = Math.max(minSize, state.startWidth * scale)
-          h = Math.max(minSize, state.startHeight * scale)
-        }
-        newWidth = w
-        newHeight = h
-        break
-      }
+      writeAutoKeys(ak, values)
+      return
     }
 
-    props.sceneStore.updateElement(state.elementId, {
-      x: newX,
-      y: newY,
-      width: newWidth,
-      height: newHeight,
-    })
+    const kept = isIdentityPose(state.pose) ? resized : keepAnchorOnResize(start, resized, state.pose, anchor)
+    props.sceneStore.updateElement(state.elementId, kept)
   }
 
   const handleResizeEnd = () => {
@@ -1488,28 +1504,28 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     }, 10)
   }
 
-  // Get resize handles for selected element
-  const getResizeHandles = (element: SceneElement) => {
-    // Line and arrow have only start/end handles
+  /**
+   * Resize handles for the selected element, on its drawn pose at the playhead
+   * (so they follow its animated offset, turn and scale). Lines and arrows get
+   * their two ends; everything else the eight box handles.
+   */
+  const getResizeHandles = (element: SceneElement, pose: Pose) => {
     if (element.type === 'line' || element.type === 'arrow') {
       const lineEl = element as LineElement | ArrowElement
+      const box = transformBox(element)
+      const start = poseToStage(box, pose, { x: lineEl.x, y: lineEl.y })
+      const end = poseToStage(box, pose, { x: lineEl.x2, y: lineEl.y2 })
       return [
-        { handle: 'w' as ResizeHandle, x: lineEl.x, y: lineEl.y, cursor: 'move' },
-        { handle: 'e' as ResizeHandle, x: lineEl.x2, y: lineEl.y2, cursor: 'move' },
+        { handle: 'w' as ResizeHandle, x: start.x, y: start.y, cursor: 'move' },
+        { handle: 'e' as ResizeHandle, x: end.x, y: end.y, cursor: 'move' },
       ]
     }
 
-    // Regular elements have 8 handles
-    return [
-      { handle: 'nw' as ResizeHandle, x: element.x, y: element.y, cursor: 'nwse-resize' },
-      { handle: 'n' as ResizeHandle, x: element.x + element.width / 2, y: element.y, cursor: 'ns-resize' },
-      { handle: 'ne' as ResizeHandle, x: element.x + element.width, y: element.y, cursor: 'nesw-resize' },
-      { handle: 'w' as ResizeHandle, x: element.x, y: element.y + element.height / 2, cursor: 'ew-resize' },
-      { handle: 'e' as ResizeHandle, x: element.x + element.width, y: element.y + element.height / 2, cursor: 'ew-resize' },
-      { handle: 'sw' as ResizeHandle, x: element.x, y: element.y + element.height, cursor: 'nesw-resize' },
-      { handle: 's' as ResizeHandle, x: element.x + element.width / 2, y: element.y + element.height, cursor: 'ns-resize' },
-      { handle: 'se' as ResizeHandle, x: element.x + element.width, y: element.y + element.height, cursor: 'nwse-resize' },
-    ]
+    const box = transformBox(element)
+    return (Object.keys(HANDLE_FRACTIONS) as ResizeHandle[]).map((handle) => {
+      const at = boxPointOnStage(box, pose, HANDLE_FRACTIONS[handle])
+      return { handle, x: at.x, y: at.y, cursor: resizeCursor(handle, pose) as string }
+    })
   }
 
   // Rotation handlers
@@ -1522,17 +1538,16 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
 
     props.sceneStore.beginInteraction()
 
-    // Auto-key rotates the animated offset, about where the element is drawn.
-    const values = valuesAtPlayhead()
+    // Turn about the pivot where it is drawn. Auto-key keys the drawn angle:
+    // an animated rotate replaces the base rotation, so a new track starts
+    // from the base rotation at time 0.
+    const pose = poseOf(element)
     const autoKeyState = canAutoKey(element)
-      ? { target: element.name, rotate: animatedOffset(values, element.name, 'rotate'), recorded: false }
+      ? { target: element.name, rotate: pose.rotate, recorded: false, rest: { rotate: element.rotation } }
       : undefined
-    const offsetX = autoKeyState ? animatedOffset(values, element.name, 'x') : 0
-    const offsetY = autoKeyState ? animatedOffset(values, element.name, 'y') : 0
-
-    // Calculate element center in canvas coordinates
-    const centerX = element.x + element.width / 2 + offsetX
-    const centerY = element.y + element.height / 2 + offsetY
+    const pivot = pivotPoint(transformBox(element), pose)
+    const centerX = pivot.x + pose.offsetX
+    const centerY = pivot.y + pose.offsetY
 
     // Get canvas position for correct mouse offset calculation
     const canvasRect = canvasRef?.getBoundingClientRect()
@@ -1579,10 +1594,10 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     if (!isRotating()) return
 
     if (state.autoKey) {
-      // Shift snaps the drawn angle (base + offset) to 15° steps.
-      let offset = state.autoKey.rotate + deltaAngle
-      if (e.shiftKey) offset = Math.round((state.startRotation + offset) / 15) * 15 - state.startRotation
-      writeAutoKeys(state.autoKey, { rotate: offset })
+      // Shift snaps the drawn angle to 15° steps.
+      let angle = state.autoKey.rotate + deltaAngle
+      if (e.shiftKey) angle = Math.round(angle / 15) * 15
+      writeAutoKeys(state.autoKey, { rotate: angle })
       return
     }
 
@@ -1635,6 +1650,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
       startPointY: point.y,
       commands,
       points,
+      pose: poseOf(element),
     })
     setIsDraggingPathPoint(false)
 
@@ -1659,9 +1675,11 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
 
     if (!isDraggingPathPoint()) return
 
-    // Calculate new point position (relative to element position)
-    const newX = state.startPointX + deltaX
-    const newY = state.startPointY + deltaY
+    // Calculate new point position (relative to element position), with the
+    // drawn turn and scale taken out of the drag.
+    const local = stageDeltaToLocal(state.pose, deltaX, deltaY)
+    const newX = state.startPointX + local.x
+    const newY = state.startPointY + local.y
 
     // Update commands and rebuild path string
     const newCommands = updatePathPoint(state.commands, state.points, state.pointId, newX, newY)
@@ -1681,16 +1699,10 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
     }, 10)
   }
 
-  // Get rotation handle position (above the element)
-  const getRotationHandle = (element: SceneElement) => {
-    // Don't show rotation for line/arrow
+  // Rotation handle: 25 px out from the drawn top edge (none for line/arrow).
+  const getRotationHandle = (element: SceneElement, pose: Pose) => {
     if (element.type === 'line' || element.type === 'arrow') return null
-
-    const centerX = element.x + element.width / 2
-    const handleDistance = 25
-    const handleY = element.y - handleDistance
-
-    return { x: centerX, y: handleY }
+    return rotationHandleOnStage(transformBox(element), pose, 25)
   }
 
   // Keyboard shortcuts handler
@@ -2071,10 +2083,11 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
   // Render SVG element for SVG renderer
   // Use transform-box and transform-origin CSS to make SVG transforms behave like CSS
   const svgTransformStyle = 'transform-box: fill-box; transform-origin: center;'
-  /** SVG node style: the transform box, plus the element's blend mode when set. */
+  /** SVG node style: the transform box, the base rotation, and the blend mode when set. */
   const svgStyle = (element: SceneElement) => {
     const blend = cssBlendFor(element.blendMode)
-    return blend ? `${svgTransformStyle} mix-blend-mode: ${blend};` : svgTransformStyle
+    const turn = element.rotation ? ` transform: rotate(${element.rotation}deg);` : ''
+    return `${svgTransformStyle}${turn}${blend ? ` mix-blend-mode: ${blend};` : ''}`
   }
 
   const renderSVGElement = (element: SceneElement) => {
@@ -2184,8 +2197,10 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
       <Show when={props.sceneStore.selectedElement() && !props.sceneStore.selectedElement()?.locked && (props.sceneStore.selectedElement()?.type !== 'path' || !!(props.sceneStore.selectedElement() as PathElement | undefined)?.shape)}>
         {(() => {
           const element = props.sceneStore.selectedElement()!
-          const handles = getResizeHandles(element)
-          const rotationHandle = getRotationHandle(element)
+          // Handles sit on the drawn pose at the playhead, not the base box.
+          const pose = poseOf(element)
+          const handles = getResizeHandles(element, pose)
+          const rotationHandle = getRotationHandle(element, pose)
           return (
             <>
               <For each={handles}>
@@ -2210,8 +2225,10 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
               {/* Rotation handle */}
               <Show when={rotationHandle}>
                 {(() => {
-                  const rh = rotationHandle!
-                  const topCenter = { x: element.x + element.width / 2, y: element.y }
+                  const { edge, handle: rh } = rotationHandle!
+                  // The line runs from the drawn top edge out to the handle,
+                  // turned with the element (a div grows down, so 90° less).
+                  const lineAngle = (Math.atan2(rh.y - edge.y, rh.x - edge.x) * 180) / Math.PI - 90
                   return (
                     <>
                       {/* Line from element to rotation handle */}
@@ -2219,11 +2236,13 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
                         class="rotation-line"
                         style={{
                           position: 'absolute',
-                          left: `${topCenter.x}px`,
-                          top: `${rh.y + 5}px`,
+                          left: `${edge.x}px`,
+                          top: `${edge.y}px`,
                           width: '1px',
-                          height: `${topCenter.y - rh.y - 5}px`,
+                          height: `${Math.max(0, Math.hypot(rh.x - edge.x, rh.y - edge.y) - 5)}px`,
                           background: '#4a9eff',
+                          'transform-origin': '0 0',
+                          transform: `rotate(${lineAngle}deg)`,
                         }}
                       />
                       {/* Rotation handle */}
@@ -2254,16 +2273,20 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
           const element = props.sceneStore.selectedElement() as PathElement
           const pathData = selectedPathData()!
           const controlLines = getControlLines(pathData.commands, pathData.points)
+          // Points are in the path's own units; draw them where the pose puts them.
+          const pose = poseOf(element)
+          const box = transformBox(element)
+          const onStage = (x: number, y: number) => poseToStage(box, pose, { x: element.x + x, y: element.y + y })
 
           return (
             <svg
               class="path-control-overlay"
               style={{
                 position: 'absolute',
-                left: `${element.x}px`,
-                top: `${element.y}px`,
-                width: `${element.width}px`,
-                height: `${element.height}px`,
+                left: '0px',
+                top: '0px',
+                width: '1px',
+                height: '1px',
                 overflow: 'visible',
                 'pointer-events': 'none',
               }}
@@ -2272,10 +2295,10 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
               <For each={controlLines}>
                 {(line) => (
                   <line
-                    x1={line.x1}
-                    y1={line.y1}
-                    x2={line.x2}
-                    y2={line.y2}
+                    x1={onStage(line.x1, line.y1).x}
+                    y1={onStage(line.x1, line.y1).y}
+                    x2={onStage(line.x2, line.y2).x}
+                    y2={onStage(line.x2, line.y2).y}
                     stroke="#4a9eff"
                     stroke-width="1"
                     stroke-dasharray="3,3"
@@ -2287,8 +2310,8 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
               <For each={pathData.points}>
                 {(point) => (
                   <circle
-                    cx={point.x}
-                    cy={point.y}
+                    cx={onStage(point.x, point.y).x}
+                    cy={onStage(point.x, point.y).y}
                     r={point.type === 'anchor' ? 5 : 4}
                     fill={point.type === 'anchor' ? '#4a9eff' : '#fff'}
                     stroke={point.type === 'anchor' ? '#fff' : '#4a9eff'}
@@ -2579,7 +2602,7 @@ export const PreviewPanel: Component<PreviewPanelProps> = (props) => {
           class="preview-camera-btn preview-autokey-btn"
           classList={{ active: autoKey() }}
           onClick={() => setAutoKey((a) => !a)}
-          title="Auto-key: moving or rotating an element on the stage keys its x / y / rotate at the playhead"
+          title="Auto-key: moving, rotating or resizing an element on the stage keys its x / y / rotate / scale at the playhead (Alt-resize scales about the pivot)"
           aria-pressed={autoKey()}
           disabled={!props.store.state.timeline}
         >

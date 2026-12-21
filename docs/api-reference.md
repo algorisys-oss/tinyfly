@@ -888,7 +888,7 @@ Load an animation from a JSON string.
 
 #### `registerTarget(name: string, element: HTMLElement | string): void`
 
-Manually register a target element by name. The element can be an `HTMLElement` or a CSS selector (searched within the container).
+Manually register a target element by name. The element can be an `HTMLElement` or a CSS selector (searched within the container). A `data-tinyfly-rotate="30"` attribute on the element is its base rotation in degrees: it is kept when other transforms are animated (see [rest rotation](#rest-rotation)). Exported HTML writes it for turned elements.
 
 #### `play(): void`
 
@@ -1156,11 +1156,30 @@ adapter.applyState(state)
 
 | Method | Description |
 |--------|-------------|
-| `registerTarget(id, element)` | Register an HTML element as a target |
+| `registerTarget(id, element, options?)` | Register an HTML element as a target; `options.rest` is its transform at rest (below) |
 | `unregisterTarget(id)` | Remove a target |
 | `getTarget(id)` | Get a registered element |
 | `clearTargets()` | Remove all targets |
 | `applyState(state)` | Apply animation state to all registered targets |
+
+### Rest rotation
+
+The adapter writes a whole `style.transform` for each frame that animates a
+transform property, which replaces any `transform` the element had. An element
+with a base rotation of its own passes it as a rest value, and keeps it:
+
+```typescript
+adapter.registerTarget('card', card, { rest: { rotate: 30 } })
+// A frame with x: 60 writes translateX(60px) rotate(30deg).
+// A frame with rotate: 90 writes rotate(90deg): an animated rotation replaces the rest one.
+```
+
+The rest rotation goes where an animated `rotate` would (after translate,
+before scale), about the element's `transform-origin`, as the Canvas adapter
+draws a target's own `rotate`. A frame that animates no transform writes
+nothing, so the element's own CSS stays. The SVG adapter takes the same option.
+In HTML, `data-tinyfly-rotate` carries it, read by the player and by
+`transformRestFromElement(element)`.
 
 ### Property Mappings
 
@@ -1405,7 +1424,7 @@ Same interface as DOMAdapter:
 
 | Method | Description |
 |--------|-------------|
-| `registerTarget(id, element)` | Register an SVG element |
+| `registerTarget(id, element, options?)` | Register an SVG element; `options.rest` as in the [DOM adapter](#rest-rotation) |
 | `unregisterTarget(id)` | Remove a target |
 | `getTarget(id)` | Get a registered element |
 | `clearTargets()` | Remove all targets |

@@ -1,6 +1,7 @@
 import { Timeline, deserializeTimeline } from '../engine'
 import type { TimelineDefinition } from '../engine'
 import { DOMAdapter } from '../adapters/dom'
+import { transformRestFromElement } from '../adapters/transform-rest'
 import type {
   SequenceDefinition,
   SequenceScene,
@@ -329,7 +330,7 @@ export class TinyflySequencer {
         // Register target for the adapter
         const tinyflyAttr = node.getAttribute('data-tinyfly')
         if (tinyflyAttr) {
-          adapter.registerTarget(tinyflyAttr, node)
+          adapter.registerTarget(tinyflyAttr, node, { rest: transformRestFromElement(node) })
         }
       }
     }
@@ -352,7 +353,7 @@ export class TinyflySequencer {
       const a = new DOMAdapter()
       el.querySelectorAll('[data-tinyfly]').forEach((inner) => {
         const name = inner.getAttribute('data-tinyfly')
-        if (name) a.registerTarget(name, inner as HTMLElement)
+        if (name) a.registerTarget(name, inner as HTMLElement, { rest: transformRestFromElement(inner) })
       })
       nested.push({ adapter: a, timeline: deserializeTimeline(def) })
     })

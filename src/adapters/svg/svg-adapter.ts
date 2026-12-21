@@ -4,6 +4,7 @@ import { shineStops } from '../shine-utils'
 import { setTextContent } from '../text-content'
 import { ensureSvgTransformBox } from '../svg-transform-box'
 import { quaternionCss } from '../transform-3d'
+import { framesRotation, type TargetOptions, type TransformRest } from '../transform-rest'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
@@ -75,12 +76,18 @@ const CLIP_PROPERTIES = new Set(['clipTop', 'clipRight', 'clipBottom', 'clipLeft
  */
 export class SVGAdapter {
   private targets = new Map<string, SVGElement>()
+  /** Rest transforms by target id (see transform-rest.ts); most targets have none. */
+  private rests = new Map<string, TransformRest>()
 
   /**
-   * Register an SVG element as an animation target.
+   * Register an SVG element as an animation target. `options.rest` is the
+   * transform drawn where a frame animates none of it: an element's own base
+   * rotation, kept when other transform properties are animated.
    */
-  registerTarget(id: string, element: SVGElement): void {
+  registerTarget(id: string, element: SVGElement, options?: TargetOptions): void {
     this.targets.set(id, element)
+    if (options?.rest?.rotate !== undefined) this.rests.set(id, options.rest)
+    else this.rests.delete(id)
   }
 
   /**
@@ -88,6 +95,7 @@ export class SVGAdapter {
    */
   unregisterTarget(id: string): void {
     this.targets.delete(id)
+    this.rests.delete(id)
   }
 
   /**
@@ -102,6 +110,7 @@ export class SVGAdapter {
    */
   clearTargets(): void {
     this.targets.clear()
+    this.rests.clear()
   }
 
   /**
@@ -112,7 +121,7 @@ export class SVGAdapter {
       const element = this.targets.get(targetId)
       if (!element) continue
 
-      this.applyProperties(element, properties)
+      this.applyProperties(element, properties, this.rests.get(targetId))
     }
   }
 
@@ -121,7 +130,8 @@ export class SVGAdapter {
    */
   private applyProperties(
     element: SVGElement,
-    properties: Map<string, AnimatableValue>
+    properties: Map<string, AnimatableValue>,
+    rest?: TransformRest
   ): void {
     const transforms: Record<string, number> = {}
     let quaternion: string | null = null
@@ -159,8 +169,15 @@ export class SVGAdapter {
       }
     }
 
+    // A frame that writes a transform but no rotation keeps the rest rotation;
+    // without it the written transform would replace the element's own.
+    const writesTransform = Object.keys(transforms).length > 0 || quaternion !== null
+    if (writesTransform && rest?.rotate !== undefined && !framesRotation((p) => properties.has(p))) {
+      transforms.rotate = rest.rotate
+    }
+
     // Apply composed transform via CSS style (works with transform-origin)
-    if (Object.keys(transforms).length > 0 || quaternion) {
+    if (writesTransform) {
       const transformString = this.buildCssTransformString(transforms, quaternion)
       ;(element as SVGElement & { style: CSSStyleDeclaration }).style.transform = transformString
       ensureSvgTransformBox(element)

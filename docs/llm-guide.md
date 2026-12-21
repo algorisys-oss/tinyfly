@@ -403,6 +403,13 @@ Loops chapter of `docs/video-rendering.md`.
   box; one key at time 0 for a constant), while `blendMode: 'multiply'` sits
   on the element itself. `canvas.fps` never changes timing: keyframes stay
   in ms. See [Editor Animation Tools](editor-animation-tools.md).
+- **An animated `rotate` replaces an element's base `rotation`; it does not
+  add to it.** `x` / `y` are offsets and `scaleX` / `scaleY` multiply, but a
+  `rotate` track on an element with `rotation: 30` should start from 30. With
+  no `rotate` track the base rotation is kept under other animated
+  transforms in every renderer. A DOM or SVG target registered by hand keeps
+  it with `registerTarget(id, el, { rest: { rotate: 30 } })`; in HTML, write
+  `data-tinyfly-rotate="30"` next to the inline `rotate(…)`.
 - **Scene y grows downward.** A floor higher up the screen has a smaller y.
 - **Walk figures in front of props, not through them.** A prop stands on its
   middle; its front comes forward of that. Use its front line as the

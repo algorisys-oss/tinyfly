@@ -1,5 +1,6 @@
 import { Timeline, deserializeTimeline, playheadCrossings } from '../engine'
 import { DOMAdapter } from '../adapters/dom'
+import { transformRestFromElement } from '../adapters/transform-rest'
 import type { TimelineDefinition, AnimationState, TimelineMarker, Playhead } from '../engine'
 import { MediaSync, syncMediaElement, type SyncableMedia, type MediaSyncOptions } from './media-sync'
 
@@ -513,12 +514,13 @@ export class TinyflyPlayer {
       if (el) {
         this.rememberAuthored(el)
         this.targets[name] = el
-        this.adapter.registerTarget(name, el)
+        // A base rotation written as data-tinyfly-rotate survives animated transforms.
+        this.adapter.registerTarget(name, el, { rest: transformRestFromElement(el) })
       }
     } else {
       this.rememberAuthored(element)
       this.targets[name] = element
-      this.adapter.registerTarget(name, element)
+      this.adapter.registerTarget(name, element, { rest: transformRestFromElement(element) })
     }
   }
 
@@ -579,7 +581,7 @@ export class TinyflyPlayer {
       const adapter = new DOMAdapter()
       container.querySelectorAll('[data-tinyfly]').forEach((node) => {
         const name = node.getAttribute('data-tinyfly')
-        if (name) adapter.registerTarget(name, node as HTMLElement)
+        if (name) adapter.registerTarget(name, node as HTMLElement, { rest: transformRestFromElement(node) })
       })
       this.symbolInstances.push({ adapter, timeline: deserializeTimeline(sym.timeline) })
     })

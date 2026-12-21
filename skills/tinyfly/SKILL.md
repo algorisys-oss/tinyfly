@@ -220,6 +220,10 @@ names.
   are tracks (`blur`, `glow`, `glowColor`, `shadowX`, …). `canvas.fps` only
   sets the editor's frame readout and export default; times stay in ms. See
   `docs/editor-animation-tools.md`.
+- An animated `rotate` replaces an element's base `rotation` (start the track
+  from it); `x` / `y` add and scales multiply. Hand-registered DOM/SVG targets
+  keep a base rotation with `registerTarget(id, el, { rest: { rotate } })`, or
+  `data-tinyfly-rotate="30"` in HTML for the player.
 
 ## 3. Check
 

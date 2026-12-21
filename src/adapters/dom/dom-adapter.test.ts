@@ -393,3 +393,61 @@ describe('DOMAdapter perspective 0', () => {
     expect(element.style.transform).toBe('rotateY(30deg)')
   })
 })
+
+describe('DOMAdapter rest rotation', () => {
+  const frame = (target: string, entries: Record<string, number>): AnimationState =>
+    ({ values: new Map([[target, new Map<string, AnimatableValue>(Object.entries(entries))]]), currentTime: 0, playbackState: 'paused', direction: 'forward', loopIteration: 0 }) as AnimationState
+
+  it('keeps the rest rotation when only other transforms are animated', () => {
+    const adapter = new DOMAdapter()
+    const el = createMockElement()
+    adapter.registerTarget('box', el, { rest: { rotate: 30 } })
+    adapter.applyState(frame('box', { x: 60, y: -5 }))
+    expect(el.style.transform).toBe('translateX(60px) translateY(-5px) rotate(30deg)')
+  })
+
+  it('puts the rest rotation between translate and scale, as Canvas does', () => {
+    const adapter = new DOMAdapter()
+    const el = createMockElement()
+    adapter.registerTarget('box', el, { rest: { rotate: -1000 } })
+    adapter.applyState(frame('box', { scaleX: 0.25, x: 1 }))
+    expect(el.style.transform).toBe('translateX(1px) rotate(-1000deg) scaleX(0.25)')
+  })
+
+  it('lets an animated rotation replace the rest one', () => {
+    for (const property of ['rotate', 'rotateZ', 'motionPathRotate']) {
+      const adapter = new DOMAdapter()
+      const el = createMockElement()
+      adapter.registerTarget('box', el, { rest: { rotate: 30 } })
+      adapter.applyState(frame('box', { x: 10, [property]: 90 }))
+      expect(el.style.transform).not.toContain('30deg')
+      expect(el.style.transform).toContain('rotate')
+    }
+  })
+
+  it('leaves the element alone when the frame animates no transform', () => {
+    const adapter = new DOMAdapter()
+    const el = createMockElement()
+    el.style.transform = 'rotate(30deg)'
+    adapter.registerTarget('box', el, { rest: { rotate: 30 } })
+    adapter.applyState(frame('box', { opacity: 0.5 }))
+    expect(el.style.transform).toBe('rotate(30deg)')
+  })
+
+  it('applies the rest of the id it was registered under, and forgets it', () => {
+    const adapter = new DOMAdapter()
+    const el = createMockElement()
+    adapter.registerTarget('box', el, { rest: { rotate: 30 } })
+    adapter.registerTarget('alias', el)
+    adapter.applyState(frame('alias', { x: 2 }))
+    expect(el.style.transform).toBe('translateX(2px)')
+    adapter.registerTarget('box', el)
+    adapter.applyState(frame('box', { x: 3 }))
+    expect(el.style.transform).toBe('translateX(3px)')
+    adapter.registerTarget('box', el, { rest: { rotate: 5 } })
+    adapter.unregisterTarget('box')
+    adapter.registerTarget('box', el)
+    adapter.applyState(frame('box', { x: 4 }))
+    expect(el.style.transform).toBe('translateX(4px)')
+  })
+})

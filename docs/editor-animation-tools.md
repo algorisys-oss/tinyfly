@@ -39,25 +39,41 @@ Code: `src/editor/utils/view-zoom.ts` (pure zoom-at-cursor maths).
 
 ## Auto-key
 
-Turn on **⏺ Auto-key** in the preview header (it turns red). Then moving or
-rotating an element on the stage writes keyframes at the playhead instead of
-changing the element's base position:
+Turn on **⏺ Auto-key** in the preview header (it turns red). Then moving,
+rotating or resizing an element on the stage writes keyframes at the playhead
+instead of changing the element's base pose:
 
-- A move keys the `x` and `y` tracks.
-- A rotate (the round handle) keys the `rotate` track. Shift snaps the drawn
-  angle to 15° steps.
+- A move keys the `x` and `y` tracks (offsets on the base position).
+- A rotate (the round handle) keys the `rotate` track, about the pivot. Shift
+  snaps the drawn angle to 15° steps. An animated `rotate` replaces the base
+  rotation, so a new track starts from the base rotation.
+- A resize keys scales: `scaleX` for a side handle, `scaleY` for the top or
+  bottom, both for a corner (or with Shift, which keeps the aspect). An element
+  that already animates the uniform `scale` keeps keying `scale`. The opposite
+  handle stays where it is drawn, which keys `x` / `y` as well; hold **Alt** to
+  scale about the pivot instead (no `x` / `y` keys). A line's or arrow's ends
+  are still edited directly.
 
-These tracks are offsets on top of the element's base pose, so the pose at
-time 0 stays as it was. When a track is created at a later time, it starts
-with a zero key at time 0, so earlier frames look unchanged. A whole drag is
-one undo step.
-
-Resizing still edits the base size. Use the Scale presets or a `scale` track
-to animate size.
+The base pose at time 0 stays as it was. When a track is created at a later
+time, it starts at time 0 from its rest value (no offset, a scale of 1, the
+base rotation), so earlier frames look unchanged. A whole drag is one undo step.
 
 Code: `src/editor/utils/auto-key.ts` and
 `keyValuesAtPlayhead(target, values, before?, record?)` in the editor store.
 The optional `record: false` joins a snapshot the gesture already took.
+
+## Selection handles follow the animation
+
+The resize and rotation handles, a line's end handles and a path's control
+points sit on the element as it is drawn at the playhead: moved by its
+animated offset or motion path, turned by its rotation, and scaled about its
+pivot. The resize cursors turn with the element. Dragging a handle of a
+turned or scaled element resizes it along its own sides, and the opposite
+handle stays where it is drawn. Edge snapping applies only while the element is
+drawn as its base box.
+
+Code: `src/editor/utils/selection-pose.ts` (`poseAt`, `poseToStage`,
+`stageDeltaToLocal`, `resizeBox`, `rescalePose`; pure and tested).
 
 ## Motion trail
 

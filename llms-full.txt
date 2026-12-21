@@ -591,7 +591,7 @@ with a GSAP-style call (durations are in seconds here):
 ```html
 <div class="box" style="width:60px;height:60px;background:#4a9eff"></div>
 
-<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.130.1/cdn/tinyfly.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.131.0/cdn/tinyfly.iife.js"></script>
 <script>
   tinyfly.to('.box', { x: 200, duration: 1 })
 </script>
@@ -799,7 +799,7 @@ Without a build step, the all-in-one bundle exposes the same functions on a
 global — `tinyfly.to()`, `tinyfly.timeline()` and so on:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.130.1/cdn/tinyfly.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.131.0/cdn/tinyfly.iife.js"></script>
 <script>
   tinyfly.to('.box', { x: 200, duration: 1 })
 </script>
@@ -2725,7 +2725,7 @@ For simple website embedding without a build system.
 </html>
 ```
 
-Build the player with `npm run build:player` to generate `lib/player/tinyfly-player.iife.js`, or load it from the CDN: `https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.130.1/cdn/tinyfly-player.iife.js`.
+Build the player with `npm run build:player` to generate `lib/player/tinyfly-player.iife.js`, or load it from the CDN: `https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.131.0/cdn/tinyfly-player.iife.js`.
 
 ---
 
@@ -3688,7 +3688,7 @@ Load an animation from a JSON string.
 
 #### `registerTarget(name: string, element: HTMLElement | string): void`
 
-Manually register a target element by name. The element can be an `HTMLElement` or a CSS selector (searched within the container).
+Manually register a target element by name. The element can be an `HTMLElement` or a CSS selector (searched within the container). A `data-tinyfly-rotate="30"` attribute on the element is its base rotation in degrees: it is kept when other transforms are animated (see [rest rotation](#rest-rotation)). Exported HTML writes it for turned elements.
 
 #### `play(): void`
 
@@ -3956,11 +3956,30 @@ adapter.applyState(state)
 
 | Method | Description |
 |--------|-------------|
-| `registerTarget(id, element)` | Register an HTML element as a target |
+| `registerTarget(id, element, options?)` | Register an HTML element as a target; `options.rest` is its transform at rest (below) |
 | `unregisterTarget(id)` | Remove a target |
 | `getTarget(id)` | Get a registered element |
 | `clearTargets()` | Remove all targets |
 | `applyState(state)` | Apply animation state to all registered targets |
+
+### Rest rotation
+
+The adapter writes a whole `style.transform` for each frame that animates a
+transform property, which replaces any `transform` the element had. An element
+with a base rotation of its own passes it as a rest value, and keeps it:
+
+```typescript
+adapter.registerTarget('card', card, { rest: { rotate: 30 } })
+// A frame with x: 60 writes translateX(60px) rotate(30deg).
+// A frame with rotate: 90 writes rotate(90deg): an animated rotation replaces the rest one.
+```
+
+The rest rotation goes where an animated `rotate` would (after translate,
+before scale), about the element's `transform-origin`, as the Canvas adapter
+draws a target's own `rotate`. A frame that animates no transform writes
+nothing, so the element's own CSS stays. The SVG adapter takes the same option.
+In HTML, `data-tinyfly-rotate` carries it, read by the player and by
+`transformRestFromElement(element)`.
 
 ### Property Mappings
 
@@ -4205,7 +4224,7 @@ Same interface as DOMAdapter:
 
 | Method | Description |
 |--------|-------------|
-| `registerTarget(id, element)` | Register an SVG element |
+| `registerTarget(id, element, options?)` | Register an SVG element; `options.rest` as in the [DOM adapter](#rest-rotation) |
 | `unregisterTarget(id)` | Remove a target |
 | `getTarget(id)` | Get a registered element |
 | `clearTargets()` | Remove all targets |
@@ -6301,8 +6320,11 @@ code.
 - **Shift+Arrow keys** nudge by 10px
 - **Shift+Drag resize handle** for proportionate resize
 - **Shift+Rotate** to snap to 15-degree increments
-- **⏺ Auto-key** (preview header) — moving or rotating on the stage keys
-  `x` / `y` / `rotate` at the playhead instead of changing the base pose
+- **⏺ Auto-key** (preview header) — moving, rotating or resizing on the stage
+  keys `x` / `y` / `rotate` / `scaleX` / `scaleY` at the playhead instead of
+  changing the base pose; Alt + resize scales about the pivot
+- **Selection handles** sit on the element as drawn at the playhead (moved,
+  turned and scaled by its animation)
 - **Pivot** (Properties) — the point the element rotates and scales about
 - **Zoom the stage** with Ctrl/⌘ + wheel; pan with middle-drag or Space + drag;
   Ctrl/⌘ + `0` fits it again
@@ -7089,7 +7111,7 @@ The dialog shows the generated HTML/JavaScript code with a **Copy Code** button.
 **Steps to embed:**
 1. Build the player: `npm run build:player`
 2. Copy `lib/player/tinyfly-player.iife.js` to your project (or load
-   `https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.130.1/cdn/tinyfly-player.iife.js`
+   `https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.131.0/cdn/tinyfly-player.iife.js`
    instead; see [Deployment](DEPLOYMENT.md))
 3. Copy the generated code into your HTML
 4. Adjust the script `src` path if needed
@@ -7588,25 +7610,41 @@ Code: `src/editor/utils/view-zoom.ts` (pure zoom-at-cursor maths).
 
 ## Auto-key
 
-Turn on **⏺ Auto-key** in the preview header (it turns red). Then moving or
-rotating an element on the stage writes keyframes at the playhead instead of
-changing the element's base position:
+Turn on **⏺ Auto-key** in the preview header (it turns red). Then moving,
+rotating or resizing an element on the stage writes keyframes at the playhead
+instead of changing the element's base pose:
 
-- A move keys the `x` and `y` tracks.
-- A rotate (the round handle) keys the `rotate` track. Shift snaps the drawn
-  angle to 15° steps.
+- A move keys the `x` and `y` tracks (offsets on the base position).
+- A rotate (the round handle) keys the `rotate` track, about the pivot. Shift
+  snaps the drawn angle to 15° steps. An animated `rotate` replaces the base
+  rotation, so a new track starts from the base rotation.
+- A resize keys scales: `scaleX` for a side handle, `scaleY` for the top or
+  bottom, both for a corner (or with Shift, which keeps the aspect). An element
+  that already animates the uniform `scale` keeps keying `scale`. The opposite
+  handle stays where it is drawn, which keys `x` / `y` as well; hold **Alt** to
+  scale about the pivot instead (no `x` / `y` keys). A line's or arrow's ends
+  are still edited directly.
 
-These tracks are offsets on top of the element's base pose, so the pose at
-time 0 stays as it was. When a track is created at a later time, it starts
-with a zero key at time 0, so earlier frames look unchanged. A whole drag is
-one undo step.
-
-Resizing still edits the base size. Use the Scale presets or a `scale` track
-to animate size.
+The base pose at time 0 stays as it was. When a track is created at a later
+time, it starts at time 0 from its rest value (no offset, a scale of 1, the
+base rotation), so earlier frames look unchanged. A whole drag is one undo step.
 
 Code: `src/editor/utils/auto-key.ts` and
 `keyValuesAtPlayhead(target, values, before?, record?)` in the editor store.
 The optional `record: false` joins a snapshot the gesture already took.
+
+## Selection handles follow the animation
+
+The resize and rotation handles, a line's end handles and a path's control
+points sit on the element as it is drawn at the playhead: moved by its
+animated offset or motion path, turned by its rotation, and scaled about its
+pivot. The resize cursors turn with the element. Dragging a handle of a
+turned or scaled element resizes it along its own sides, and the opposite
+handle stays where it is drawn. Edge snapping applies only while the element is
+drawn as its base box.
+
+Code: `src/editor/utils/selection-pose.ts` (`poseAt`, `poseToStage`,
+`stageDeltaToLocal`, `resizeBox`, `rescalePose`; pure and tested).
 
 ## Motion trail
 
@@ -8837,6 +8875,13 @@ Loops chapter of `docs/video-rendering.md`.
   box; one key at time 0 for a constant), while `blendMode: 'multiply'` sits
   on the element itself. `canvas.fps` never changes timing: keyframes stay
   in ms. See [Editor Animation Tools](editor-animation-tools.md).
+- **An animated `rotate` replaces an element's base `rotation`; it does not
+  add to it.** `x` / `y` are offsets and `scaleX` / `scaleY` multiply, but a
+  `rotate` track on an element with `rotation: 30` should start from 30. With
+  no `rotate` track the base rotation is kept under other animated
+  transforms in every renderer. A DOM or SVG target registered by hand keeps
+  it with `registerTarget(id, el, { rest: { rotate: 30 } })`; in HTML, write
+  `data-tinyfly-rotate="30"` next to the inline `rotate(…)`.
 - **Scene y grows downward.** A floor higher up the screen has a smaller y.
 - **Walk figures in front of props, not through them.** A prop stands on its
   middle; its front comes forward of that. Use its front line as the
@@ -8948,7 +8993,7 @@ path for all of that:
 </figure>
 
 <!-- once, anywhere on the page (a site-wide footer is fine) -->
-<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.130.1/cdn/tinyfly-embed.iife.js" data-tinyfly-auto></script>
+<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.131.0/cdn/tinyfly-embed.iife.js" data-tinyfly-auto></script>
 ```
 
 Every `[data-tinyfly-embed]` mounts when the page is ready, with no per-post
@@ -9797,7 +9842,7 @@ lesson's step options (`duration`, `easing`, `delay`).
   <figcaption>The determinant is the area of the unit square after the map.</figcaption>
 </figure>
 
-<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.130.1/cdn/tinyfly-math.iife.js" data-tinyfly-auto></script>
+<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.131.0/cdn/tinyfly-math.iife.js" data-tinyfly-auto></script>
 ```
 
 The figure draws itself into an SVG and redraws from the timeline whenever the
@@ -10931,8 +10976,8 @@ On a page with no build step, load the maps add-on after the browser bundle; it
 adds to the same `tinyfly` global:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.130.1/cdn/tinyfly.iife.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.130.1/cdn/tinyfly-maps.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.131.0/cdn/tinyfly.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.131.0/cdn/tinyfly-maps.iife.js"></script>
 ```
 
 It is a separate script because the offline world map it carries adds about
@@ -16537,7 +16582,7 @@ magnet.addEventListener('pointerleave', () => {
 
 <!-- capabilities: generated from the library -->
 
-# tinyfly capabilities (v0.130.1)
+# tinyfly capabilities (v0.131.0)
 
 Generated from the library itself: every name below is accepted, and names not listed are rejected (beat scripts, code panels and `checkTracks` say which name was probably meant).
 

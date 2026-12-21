@@ -120,7 +120,7 @@ A lightweight, API-driven animation engine and visual editor for creating high-p
 - **Grid, snapping & guides** - ▦ 20px grid, 🧲 snapping of drag/resize to grid/element-edges/artboard with live alignment guides, and 📏 rulers with draggable guides
 - **Onion skinning** - 🧅 Faint ghost frames before/after the playhead (Canvas renderer) to see the arc of a move while editing one frame; choose how many ghosts and how far apart, and tint them red (before) and green (after)
 - **View zoom & pan** - Ctrl/⌘+wheel (or pinch) zooms the stage at the cursor up to 1600%, Ctrl/⌘ +/−/0/1 zoom in, out, to fit and to 100%; middle-drag or Space+drag pans. Editing stays exact at any zoom. See [docs/editor-animation-tools.md](docs/editor-animation-tools.md)
-- **Auto-key** - ⏺ With it on, moving or rotating an element on the stage keys its `x` / `y` / `rotate` at the playhead (one undo step per drag) instead of changing its base pose
+- **Auto-key** - ⏺ With it on, moving, rotating or resizing an element on the stage keys its `x` / `y` / `rotate` / `scaleX` / `scaleY` at the playhead (one undo step per drag) instead of changing its base pose; the selection handles follow the animated pose
 - **Motion trail** - 〰 The selected element's path over the whole scene, with a dot per keyframe, drawn on the stage in every renderer
 - **Pivot** - Rotate and scale about any point: a 3×3 picker and exact X/Y % in Properties, a crosshair on the stage; stored as constant `originX`/`originY` tracks, so it works in every renderer and export
 - **Blend modes & effects** - 16 CSS blend modes (multiply, screen, overlay, …) on any element, in the DOM, SVG and Canvas previews, raster/video exports and embeds; Blur, Brightness, Glow and Drop shadow keyed at the playhead
@@ -327,7 +327,7 @@ GSAP-shaped functions at the top level. Teaching embeds are included: add
 itself.
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.130.1/cdn/tinyfly.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.131.0/cdn/tinyfly.iife.js"></script>
 <script>
   tinyfly.to('.box', { x: 200, rotate: 90, duration: 1, ease: 'power2.out' })
 
@@ -364,7 +364,7 @@ A teaching figure needs no code at all:
   <script type="application/json" data-tinyfly-timeline>{ …timeline JSON with markers… }</script>
   <figcaption>Appending to a full slice</figcaption>
 </figure>
-<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.130.1/cdn/tinyfly.iife.js" data-tinyfly-auto></script>
+<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.131.0/cdn/tinyfly.iife.js" data-tinyfly-auto></script>
 ```
 
 See [Teaching Animations](docs/teaching.md).
@@ -463,7 +463,7 @@ Without a build step, the player bundle puts the same functions on a `tinyfly` g
   <div data-tinyfly="box" style="width: 60px; height: 60px; background: #4a9eff;"></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.130.1/cdn/tinyfly-player.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.131.0/cdn/tinyfly-player.iife.js"></script>
 <script>
   tinyfly.play('#animation', './animation.json', { loop: -1 })
 </script>
@@ -572,7 +572,7 @@ Or skip the code entirely with declarative embeds (see [Teaching Animations](doc
   <svg viewBox="0 0 720 200">…</svg>
   <script type="application/json" data-tinyfly-timeline>{ …timeline JSON… }</script>
 </figure>
-<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.130.1/cdn/tinyfly-embed.iife.js" data-tinyfly-auto></script>
+<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.131.0/cdn/tinyfly-embed.iife.js" data-tinyfly-auto></script>
 ```
 
 ### Audio / Video Sync

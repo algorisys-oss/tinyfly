@@ -9,6 +9,8 @@ import docs from './docs.mjs'
 import showcase from './showcase.mjs'
 import embed from './embed.mjs'
 import editorSteps from './editor-steps.mjs'
+import editorPose from './editor-pose.mjs'
+import baseRotation from './base-rotation.mjs'
 import landing from './landing.mjs'
 import learn from './learn.mjs'
 import examplePages from './example-pages.mjs'
@@ -17,4 +19,4 @@ import flowingHair from './flowing-hair.mjs'
 import organicCharacters from './organic-characters.mjs'
 import cricketStory from './cricket-story.mjs'
 
-export const checks = [engine, adapters, transforms3d, scene3dWebgl, exportsCheck, demos, editor, docs, showcase, landing, learn, examplePages, learnEditor, embed, editorSteps, flowingHair, organicCharacters, cricketStory]
+export const checks = [engine, adapters, transforms3d, scene3dWebgl, exportsCheck, demos, editor, docs, showcase, landing, learn, examplePages, learnEditor, embed, editorSteps, editorPose, baseRotation, flowingHair, organicCharacters, cricketStory]
