@@ -17,6 +17,7 @@ import lottieBlend from './lottie-blend.mjs'
 import svgFrame from './svg-frame.mjs'
 import parenting from './parenting.mjs'
 import clickAnimated from './click-animated.mjs'
+import rotateOverflow from './rotate-overflow.mjs'
 import landing from './landing.mjs'
 import learn from './learn.mjs'
 import examplePages from './example-pages.mjs'
@@ -25,4 +26,4 @@ import flowingHair from './flowing-hair.mjs'
 import organicCharacters from './organic-characters.mjs'
 import cricketStory from './cricket-story.mjs'
 
-export const checks = [engine, adapters, transforms3d, scene3dWebgl, exportsCheck, demos, editor, docs, showcase, landing, learn, examplePages, learnEditor, embed, editorSteps, editorPose, baseRotation, svgPath, strokeHit, lottieBlend, svgFrame, parenting, clickAnimated, flowingHair, organicCharacters, cricketStory]
+export const checks = [engine, adapters, transforms3d, scene3dWebgl, exportsCheck, demos, editor, docs, showcase, landing, learn, examplePages, learnEditor, embed, editorSteps, editorPose, baseRotation, svgPath, strokeHit, lottieBlend, svgFrame, parenting, clickAnimated, rotateOverflow, flowingHair, organicCharacters, cricketStory]

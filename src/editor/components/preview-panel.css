@@ -71,7 +71,11 @@
   background: #252525;
   border: 1px solid #333;
   border-radius: 4px;
+  /* Clip, and never scroll: `hidden` boxes can still be scrolled by the
+     browser (an element hanging past the edge, a focused handle), which
+     shifted the drawing while gestures measured from the unscrolled box. */
   overflow: hidden;
+  overflow: clip;
   /* Scale the fixed 300x200 stage up to fill the preview area. The layout box
      stays 300x200, so the container keeps centering it while it renders larger.
      Pointer handlers divide client deltas by --preview-scale to stay exact. */
