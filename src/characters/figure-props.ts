@@ -58,6 +58,7 @@ export const STICK_FIGURE_EXTRAS = {
   facing: { description: 'Which way it faces: 1 right, −1 left (key the flip while turn is near 0)', unit: '±1', min: -1, max: 1 },
   beat: { description: 'Beats into its dance (with a dance)', unit: 'beats' },
   dancing: unit('How much of the dance is applied'),
+  draw: unit('How much of the figure is drawn, line by line (animate 0 → 1 to draw it on)'),
 } satisfies Record<Exclude<keyof StickFigureProps, keyof StickPose>, PropertyInfo>
 
 /** A cartoon hand's pose fields (`hand.left.<field>` / `hand.right.<field>` props when the style has hands). */

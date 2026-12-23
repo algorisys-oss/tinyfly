@@ -1429,6 +1429,32 @@ const pen = sketchPen(ctx, { texture: 'chalk', roughness: 2.5, boil: 6 }, time)
 pen.circle(170, 140, 52)
 ```
 
+#### Drawing on, line by line
+
+A stick figure's `draw` prop (0..1, default 1) is how much of it is drawn.
+Below 1 it appears line by line, in the order its strokes are drawn (legs,
+body, clothes, arms, head, face, hair), at an even speed along its lines, as
+if a hand were still drawing it. Key it 0 → 1 with linear easing to chalk a
+figure in:
+
+```typescript
+{ id: 'dad-draw', target: 'dad', property: 'draw', keyframes: [{ time: 0, value: 0 }, { time: 3000, value: 0 }, { time: 4500, value: 1 }] }
+```
+
+`drawOn(ctx, progress, draw)` does the same for any canvas drawing (it is what
+the prop uses): it runs `draw` once to measure every stroke and again to paint,
+showing only the first `progress` of the total length. Strokes before the cut
+are drawn whole, the stroke at the cut is drawn up to it, and later ones not at
+all. A path stroked several times (chalk's grain layers) counts once. Fills,
+text and images appear whole once the drawing reaches them; clips always
+apply. The drawing must draw the same strokes both times, which tinyfly
+drawings do for a given time.
+
+```typescript
+ctx.translate(x, groundY)
+drawOn(ctx, progress, (c) => drawStickFigure(c, pose, style, time))
+```
+
 ### Target Types
 
 #### RectTarget
@@ -1832,7 +1858,7 @@ encodeWav(samples, sampleRate): Uint8Array                                // pur
 
 `@algorisys/tinyfly/characters` (browser-safe): `StickPose`, `REST_POSE`, `POSES`,
 `EXPRESSIONS`, `Expression`, `withExpression()`, `pose()`, `blendPose()`, `walkPose()`, `strideLength()`, `talkingMouth()`, `drawStickFigure()`, `rubberLimb()`,
-`stickFigureTarget()`, `poseTracks()`, joints and costume layers: `stickFigureJoints()`, `resolveStickPose()`, `stickFigureAt()`, `jointsToScene()`, `headPoint()`, `StickStyle.layers`, `StickStyle.shoulderWidth`, the `turn` and `sit` pose fields, `seatHeight()`, `taperedLine()`, `StickStyle.classic` and `StickStyle.headSize`, and the pencil and chalk sketch style: `SketchStyle`, `SketchTexture`, `sketchPen()`, `boilFrame()`, `chalkStroke()`, the slate: `drawSlate()`, `SlateStyle`, `SLATE_COLOR`, child's-drawing clothes: `doodleLayers()`, `DoodleOutfit`, `DOODLE_FIGURE`, erasing: `erasable()`, `withErased()`, `clipErased()`, `scrubPath()`, `drawEraser()`, `partialPath()`, `pointAlong()`, `pathLength()`, and the drawing hand: `drawnPathTarget()`, `drawHand()`, `drawPencil()`, `circlePath()`. See
+`stickFigureTarget()`, `poseTracks()`, joints and costume layers: `stickFigureJoints()`, `resolveStickPose()`, `stickFigureAt()`, `jointsToScene()`, `headPoint()`, `StickStyle.layers`, `StickStyle.shoulderWidth`, the `turn` and `sit` pose fields, `seatHeight()`, `taperedLine()`, `StickStyle.classic` and `StickStyle.headSize`, and the pencil and chalk sketch style: `SketchStyle`, `SketchTexture`, `sketchPen()`, `boilFrame()`, `chalkStroke()`, the slate: `drawSlate()`, `SlateStyle`, `SLATE_COLOR`, child's-drawing clothes: `doodleLayers()`, `DoodleOutfit`, `DOODLE_FIGURE`, drawing on line by line: `drawOn()` and the stick figure `draw` prop, erasing: `erasable()`, `withErased()`, `clipErased()`, `scrubPath()`, `drawEraser()`, `partialPath()`, `pointAlong()`, `pathLength()`, and the drawing hand: `drawnPathTarget()`, `drawHand()`, `drawPencil()`, `circlePath()`. See
 [Rendering Video from Code](video-rendering.md#characters).
 
 Dance and flips (see [Dance and Flips](dance.md)): the pose fields `leftWrist`/`rightWrist`, `leftAnkle`/`rightAnkle`, `leftFootOut`/`rightFootOut`, `spin`, `rise`; `StickStyle.hands` (cartoon hands), `StickJoints.fingertips`;

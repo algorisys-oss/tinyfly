@@ -4,8 +4,8 @@
  *   npx tinyfly video examples/headless-video/chalk-slate.mjs
  *
  * The slate gets a ground, a sun and a house. A father with a thick
- * moustache and a walking stick appears, with the mother and daughter beside
- * him, and his son comes out of the house, waving. The father scolds him,
+ * moustache and a walking stick is chalked in line by line, then the mother
+ * and daughter beside him, and his son comes out of the house, waving. The father scolds him,
  * stick raised; the son droops and the others look worried. Then the
  * moustache starts to twitch, the father bursts out laughing, and they all
  * cheer. A duster wipes the slate, leaving the usual chalky ghost behind.
@@ -13,6 +13,8 @@
  * - `sketch: { texture: 'chalk' }` draws every stroke as chalk: a faint haze
  *   with grainy, broken lines over it. It works wherever a sketch style does:
  *   stick figures (faces included), drawnPathTarget, sketchPen.
+ * - A stick figure's `draw` prop (0..1) draws it on line by line, in the order
+ *   its strokes are drawn; drawOn() does the same for any canvas drawing.
  * - drawSlate() paints the slate with its old smudges. The wipe at the end
  *   paints it again, a little see-through, over the swept part.
  * - doodleLayers() dresses the figures the way a child draws people: a box
@@ -51,14 +53,17 @@ const chalk = (seed) => ({ texture: 'chalk', roughness: 2.5, boil: 6, seed })
 const DRAW_GROUND = [200, 1400]
 const DRAW_SUN = [900, 2000]
 const DRAW_HOUSE = [1500, 3000]
-const DAD_IN = [2400, 3000]
-const KID_WALK = [3400, 5600]
-const SCOLD = 6200
-const TWITCH = [8000, 9200]
-const LAUGH = 9300
-const CHEER = 10800
-const WIPE = [12600, 14200]
-const END = 15200
+/** The family is drawn in one after another, line by line. */
+const DRAW_DAD = [3000, 4500]
+const DRAW_MUM = [4500, 5800]
+const DRAW_SIS = [5800, 6800]
+const KID_WALK = [7000, 9200]
+const SCOLD = 9800
+const TWITCH = [11600, 12800]
+const LAUGH = 12900
+const CHEER = 14400
+const WIPE = [16200, 17800]
+const END = 18800
 
 // ── The drawing on the slate ────────────────────────────────────────────────
 
@@ -248,7 +253,9 @@ const timeline = {
     // Where each step of the story starts; a still is taken in the middle of each.
     markers: [
       { id: 'drawing', time: 0 },
-      { id: 'father', time: DAD_IN[0] },
+      { id: 'father', time: DRAW_DAD[0] },
+      { id: 'mother', time: DRAW_MUM[0] },
+      { id: 'daughter', time: DRAW_SIS[0] },
       { id: 'son-arrives', time: KID_WALK[0] },
       { id: 'scold', time: SCOLD },
       { id: 'twitch', time: TWITCH[0] },
@@ -268,10 +275,11 @@ const timeline = {
     drawOn('house', [DRAW_HOUSE[0], DRAW_HOUSE[1] - 500]),
     drawOn('door', [DRAW_HOUSE[1] - 500, DRAW_HOUSE[1]]),
 
-    // The father appears as if chalked in; the boy comes out of the door and walks over.
-    track('dad', 'opacity', [[0, 0], [DAD_IN[0], 0], [DAD_IN[1], 1, 'ease-out']]),
-    track('mum', 'opacity', [[0, 0], [DAD_IN[0] + 200, 0], [DAD_IN[1] + 200, 1, 'ease-out']]),
-    track('sis', 'opacity', [[0, 0], [DAD_IN[0] + 400, 0], [DAD_IN[1] + 400, 1, 'ease-out']]),
+    // The father, mother and daughter are chalked in line by line (`draw` 0 → 1,
+    // at an even speed); the boy comes out of the door and walks over.
+    track('dad', 'draw', [[0, 0], [DRAW_DAD[0], 0], [DRAW_DAD[1], 1]]),
+    track('mum', 'draw', [[0, 0], [DRAW_MUM[0], 0], [DRAW_MUM[1], 1]]),
+    track('sis', 'draw', [[0, 0], [DRAW_SIS[0], 0], [DRAW_SIS[1], 1]]),
     track('kid', 'opacity', [[0, 0], [KID_WALK[0], 0], [KID_WALK[0] + 600, 1, 'ease-out']]),
     track('kid', 'x', [[KID_WALK[0], 0], [KID_WALK[1], KID.to - KID.from, 'ease-out']]),
     track('kid', 'walk', [[KID_WALK[0], 0], [KID_WALK[1], kidStrides, 'ease-out']]),

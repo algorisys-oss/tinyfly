@@ -14,6 +14,7 @@ import {
   doodleLayers,
   DOODLE_FIGURE,
   SLATE_COLOR,
+  drawOn,
 } from '../../characters'
 
 // On a standalone page these come from the browser bundle's `tinyfly` global;
@@ -34,6 +35,7 @@ const tinyfly = {
   doodleLayers,
   DOODLE_FIGURE,
   SLATE_COLOR,
+  drawOn,
 }
 
 export const html = `<style>
@@ -98,6 +100,7 @@ export function run(live, root) {
 
   // The story, in ms.
   const LOOP = 11000
+  const DRAW = { dad: [1700, 2800], mum: [2400, 3400], sis: [3000, 3800] } // each is chalked in, line by line
   const WALK = [2600, 4000] // the boy steps out of the door and walks over
   const KID = { from: 596, to: 440, height: 110 }
   const TWITCH = [5600, 6700]
@@ -197,7 +200,7 @@ export function run(live, root) {
     const t = clock.time
     const wipe = smooth(span(t, WIPE[0], WIPE[1]))
     const beat =
-      t < 2600 ? 'the chalk draws the ground' : t < 4200 ? 'the family' : t < TWITCH[0] ? 'a scolding'
+      t < 2600 ? 'the chalk draws the ground' : t < 4200 ? 'the family is drawn' : t < TWITCH[0] ? 'a scolding'
         : t < 7000 ? 'the moustache twitches' : t < WIPE[0] ? 'he can’t keep a straight face' : wipe < 1 ? 'the duster' : 'a chalky ghost'
     readout.textContent = `${beat} · ${(t / 1000).toFixed(1)}s`
     if (!ctx) return
@@ -222,35 +225,34 @@ export function run(live, root) {
     ctx.lineWidth = 3.5
     pen.line(door, smooth(span(t, 2200, 2600)))
 
-    // The family appears as if chalked in: daughter, mother, father.
+    // The family is chalked in line by line: father, mother, daughter. drawOn
+    // shows the first part of any drawing, stroke by stroke in the order it is
+    // drawn, so 0 → 1 over a span draws it on at an even speed.
     // Thin lines, as in a child's drawing; DOODLE_FIGURE gives ring eyes and arms
     // that come out at the shirt's top corners.
-    const figure = (x, appear, acting, style) => {
+    const figure = (x, [from, to], acting, style) => {
       ctx.save()
-      ctx.globalAlpha = smooth(span(t, appear, appear + 600))
       ctx.translate(x, GROUND)
-      tinyfly.drawStickFigure(ctx, poseAt(acting, t), { ...tinyfly.DOODLE_FIGURE, color: CHALK, headFill: 'none', ...style }, t)
+      tinyfly.drawOn(ctx, span(t, from, to), (c) =>
+        tinyfly.drawStickFigure(c, poseAt(acting, t), { ...tinyfly.DOODLE_FIGURE, color: CHALK, headFill: 'none', ...style }, t),
+      )
       ctx.restore()
     }
-    figure(45, 2200, sisActing, {
+    figure(45, DRAW.sis, sisActing, {
       height: 105, headSize: 0.42, shoulderWidth: 0.12, lineWidth: 2.6, sketch: chalk(37),
       // A short dress and long hair framing her face.
       layers: tinyfly.doodleLayers({ top: 'dress', fill: tinyfly.SLATE_COLOR, hairStyle: 'long', ears: false }),
     })
-    figure(118, 2000, mumActing, {
+    figure(118, DRAW.mum, mumActing, {
       height: 170, headSize: 0.34, shoulderWidth: 0.09, lineWidth: 3, sketch: chalk(31),
       // A long dress, hair in a bun, a bindi.
       layers: tinyfly.doodleLayers({ top: 'dress', length: 0.3, fill: tinyfly.SLATE_COLOR, hairStyle: 'bun', bindi: true }),
     })
-    ctx.save()
-    ctx.globalAlpha = smooth(span(t, 1800, 2400))
-    ctx.translate(210, GROUND)
-    tinyfly.drawStickFigure(ctx, poseAt(dadActing, t), {
-      height: 190, headSize: 0.36, headAspect: 1.2, ...tinyfly.DOODLE_FIGURE, shoulderWidth: 0.11, color: CHALK, lineWidth: 3.5, headFill: 'none', sketch: chalk(11),
+    figure(210, DRAW.dad, dadActing, {
+      height: 190, headSize: 0.36, headAspect: 1.2, shoulderWidth: 0.11, lineWidth: 3.5, sketch: chalk(11),
       // A long kurta with a V neck, as a child draws a father.
       layers: tinyfly.doodleLayers({ top: 'kurta', fill: tinyfly.SLATE_COLOR }, { overHead: moustache, front: stick }),
-    }, t)
-    ctx.restore()
+    })
 
     // The boy steps out of the door and walks over.
     const walked = smooth(span(t, WALK[0], WALK[1]))
@@ -304,9 +306,9 @@ export const chalkSlate = {
   id: 'live-chalk-slate',
   name: 'Chalk on a Slate',
   description:
-    'Old chalkboard animation: the ground, a sun and a house chalk themselves on, a father with a thick moustache and a walking stick scolds his son while the mother and daughter look on, the moustache twitches, he bursts out laughing, and a duster wipes the slate, leaving a chalky ghost. The figures are dressed the way a child draws people (doodleLayers: a box shirt and shorts, a kurta, dresses, a bun and long hair, ears, hooked noses, scribbled fingers; ring eyes). The sketch style’s chalk texture makes every stroke grainy chalk (faces too), and drawSlate() paints the smudged slate. Switch to pencil to see the same strokes, wobble for wobble.',
+    'Old chalkboard animation: the ground, a sun and a house chalk themselves on, the family is chalked in line by line (drawOn), a father with a thick moustache and a walking stick scolds his son while the mother and daughter look on, the moustache twitches, he bursts out laughing, and a duster wipes the slate, leaving a chalky ghost. The figures are dressed the way a child draws people (doodleLayers: a box shirt and shorts, a kurta, dresses, a bun and long hair, ears, hooked noses, scribbled fingers; ring eyes). The sketch style’s chalk texture makes every stroke grainy chalk (faces too), and drawSlate() paints the smudged slate. Switch to pencil to see the same strokes, wobble for wobble.',
   category: 'video',
-  tags: ['canvas', 'character', 'stick figure', 'sketch', 'chalk', 'slate', 'chalkboard', 'line boil', 'write-on', 'video'],
+  tags: ['canvas', 'character', 'stick figure', 'sketch', 'chalk', 'slate', 'chalkboard', 'line boil', 'write-on', 'draw on', 'video'],
   html,
   run,
 }

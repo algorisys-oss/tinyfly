@@ -1,11 +1,11 @@
-function dm(t) {
+function ym(t) {
   return typeof t == "object" && t !== null && t.type === "cubic-bezier";
 }
 function Co(t) {
   return typeof t == "object" && t !== null && t.type !== "cubic-bezier";
 }
 const hh = 3;
-function Ef(t) {
+function Cf(t) {
   return t.some((e) => e.interpolation !== void 0) ? 2 : 1;
 }
 function ic(t) {
@@ -17,16 +17,16 @@ function Ln(t) {
 function Fn(t) {
   return t.kind === "spring" && "spring" in t;
 }
-function Af(t) {
+function _f(t) {
   return t.property === "motionPath" && "motionPathConfig" in t;
 }
-function n6(t) {
+function d6(t) {
   return typeof t == "object" && t !== null && "x" in t && "y" in t && "angle" in t;
 }
-function fm(t) {
+function bm(t) {
   return "keyframes" in t;
 }
-class s6 {
+class f6 {
   _currentTime = 0;
   _isRunning = !1;
   onTick = null;
@@ -52,7 +52,7 @@ class s6 {
     this._currentTime = e;
   }
 }
-class r6 {
+class u6 {
   _currentTime = 0;
   _isRunning = !1;
   _lastFrameTime = null;
@@ -99,12 +99,12 @@ class r6 {
     }
   }
 }
-function um(t, e) {
+function wm(t, e) {
   if (!(e > 0)) return t;
   const n = 1e3 / e;
   return Math.floor(t / n + 1e-9) * n;
 }
-function $f(t, e, n = "start") {
+function Rf(t, e, n = "start") {
   if (e <= 1) return 0;
   if (typeof n == "number") {
     const s = Math.max(0, Math.min(e - 1, n));
@@ -121,18 +121,18 @@ function $f(t, e, n = "start") {
       return t;
   }
 }
-function Pf(t, e = "start") {
+function Hf(t, e = "start") {
   if (t <= 1) return 0;
   let n = 0;
   for (let s = 0; s < t; s++)
-    n = Math.max(n, $f(s, t, e));
+    n = Math.max(n, Rf(s, t, e));
   return n;
 }
 function ac(t, e, n) {
   if (n.offsets) return n.offsets[t] ?? 0;
-  const s = n.from ?? "start", r = $f(t, e, s);
+  const s = n.from ?? "start", r = Rf(t, e, s);
   if (n.amount !== void 0) {
-    const o = Pf(e, s);
+    const o = Hf(e, s);
     return o === 0 ? 0 : n.amount * r / o;
   }
   return n.each !== void 0 ? n.each * r : 0;
@@ -143,7 +143,7 @@ function sl(t, e) {
 function ci(t, e) {
   return t <= 1 ? 0 : Math.max(...sl(t, e));
 }
-const Vs = 1, If = 6e4, Br = If / Vs, Se = {
+const Vs = 1, Lf = 6e4, Br = Lf / Vs, Se = {
   stiffness: 180,
   damping: 12,
   mass: 1,
@@ -212,7 +212,7 @@ class hi {
    * of a spring track. Runs the simulation to completion once.
    */
   settleTime() {
-    return this.simulateTo(Br + 1), this.settledStep !== null ? this.settledStep * Vs : If;
+    return this.simulateTo(Br + 1), this.settledStep !== null ? this.settledStep * Vs : Lf;
   }
   /** Advance the cached simulation until it holds at least `steps` samples. */
   simulateTo(e) {
@@ -230,21 +230,21 @@ class hi {
     this.samples.length > Br && (this.settledStep = Br);
   }
 }
-function o6(t, e) {
+function g6(t, e) {
   return new hi(t).valueAt(e);
 }
-function gm(t) {
+function km(t) {
   return new hi(t).settleTime();
 }
-function i6(t) {
+function p6(t) {
   const e = t.stiffness ?? Se.stiffness, n = t.damping ?? Se.damping, s = t.mass ?? Se.mass;
   return n < 2 * Math.sqrt(e * s);
 }
-function a6(t) {
+function m6(t) {
   const e = t.stiffness ?? Se.stiffness, n = t.mass ?? Se.mass;
   return 2 * Math.sqrt(e * n);
 }
-const dh = 4, pm = 2e-3, mm = 1e-4, ym = 6e4;
+const dh = 4, vm = 2e-3, Mm = 1e-4, xm = 6e4;
 function di(t) {
   const e = t.friction ?? dh;
   return e > 0 ? e : dh;
@@ -252,7 +252,7 @@ function di(t) {
 function _o(t) {
   return t.from + t.velocity / di(t);
 }
-function bm(t, e) {
+function Sm(t, e) {
   if (e === void 0) return t;
   if (typeof e == "number")
     return e > 0 ? Math.round(t / e) * e : t;
@@ -263,16 +263,16 @@ function bm(t, e) {
   return n;
 }
 function Pr(t) {
-  let e = bm(_o(t), t.end);
+  let e = Sm(_o(t), t.end);
   return t.min !== void 0 && (e = Math.max(t.min, e)), t.max !== void 0 && (e = Math.min(t.max, e)), e;
 }
 function Ir(t) {
   const e = Math.abs(Pr(t) - t.from);
   if (e === 0) return 0;
-  const n = t.restDelta ?? Math.max(mm, e * pm);
+  const n = t.restDelta ?? Math.max(Mm, e * vm);
   if (n >= e) return 0;
   const s = Math.log(e / n) / di(t);
-  return Math.min(ym, s * 1e3);
+  return Math.min(xm, s * 1e3);
 }
 function rl(t, e) {
   if (e <= 0) return t.from;
@@ -281,23 +281,23 @@ function rl(t, e) {
   const s = di(t);
   return t.from + (n - t.from) * (1 - Math.exp(-s * e / 1e3));
 }
-function l6(t, e) {
+function y6(t, e) {
   const n = di(t), s = Pr(t);
   return e >= Ir(t) ? 0 : (s - t.from) * n * Math.exp(-n * Math.max(0, e) / 1e3);
 }
-const ol = (t) => t, wm = (t) => t * t, km = (t) => 1 - (1 - t) * (1 - t), vm = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, Of = (t) => t * t * t, Cf = (t) => 1 - Math.pow(1 - t, 3), fi = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, Mm = Of, xm = Cf, Sm = fi, Tm = {
+const ol = (t) => t, Tm = (t) => t * t, Em = (t) => 1 - (1 - t) * (1 - t), Am = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, Ff = (t) => t * t * t, Wf = (t) => 1 - Math.pow(1 - t, 3), fi = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, $m = Ff, Pm = Wf, Im = fi, Om = {
   linear: ol,
-  "ease-in": Mm,
-  "ease-out": xm,
-  "ease-in-out": Sm,
-  "ease-in-quad": wm,
-  "ease-out-quad": km,
-  "ease-in-out-quad": vm,
-  "ease-in-cubic": Of,
-  "ease-out-cubic": Cf,
+  "ease-in": $m,
+  "ease-out": Pm,
+  "ease-in-out": Im,
+  "ease-in-quad": Tm,
+  "ease-out-quad": Em,
+  "ease-in-out-quad": Am,
+  "ease-in-cubic": Ff,
+  "ease-out-cubic": Wf,
   "ease-in-out-cubic": fi
 };
-function Em(t) {
+function Cm(t) {
   const [e, n, s, r] = t, o = 3 * e, i = 3 * (s - e) - o, a = 1 - o - i, l = 3 * n, c = 3 * (r - n) - l, h = 1 - l - c, d = (g) => ((a * g + i) * g + o) * g, f = (g) => ((h * g + c) * g + l) * g, u = (g) => (3 * a * g + 2 * i) * g + o, p = (g) => {
     let m = g;
     for (let y = 0; y < 8; y++) {
@@ -330,11 +330,11 @@ function zi(t, e = "out") {
   const n = (s) => 1 - t(1 - s);
   return e === "in" ? n : (s) => s < 0.5 ? n(s * 2) / 2 : t(s * 2 - 1) / 2 + 0.5;
 }
-function Am(t = 1, e = 0.3) {
+function _m(t = 1, e = 0.3) {
   const n = Math.max(1, t), s = e / (2 * Math.PI) * Math.asin(1 / n);
   return (r) => r <= 0 ? 0 : r >= 1 ? 1 : n * Math.pow(2, -10 * r) * Math.sin((r - s) * (2 * Math.PI) / e) + 1;
 }
-const $m = (t) => {
+const Rm = (t) => {
   if (t <= 0) return 0;
   if (t >= 1) return 1;
   if (t < 1 / 2.75) return 7.5625 * t * t;
@@ -349,7 +349,7 @@ const $m = (t) => {
   const s = t - 2.625 / 2.75;
   return 7.5625 * s * s + 0.984375;
 };
-function Pm(t = 1.70158) {
+function Hm(t = 1.70158) {
   return (e) => {
     if (e <= 0) return 0;
     if (e >= 1) return 1;
@@ -357,7 +357,7 @@ function Pm(t = 1.70158) {
     return n * n * ((t + 1) * n + t) + 1;
   };
 }
-function Im(t, e = "end") {
+function Lm(t, e = "end") {
   const n = Math.max(1, Math.floor(t));
   return (s) => {
     if (s >= 1) return 1;
@@ -375,22 +375,22 @@ function Im(t, e = "end") {
     }
   };
 }
-function Om(t) {
+function Fm(t) {
   switch (t.type) {
     case "steps":
-      return Im(t.count, t.position);
+      return Lm(t.count, t.position);
     case "elastic":
-      return zi(Am(t.amplitude, t.period), t.mode);
+      return zi(_m(t.amplitude, t.period), t.mode);
     case "bounce":
-      return zi($m, t.mode);
+      return zi(Rm, t.mode);
     case "back":
-      return zi(Pm(t.overshoot), t.mode);
+      return zi(Hm(t.overshoot), t.mode);
   }
 }
 function Yt(t) {
-  return t === void 0 ? ol : dm(t) ? Em(t.points) : Co(t) ? Om(t) : Tm[t] ?? ol;
+  return t === void 0 ? ol : ym(t) ? Cm(t.points) : Co(t) ? Fm(t) : Om[t] ?? ol;
 }
-const fh = 32, Cm = 256, os = /* @__PURE__ */ new Map(), _m = /[MmLlHhVvCcSsQqTtAaZz]/, Rm = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/, Hm = {
+const fh = 32, Wm = 256, os = /* @__PURE__ */ new Map(), Nm = /[MmLlHhVvCcSsQqTtAaZz]/, Dm = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/, Bm = {
   M: 2,
   L: 2,
   H: 1,
@@ -402,7 +402,7 @@ const fh = 32, Cm = 256, os = /* @__PURE__ */ new Map(), _m = /[MmLlHhVvCcSsQqTt
   A: 7,
   Z: 0
 };
-function Lm(t) {
+function zm(t) {
   const e = [];
   let n = 0, s = null;
   const r = () => {
@@ -410,7 +410,7 @@ function Lm(t) {
   };
   for (; n < t.length && (r(), !(n >= t.length)); ) {
     const o = t[n];
-    if (_m.test(o)) {
+    if (Nm.test(o)) {
       s = { type: o, args: [] }, e.push(s), n++;
       continue;
     }
@@ -421,13 +421,13 @@ function Lm(t) {
       s.args.push(o === "1" ? 1 : 0), n++;
       continue;
     }
-    const l = Rm.exec(t.slice(n));
+    const l = Dm.exec(t.slice(n));
     if (!l) break;
     s.args.push(parseFloat(l[0])), n += l[0].length;
   }
   return e;
 }
-function Fm(t, e, n, s, r, o, i, a, l) {
+function qm(t, e, n, s, r, o, i, a, l) {
   if (t === a && e === l) return [];
   let c = Math.abs(n), h = Math.abs(s);
   if (c === 0 || h === 0) return [[t, e, a, l, a, l]];
@@ -502,8 +502,8 @@ function Ss(t) {
   const h = /* @__PURE__ */ new Set(), d = (g) => {
     c < 0 && (c = 0), g.subpath = c, n.push(g);
   };
-  for (const { type: g, args: m } of Lm(t)) {
-    const b = g.toUpperCase(), k = g !== b, y = Hm[b];
+  for (const { type: g, args: m } of zm(t)) {
+    const b = g.toUpperCase(), k = g !== b, y = Bm[b];
     if (b === "Z") {
       (s !== o || r !== i) && d(Ls(s, r, o, i)), c >= 0 && h.add(c), s = o, r = i, a = l = null;
       continue;
@@ -554,7 +554,7 @@ function Ss(t) {
         case "A": {
           const T = x[5] + E, A = x[6] + M;
           let P = s, I = r;
-          for (const C of Fm(s, r, x[0], x[1], x[2], x[3], x[4], T, A))
+          for (const C of qm(s, r, x[0], x[1], x[2], x[3], x[4], T, A))
             d(zr(P, I, C)), P = C[4], I = C[5];
           s = T, r = A;
           break;
@@ -572,9 +572,9 @@ function Ss(t) {
     u.push({ start: g, end: b, length: k, closed: x }), g = b;
   }
   const p = { segments: n, totalLength: f, subpaths: u };
-  return os.size >= Cm && os.delete(os.keys().next().value), os.set(t, p), p;
+  return os.size >= Wm && os.delete(os.keys().next().value), os.set(t, p), p;
 }
-function Wm(t, e) {
+function Ym(t, e) {
   const n = t.lengths;
   if (e <= 0) return 0;
   if (e >= t.length) return 1;
@@ -586,7 +586,7 @@ function Wm(t, e) {
   const o = n[r] - n[s], i = o > 0 ? (e - n[s]) / o : 0;
   return (s + i) / (n.length - 1);
 }
-function Nm(t, e) {
+function jm(t, e) {
   if (t.type === "L") {
     const d = t.length > 0 ? Math.max(0, Math.min(1, e / t.length)) : 0;
     return {
@@ -595,7 +595,7 @@ function Nm(t, e) {
       angle: Math.atan2(t.endY - t.startY, t.endX - t.startX) * 180 / Math.PI
     };
   }
-  const [n, s, r, o, i, a] = t.points, l = Wm(t, e);
+  const [n, s, r, o, i, a] = t.points, l = Ym(t, e);
   let c = uh(t.startX, n, r, i, l), h = uh(t.startY, s, o, a, l);
   if (Math.hypot(c, h) < 1e-9) {
     const d = l < 0.5 ? Math.min(1, l + 1e-3) : Math.max(0, l - 1e-3), f = nn(t.startX, n, r, i, d), u = nn(t.startY, s, o, a, d), p = nn(t.startX, n, r, i, l), g = nn(t.startY, s, o, a, l);
@@ -607,28 +607,28 @@ function Nm(t, e) {
     angle: Math.atan2(h, c) * 180 / Math.PI
   };
 }
-function _f(t, e, n = 0, s = t.length) {
+function Nf(t, e, n = 0, s = t.length) {
   if (s <= n) return { x: 0, y: 0, angle: 0 };
   let r = 0;
   for (let o = n; o < s; o++) {
     const i = t[o];
     if (r + i.length >= e || o === s - 1)
-      return Nm(i, e - r);
+      return jm(i, e - r);
     r += i.length;
   }
   return { x: 0, y: 0, angle: 0 };
 }
-function Dm(t, e) {
+function Km(t, e) {
   const { segments: n, totalLength: s } = Ss(t);
-  return _f(n, Math.max(0, Math.min(1, e)) * s);
+  return Nf(n, Math.max(0, Math.min(1, e)) * s);
 }
-function c6() {
+function b6() {
   os.clear();
 }
-function h6(t) {
+function w6(t) {
   return Ss(t).totalLength;
 }
-const Bm = 24, zm = 320, qm = 2.5, Fs = 72, d6 = 64, Ym = 0.2, jm = 128, Js = /* @__PURE__ */ new Map();
+const Xm = 24, Gm = 320, Um = 2.5, Fs = 72, k6 = 64, Vm = 0.2, Jm = 128, Js = /* @__PURE__ */ new Map();
 let mo = 0, tn;
 const gh = (t) => Math.round(t * 100) / 100;
 function ph(t, e) {
@@ -641,7 +641,7 @@ function ph(t, e) {
   return s.filter((o) => o.length > 0).map((o) => ({ segments: n, start: o.start, end: o.end, length: o.length, closed: o.closed }));
 }
 function il(t, e) {
-  const n = t.closed ? (e % 1 + 1) % 1 : Math.max(0, Math.min(1, e)), s = _f(t.segments, n * t.length, t.start, t.end);
+  const n = t.closed ? (e % 1 + 1) % 1 : Math.max(0, Math.min(1, e)), s = Nf(t.segments, n * t.length, t.start, t.end);
   return [s.x, s.y];
 }
 function mh(t) {
@@ -663,7 +663,7 @@ function bh(t) {
     e += s, n += r;
   return e /= t.length, n /= t.length, t.map(([s, r]) => [s - e, r - n]);
 }
-function Km(t, e, n) {
+function Zm(t, e, n) {
   const s = t.closed && e.closed;
   if (n !== void 0)
     return { offset: s ? Math.abs(n) % Fs / Fs : 0, reversed: n < 0 };
@@ -682,28 +682,28 @@ function Km(t, e, n) {
   }
   return a;
 }
-function Xm(t, e, n) {
+function Qm(t, e, n) {
   return n ? ((e.reversed ? e.offset - t : t + e.offset) % 1 + 1) % 1 : e.reversed ? 1 - t : t;
 }
-function Gm(t, e, n) {
+function ty(t, e, n) {
   return n ? ((e.reversed ? e.offset - t : t - e.offset) % 1 + 1) % 1 : e.reversed ? 1 - t : t;
 }
-function Um(t, e, n) {
-  const s = t.closed && e.closed, r = Km(t, e, n.shapeIndex), o = Math.max(
-    Bm,
-    Math.min(zm, Math.ceil(Math.max(t.length, e.length) / qm))
+function ey(t, e, n) {
+  const s = t.closed && e.closed, r = Zm(t, e, n.shapeIndex), o = Math.max(
+    Xm,
+    Math.min(Gm, Math.ceil(Math.max(t.length, e.length) / Um))
   ), i = /* @__PURE__ */ new Set(), a = (d) => i.add(Math.round(d * 1e7) / 1e7);
   for (let d = 0; d <= o; d++) a(d / o);
   for (const d of mh(t)) a(d);
-  for (const d of mh(e)) a(Gm(d, r, s));
+  for (const d of mh(e)) a(ty(d, r, s));
   let l = [...i].sort((d, f) => d - f);
   s && (l = l.filter((d) => d < 1));
   const c = [], h = [];
   for (const d of l)
-    c.push(...il(t, d)), h.push(...il(e, Xm(d, r, s)));
-  return Vm({ from: c, to: h, closed: s });
+    c.push(...il(t, d)), h.push(...il(e, Qm(d, r, s)));
+  return ny({ from: c, to: h, closed: s });
 }
-function Vm(t) {
+function ny(t) {
   const e = t.from.length / 2;
   if (e <= 3) return t;
   const n = new Uint8Array(e);
@@ -711,7 +711,7 @@ function Vm(t) {
   const s = [[0, e - 1]];
   for (; s.length > 0; ) {
     const [i, a] = s.pop();
-    let l = -1, c = Ym;
+    let l = -1, c = Vm;
     for (let h = i + 1; h < a; h++) {
       const d = Math.max(wh(t.from, i, a, h), wh(t.to, i, a, h));
       d > c && (c = d, l = h);
@@ -727,28 +727,28 @@ function wh(t, e, n, s) {
   const r = t[e * 2], o = t[e * 2 + 1], i = t[n * 2] - r, a = t[n * 2 + 1] - o, l = t[s * 2] - r, c = t[s * 2 + 1] - o, h = i * i + a * a, d = h === 0 ? 0 : Math.max(0, Math.min(1, (l * i + c * a) / h));
   return Math.hypot(l - d * i, c - d * a);
 }
-function Jm(t, e, n) {
+function sy(t, e, n) {
   const s = n.shapeIndex;
   if (tn && tn.from === t && tn.to === e && tn.shapeIndex === s) return tn.plan;
   const o = Js.get(String(s ?? "auto"))?.get(t)?.get(e);
   if (o)
     return tn = { from: t, to: e, shapeIndex: s, plan: o }, o;
   const i = Ss(t).subpaths.filter((u) => u.length > 0).length === Ss(e).subpaths.filter((u) => u.length > 0).length, a = ph(t, !i), l = ph(e, !i), c = {
-    pairs: a.map((u, p) => Um(u, l[p], n))
+    pairs: a.map((u, p) => ey(u, l[p], n))
   };
-  mo >= jm && (Js.clear(), mo = 0);
+  mo >= Jm && (Js.clear(), mo = 0);
   const h = String(s ?? "auto"), d = Js.get(h) ?? /* @__PURE__ */ new Map();
   Js.set(h, d);
   const f = d.get(t) ?? /* @__PURE__ */ new Map();
   return d.set(t, f), f.set(e, c), mo++, tn = { from: t, to: e, shapeIndex: s, plan: c }, c;
 }
-function Zm(t, e, n, s = {}) {
+function ry(t, e, n, s = {}) {
   if (!t) return e;
   if (!e) return t;
   const r = Math.max(0, Math.min(1, n));
   if (r === 0) return t;
   if (r === 1) return e;
-  const o = Jm(t, e, s);
+  const o = sy(t, e, s);
   if (o.pairs.length === 0) return r < 0.5 ? t : e;
   let i = "";
   for (const a of o.pairs) {
@@ -760,13 +760,13 @@ function Zm(t, e, n, s = {}) {
   }
   return i;
 }
-function f6() {
+function v6() {
   Js.clear(), mo = 0, tn = void 0;
 }
 function Or(t) {
   return /^\s*[Mm]\s*[-+]?(?:\d|\.\d)/.test(t);
 }
-const is = Math.PI / 180, Qm = 0.9995;
+const is = Math.PI / 180, oy = 0.9995;
 function lc() {
   return [0, 0, 0, 1];
 }
@@ -776,10 +776,10 @@ function Qt(t, e) {
   const s = e * is / 2, r = Math.sin(s) / n;
   return [t[0] * r, t[1] * r, t[2] * r, Math.cos(s)];
 }
-function ty(t, e, n) {
+function iy(t, e, n) {
   return al(al(Qt([0, 1, 0], e), Qt([1, 0, 0], t)), Qt([0, 0, 1], n));
 }
-function ey(t) {
+function ay(t) {
   const [e, n, s, r] = ln(t), o = 2 * (e * s + n * r), i = 2 * (e * n + s * r), a = 1 - 2 * (e * e + s * s), l = 2 * (n * s - e * r), c = 1 - 2 * (n * n + s * s), h = 2 * (e * s - n * r), d = 1 - 2 * (e * e + n * n), f = Math.asin(Math.max(-1, Math.min(1, -l)));
   return Math.abs(l) < 0.9999999 ? [f / is, Math.atan2(o, d) / is, Math.atan2(i, a) / is] : [f / is, Math.atan2(-h, c) / is, 0];
 }
@@ -792,23 +792,23 @@ function al(t, e) {
     o * c - n * i - s * a - r * l
   ];
 }
-function Rf(t, e) {
+function Df(t, e) {
   return t[0] * e[0] + t[1] * e[1] + t[2] * e[2] + t[3] * e[3];
 }
-function Hf(t) {
+function Bf(t) {
   return Math.hypot(t[0], t[1], t[2], t[3]);
 }
 function ln(t) {
-  const e = Hf(t);
+  const e = Bf(t);
   return e === 0 ? lc() : [t[0] / e, t[1] / e, t[2] / e, t[3] / e];
 }
-function ny(t) {
+function ly(t) {
   return [-t[0], -t[1], -t[2], t[3]];
 }
-function Lf(t, e, n) {
+function zf(t, e, n) {
   const s = ln(t);
-  let r = ln(e), o = Rf(s, r);
-  if (o < 0 && (r = [-r[0], -r[1], -r[2], -r[3]], o = -o), o > Qm)
+  let r = ln(e), o = Df(s, r);
+  if (o < 0 && (r = [-r[0], -r[1], -r[2], -r[3]], o = -o), o > oy)
     return ln([
       s[0] + (r[0] - s[0]) * n,
       s[1] + (r[1] - s[1]) * n,
@@ -823,24 +823,24 @@ function Lf(t, e, n) {
     s[3] * l + r[3] * c
   ]);
 }
-function sy(t, e) {
+function cy(t, e) {
   const [n, s, r, o] = ln(t), i = 2 * (s * e[2] - r * e[1]), a = 2 * (r * e[0] - n * e[2]), l = 2 * (n * e[1] - s * e[0]);
   return [e[0] + o * i + (s * l - r * a), e[1] + o * a + (r * i - n * l), e[2] + o * l + (n * a - s * i)];
 }
-const u6 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const M6 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  conjugate: ny,
-  dot: Rf,
+  conjugate: ly,
+  dot: Df,
   fromAxisAngle: Qt,
-  fromEuler: ty,
+  fromEuler: iy,
   identity: lc,
-  length: Hf,
+  length: Bf,
   multiply: al,
   normalize: ln,
-  rotateVec3: sy,
-  slerp: Lf,
-  toEuler: ey
-}, Symbol.toStringTag, { value: "Module" })), Ke = (t, e, n) => t + (e - t) * n, Ff = 512, qi = /* @__PURE__ */ new Map(), Yi = /* @__PURE__ */ new Map();
+  rotateVec3: cy,
+  slerp: zf,
+  toEuler: ay
+}, Symbol.toStringTag, { value: "Module" })), Ke = (t, e, n) => t + (e - t) * n, qf = 512, qi = /* @__PURE__ */ new Map(), Yi = /* @__PURE__ */ new Map();
 function kh(t) {
   const e = qi.get(t);
   if (e) return e;
@@ -849,25 +849,25 @@ function kh(t) {
     parseInt(n.slice(2, 4), 16),
     parseInt(n.slice(4, 6), 16)
   ];
-  return qi.size < Ff && qi.set(t, s), s;
+  return qi.size < qf && qi.set(t, s), s;
 }
-const vh = (t) => t.charCodeAt(0) === 35, Mh = (t) => t.startsWith("rgb"), xh = (t) => t.startsWith("rgba"), ry = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)/, ji = (t) => Math.round(t).toString(16).padStart(2, "0");
-function oy(t, e, n) {
+const vh = (t) => t.charCodeAt(0) === 35, Mh = (t) => t.startsWith("rgb"), xh = (t) => t.startsWith("rgba"), hy = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)/, ji = (t) => Math.round(t).toString(16).padStart(2, "0");
+function dy(t, e, n) {
   return `#${ji(t)}${ji(e)}${ji(n)}`;
 }
 function Sh(t) {
   const e = Yi.get(t);
   if (e) return e;
-  const n = t.match(ry);
+  const n = t.match(hy);
   if (!n)
     throw new Error(`Invalid rgb color: ${t}`);
   const s = parseInt(n[1], 10), r = parseInt(n[2], 10), o = parseInt(n[3], 10), i = n[4] !== void 0 ? [s, r, o, parseFloat(n[4])] : [s, r, o];
-  return Yi.size < Ff && Yi.set(t, i), i;
+  return Yi.size < qf && Yi.set(t, i), i;
 }
-const iy = (t, e, n) => {
+const fy = (t, e, n) => {
   if (vh(t) && vh(e)) {
     const [s, r, o] = kh(t), [i, a, l] = kh(e), c = Ke(s, i, n), h = Ke(r, a, n), d = Ke(o, l, n);
-    return oy(c, h, d);
+    return dy(c, h, d);
   }
   if ((Mh(t) || xh(t)) && (Mh(e) || xh(e))) {
     const s = Sh(t), r = Sh(e), o = Math.round(Ke(s[0], r[0], n)), i = Math.round(Ke(s[1], r[1], n)), a = Math.round(Ke(s[2], r[2], n));
@@ -878,27 +878,27 @@ const iy = (t, e, n) => {
     return `rgb(${o}, ${i}, ${a})`;
   }
   return n < 1 ? t : e;
-}, ay = (t, e, n) => {
+}, uy = (t, e, n) => {
   const s = Math.min(t.length, e.length), r = [];
   for (let o = 0; o < s; o++)
     r.push(Ke(t[o], e[o], n));
   return r;
-}, ly = (t, e, n) => Lf(t, e, n), Th = (t, e, n) => n < 1 ? t : e, cy = (t, e, n) => Zm(t, e, n);
+}, gy = (t, e, n) => zf(t, e, n), Th = (t, e, n) => n < 1 ? t : e, py = (t, e, n) => ry(t, e, n);
 function Ro(t, e) {
-  return e === "slerp" ? ly : typeof t == "number" ? Ke : Array.isArray(t) ? ay : typeof t == "string" ? t.startsWith("#") || t.startsWith("rgb") ? iy : Or(t) ? cy : Th : Th;
+  return e === "slerp" ? gy : typeof t == "number" ? Ke : Array.isArray(t) ? uy : typeof t == "string" ? t.startsWith("#") || t.startsWith("rgb") ? fy : Or(t) ? py : Th : Th;
 }
-const Wf = 1e3 / 60;
-function Nf(t, e = {}) {
+const Yf = 1e3 / 60;
+function jf(t, e = {}) {
   if (!Fn(t))
     throw new Error(`bakeSpringTrack: track "${t.id}" is not a spring track`);
   const n = new hi(t.spring);
-  return Bf(t, (s) => n.valueAt(s), n.settleTime(), t.spring.from, t.spring.to, e);
+  return Xf(t, (s) => n.valueAt(s), n.settleTime(), t.spring.from, t.spring.to, e);
 }
-function Df(t, e = {}) {
+function Kf(t, e = {}) {
   if (!Ln(t))
     throw new Error(`bakeInertiaTrack: track "${t.id}" is not an inertia track`);
   const n = t.inertia;
-  return Bf(
+  return Xf(
     t,
     (s) => rl(n, s),
     Ir(n),
@@ -907,8 +907,8 @@ function Df(t, e = {}) {
     e
   );
 }
-function Bf(t, e, n, s, r, o) {
-  const i = o.intervalMs ?? Wf, a = o.tolerance ?? 0.01, l = t.delay ?? 0, c = [];
+function Xf(t, e, n, s, r, o) {
+  const i = o.intervalMs ?? Yf, a = o.tolerance ?? 0.01, l = t.delay ?? 0, c = [];
   for (let d = 0; d <= n; d += i)
     c.push({ time: d + l, value: e(d), easing: "linear" });
   const h = c[c.length - 1];
@@ -916,13 +916,13 @@ function Bf(t, e, n, s, r, o) {
     id: t.id,
     target: t.target,
     property: t.property,
-    keyframes: a > 0 ? dy(c, a) : c,
+    keyframes: a > 0 ? yy(c, a) : c,
     ...t.targets && { targets: [...t.targets] },
     ...t.stagger && { stagger: { ...t.stagger } }
   };
 }
-function zf(t, e, n, s = {}) {
-  const r = s.intervalMs ?? Wf, o = typeof n == "function" ? n : Yt(n), i = Ro(t.value, s.interpolation), a = e.time - t.time;
+function Gf(t, e, n, s = {}) {
+  const r = s.intervalMs ?? Yf, o = typeof n == "function" ? n : Yt(n), i = Ro(t.value, s.interpolation), a = e.time - t.time;
   if (a <= 0) return [e];
   const l = [];
   for (let h = r; h < a; h += r) {
@@ -936,26 +936,26 @@ function zf(t, e, n, s = {}) {
   const c = o(1);
   return l.push({ ...e, ...c !== 1 && { value: i(t.value, e.value, c) }, easing: "linear" }), l;
 }
-function g6(t, e) {
-  return Fn(t) ? Nf(t, e) : Ln(t) ? Df(t, e) : t;
+function x6(t, e) {
+  return Fn(t) ? jf(t, e) : Ln(t) ? Kf(t, e) : t;
 }
-function hy(t, e = {}) {
+function my(t, e = {}) {
   const n = t.keyframes;
   if (!n.some((o) => Co(o.easing))) return t;
   const s = n.length > 0 ? [n[0]] : [], r = { ...e, interpolation: t.interpolation ?? e.interpolation };
   for (let o = 1; o < n.length; o++) {
     const i = n[o];
-    Co(i.easing) ? s.push(...zf(n[o - 1], i, i.easing, r)) : s.push(i);
+    Co(i.easing) ? s.push(...Gf(n[o - 1], i, i.easing, r)) : s.push(i);
   }
   return { ...t, keyframes: s };
 }
-function p6(t, e) {
-  return t.filter(fm).map((n) => hy(n, e)).concat(
-    t.filter(Fn).map((n) => Nf(n, e)),
-    t.filter(Ln).map((n) => Df(n, e))
+function S6(t, e) {
+  return t.filter(bm).map((n) => my(n, e)).concat(
+    t.filter(Fn).map((n) => jf(n, e)),
+    t.filter(Ln).map((n) => Kf(n, e))
   );
 }
-function dy(t, e) {
+function yy(t, e) {
   if (t.length <= 2) return t;
   const n = [t[0]];
   for (let s = 1; s < t.length - 1; s++) {
@@ -1054,7 +1054,7 @@ class $n {
     return { from: null, to: null };
   }
 }
-class fy {
+class by {
   track;
   targets;
   sampler;
@@ -1081,7 +1081,7 @@ class fy {
     return this.track;
   }
 }
-class uy {
+class wy {
   track;
   targets;
   duration;
@@ -1108,8 +1108,8 @@ class uy {
     return this.track;
   }
 }
-function qf(t, e) {
-  const n = { ...Dm(t.pathData, e) };
+function Uf(t, e) {
+  const n = { ...Km(t.pathData, e) };
   if (t.matrix) {
     const [s, r, o, i, a, l] = t.matrix, { x: c, y: h } = n;
     n.x = s * c + o * h + a, n.y = r * c + i * h + l;
@@ -1118,25 +1118,25 @@ function qf(t, e) {
   }
   return t.autoRotate && t.rotateOffset && (n.angle += t.rotateOffset), n;
 }
-function m6(t, e, n, s) {
+function T6(t, e, n, s) {
   const r = e + (n - e) * s;
-  return qf(t, r);
+  return Uf(t, r);
 }
 const Ki = {
   upperCase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
   lowerCase: "abcdefghijklmnopqrstuvwxyz",
   upperAndLowerCase: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
   numbers: "0123456789"
-}, gy = 20;
-function py(t) {
+}, ky = 20;
+function vy(t) {
   const e = Ki[t ?? "upperCase"] ?? t ?? Ki.upperCase, n = Array.from(e);
   return n.length > 0 ? n : Array.from(Ki.upperCase);
 }
-function my(t, e, n) {
+function My(t, e, n) {
   let s = (t | 0) ^ Math.imul(e + 1, 2654435761) ^ Math.imul(n + 1, 2246822507);
   return s = Math.imul(s ^ s >>> 16, 2146121005), s = Math.imul(s ^ s >>> 15, 2221713035), (s ^ s >>> 16) >>> 0;
 }
-function yy(t, e, n = 0) {
+function xy(t, e, n = 0) {
   const s = t.from ?? "", r = t.to, o = Math.max(0, Math.min(1, e));
   if (o <= 0) return s;
   if (o >= 1) return r;
@@ -1145,12 +1145,12 @@ function yy(t, e, n = 0) {
     const k = Math.round(o * Math.max(i.length, a.length));
     return l ? i.slice(0, Math.max(0, i.length - k)).join("") + a.slice(Math.max(0, a.length - k)).join("") : a.slice(0, k).join("") + i.slice(k).join("");
   }
-  const c = Math.max(0, Math.min(0.999, t.revealDelay ?? 0)), h = Math.max(0, (o - c) / (1 - c)), d = Math.floor(h * a.length), f = t.tweenLength === !1 ? a.length : Math.round(i.length + (a.length - i.length) * o), u = py(t.chars), p = t.refreshRate ?? gy, g = p > 0 ? Math.floor(n * p / 1e3) : 0, m = t.seed ?? 1;
+  const c = Math.max(0, Math.min(0.999, t.revealDelay ?? 0)), h = Math.max(0, (o - c) / (1 - c)), d = Math.floor(h * a.length), f = t.tweenLength === !1 ? a.length : Math.round(i.length + (a.length - i.length) * o), u = vy(t.chars), p = t.refreshRate ?? ky, g = p > 0 ? Math.floor(n * p / 1e3) : 0, m = t.seed ?? 1;
   let b = "";
   for (let k = 0; k < f; k++) {
     const y = l ? k >= f - d : k < d, w = l ? a[a.length - (f - k)] : a[k];
     y && w !== void 0 || w === " " || w === `
-` ? b += w : b += u[my(m, k, g) % u.length];
+` ? b += w : b += u[My(m, k, g) % u.length];
   }
   return b;
 }
@@ -1309,7 +1309,7 @@ class Wt {
    */
   getStateAtTime(e) {
     const n = /* @__PURE__ */ new Map();
-    if (e = um(e, this._config.drawingRate ?? 0), this._hasSharedWrites())
+    if (e = wm(e, this._config.drawingRate ?? 0), this._hasSharedWrites())
       this._resolveShared(e, n);
     else
       for (const [s, r] of this._trackPlayers) {
@@ -1361,12 +1361,12 @@ class Wt {
     a || (a = /* @__PURE__ */ new Map(), e.set(s, a));
     const l = this._textTracks.get(n);
     if (l && typeof o == "number") {
-      a.set("text", yy(l.textConfig, o, Math.max(0, i)));
+      a.set("text", xy(l.textConfig, o, Math.max(0, i)));
       return;
     }
     const c = this._motionPathTracks.get(n);
     if (c && typeof o == "number") {
-      const h = qf(c.motionPathConfig, o);
+      const h = Uf(c.motionPathConfig, o);
       a.set("motionPathX", h.x), a.set("motionPathY", h.y), c.motionPathConfig.autoRotate && a.set("motionPathRotate", h.angle);
     } else
       a.set(r, o);
@@ -1394,16 +1394,16 @@ class Wt {
    */
   addTrack(e) {
     if (this._tracks.push(e), this._sharedWrites = null, Ln(e)) {
-      this._trackPlayers.set(e.id, new uy(e));
+      this._trackPlayers.set(e.id, new wy(e));
       return;
     }
     if (Fn(e)) {
-      this._trackPlayers.set(e.id, new fy(e)), this._springTracks.set(e.id, e);
+      this._trackPlayers.set(e.id, new by(e)), this._springTracks.set(e.id, e);
       return;
     }
     if (ic(e))
       this._trackPlayers.set(e.id, new $n(e)), this._textTracks.set(e.id, e);
-    else if (Af(e)) {
+    else if (_f(e)) {
       const n = {
         id: e.id,
         target: e.target,
@@ -1518,7 +1518,7 @@ class Wt {
    */
   toDefinition() {
     return {
-      formatVersion: Ef(this._tracks),
+      formatVersion: Cf(this._tracks),
       id: this.id,
       name: this.name,
       config: { ...this._config },
@@ -1576,8 +1576,8 @@ class Wt {
     return this._config.alternate && (e === -1 || this._loopIteration < e) ? (this._loopIteration++, this._armRepeatDelay(), this._direction = "forward", this._repeatDelayRemaining === 0) : (this._playbackState = "idle", this.onComplete?.(), !1);
   }
 }
-const by = 100;
-function Yf(t, e, n, s) {
+const Sy = 100;
+function Vf(t, e, n, s) {
   const r = [], o = [], { duration: i, alternate: a } = s, l = (u, p, g, m) => {
     o.push([u, p]);
     const b = [];
@@ -1587,24 +1587,24 @@ function Yf(t, e, n, s) {
     for (const k of b) r.push({ kind: "event", index: k, direction: g });
   };
   let c = e.time, h = e.direction, d = e.fresh === !0;
-  const f = Math.min(by, Math.max(0, n.iteration - e.iteration));
+  const f = Math.min(Sy, Math.max(0, n.iteration - e.iteration));
   for (let u = 0; u < f; u++) {
     const p = h === "forward" ? i : 0;
     l(c, p, h, d), r.push({ kind: "repeat" }), a ? (h = h === "forward" ? "reverse" : "forward", c = p, d = !1) : (c = h === "forward" ? 0 : i, d = !0);
   }
   return f > 0 && s.holding && !a ? { crossings: r, passes: o } : (l(c, n.time, h, d), { crossings: r, passes: o });
 }
-function wy(t) {
+function Ty(t) {
   return typeof t == "number" && Number.isFinite(t) || typeof t == "string" || Array.isArray(t) && t.every((e) => typeof e == "number" && Number.isFinite(e));
 }
-function jf(t) {
+function Jf(t) {
   return typeof t == "object" && t !== null && !Array.isArray(t) && typeof t.$ref == "string";
 }
-function ky(t, e) {
+function Ey(t, e) {
   if (t !== void 0)
     return typeof t == "function" ? t(e) : Object.prototype.hasOwnProperty.call(t, e) ? t[e] : void 0;
 }
-function Kf(t, e) {
+function Zf(t, e) {
   let n = !1;
   const s = (i, a, l) => {
     const c = e(i, a, l);
@@ -1617,28 +1617,28 @@ function Kf(t, e) {
   });
   return n ? { ...t, tracks: o } : t;
 }
-function y6(t) {
+function E6(t) {
   const e = [];
-  return Kf(t, (n, s) => (jf(n) && e.push({ name: n.$ref, ...n.default !== void 0 ? { default: n.default } : {}, path: s }), n)), e;
+  return Zf(t, (n, s) => (Jf(n) && e.push({ name: n.$ref, ...n.default !== void 0 ? { default: n.default } : {}, path: s }), n)), e;
 }
-function vy(t, e) {
-  return Kf(t, (n, s, r) => {
-    if (!jf(n)) return n;
-    const o = ky(e, n.$ref), i = o !== void 0 ? o : n.default;
+function Ay(t, e) {
+  return Zf(t, (n, s, r) => {
+    if (!Jf(n)) return n;
+    const o = Ey(e, n.$ref), i = o !== void 0 ? o : n.default;
     if (i === void 0)
       throw new Error(`tinyfly: no value for "${n.$ref}" (${s}) and no default. Pass it when loading, or give the token a "default".`);
-    if (r ? typeof i != "number" || !Number.isFinite(i) : !wy(i))
+    if (r ? typeof i != "number" || !Number.isFinite(i) : !Ty(i))
       throw new Error(`tinyfly: "${n.$ref}" (${s}) needs ${r ? "a number" : "a number, a string or an array of numbers"}, got ${JSON.stringify(i)}.`);
     return i;
   });
 }
-function My(t) {
+function $y(t) {
   return Ln(t) ? {
     id: t.id,
     target: t.target,
     property: t.property,
     kind: "inertia",
-    inertia: Xf(t.inertia),
+    inertia: Qf(t.inertia),
     ..._e(t)
   } : Fn(t) ? {
     id: t.id,
@@ -1654,7 +1654,7 @@ function My(t) {
     textConfig: { ...t.textConfig },
     keyframes: t.keyframes.map(Xi),
     ..._e(t)
-  } : Af(t) ? {
+  } : _f(t) ? {
     id: t.id,
     target: t.target,
     property: "motionPath",
@@ -1670,7 +1670,7 @@ function My(t) {
     ..._e(t)
   };
 }
-function Xf(t) {
+function Qf(t) {
   return { ...t, ...Array.isArray(t.end) && { end: [...t.end] } };
 }
 function Xi(t) {
@@ -1689,7 +1689,7 @@ function _e(t) {
     ...t.stagger !== void 0 && { stagger: { ...t.stagger } }
   };
 }
-function xy(t) {
+function Py(t) {
   if (Ln(t)) {
     const e = t;
     return {
@@ -1697,7 +1697,7 @@ function xy(t) {
       target: e.target,
       property: e.property,
       kind: "inertia",
-      inertia: Xf(e.inertia),
+      inertia: Qf(e.inertia),
       ..._e(e)
     };
   }
@@ -1743,10 +1743,10 @@ function xy(t) {
     ..._e(t)
   });
 }
-function Sy(t) {
+function Iy(t) {
   const e = t._config.markers;
   return {
-    formatVersion: Ef(t.tracks),
+    formatVersion: Cf(t.tracks),
     id: t.id,
     name: t.name,
     config: {
@@ -1758,7 +1758,7 @@ function Sy(t) {
       ...t._config.drawingRate ? { drawingRate: t._config.drawingRate } : {},
       ...e && { markers: e.map((n) => ({ ...n })) }
     },
-    tracks: t.tracks.map(My),
+    tracks: t.tracks.map($y),
     ...t.captions && { captions: JSON.parse(JSON.stringify(t.captions)) }
   };
 }
@@ -1768,19 +1768,19 @@ function ur(t, e = {}) {
     throw new Error(
       `tinyfly: this animation uses format version ${n}, but this tinyfly reads up to version ${hh}. Update tinyfly to play it.`
     );
-  const s = vy(t, e.resolve);
+  const s = Ay(t, e.resolve);
   return new Wt({
     id: s.id,
     name: s.name,
     config: s.config,
-    tracks: s.tracks.map(xy),
+    tracks: s.tracks.map(Py),
     captions: s.captions
   });
 }
-function b6(t) {
-  return JSON.stringify(Sy(t));
+function A6(t) {
+  return JSON.stringify(Iy(t));
 }
-function w6(t, e = {}) {
+function $6(t, e = {}) {
   const n = JSON.parse(t);
   return ur(n, e);
 }
@@ -1799,23 +1799,23 @@ function ve(t) {
     }
   };
 }
-function Gf(t, e, n) {
+function tu(t, e, n) {
   return e + t.next() * (n - e);
 }
-function Ty(t, e, n, s) {
-  if (s <= 0) return Gf(t, e, n);
+function Oy(t, e, n, s) {
+  if (s <= 0) return tu(t, e, n);
   const r = Math.floor((n - e) / s), o = Math.round(t.next() * r);
   return e + o * s;
 }
-function k6(t, e) {
+function P6(t, e) {
   if (e.length !== 0)
     return e[Math.floor(t.next() * e.length)];
 }
-function v6(t, e = 0, n = 1) {
+function I6(t, e = 0, n = 1) {
   const s = 1 - t.next(), r = t.next();
   return e + n * Math.sqrt(-2 * Math.log(s)) * Math.cos(2 * Math.PI * r);
 }
-function M6(t, e) {
+function O6(t, e) {
   const n = [...e];
   for (let s = n.length - 1; s > 0; s--) {
     const r = Math.floor(t.next() * (s + 1));
@@ -1823,13 +1823,13 @@ function M6(t, e) {
   }
   return n;
 }
-const Uf = /^([+\-*/])=\s*(-?[\d.]+)$/, Vf = /^random\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?:,\s*(-?[\d.]+)\s*)?\)$/i;
-function x6(t) {
-  return typeof t != "string" ? !1 : Uf.test(t.trim()) || Vf.test(t.trim());
+const eu = /^([+\-*/])=\s*(-?[\d.]+)$/, nu = /^random\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?:,\s*(-?[\d.]+)\s*)?\)$/i;
+function C6(t) {
+  return typeof t != "string" ? !1 : eu.test(t.trim()) || nu.test(t.trim());
 }
-function Jf(t, e = {}) {
+function su(t, e = {}) {
   if (typeof t != "string") return t;
-  const n = t.trim(), s = Uf.exec(n);
+  const n = t.trim(), s = eu.exec(n);
   if (s) {
     const [, o, i] = s, a = e.base ?? 0, l = Number.parseFloat(i);
     switch (o) {
@@ -1843,27 +1843,27 @@ function Jf(t, e = {}) {
         return l === 0 ? a : a / l;
     }
   }
-  const r = Vf.exec(n);
+  const r = nu.exec(n);
   if (r) {
     if (!e.random)
       throw new Error(
         `resolveValue: "${n}" needs a random source — pass one via context.random`
       );
     const o = Number.parseFloat(r[1]), i = Number.parseFloat(r[2]), a = r[3] !== void 0 ? Number.parseFloat(r[3]) : void 0;
-    return a !== void 0 ? Ty(e.random, o, i, a) : Gf(e.random, o, i);
+    return a !== void 0 ? Oy(e.random, o, i, a) : tu(e.random, o, i);
   }
   return t;
 }
-function Ey(t, e = 0, n) {
+function Cy(t, e = 0, n) {
   const s = [];
   let r = e;
   for (const o of t) {
-    const i = Jf(o, { base: r, random: n });
+    const i = su(o, { base: r, random: n });
     s.push(i), typeof i == "number" && (r = i);
   }
   return s;
 }
-class S6 {
+class _6 {
   random;
   constructor(e) {
     this.random = ve(e);
@@ -1873,14 +1873,14 @@ class S6 {
     return this.random.seed;
   }
   resolve(e, n = 0) {
-    return Jf(e, { base: n, random: this.random });
+    return su(e, { base: n, random: this.random });
   }
   resolveSequence(e, n = 0) {
-    return Ey(e, n, this.random);
+    return Cy(e, n, this.random);
   }
 }
-const Ay = 600;
-function $y(t) {
+const _y = 600;
+function Ry(t) {
   if (Array.isArray(t)) {
     const [f, u, p, g] = t;
     return { fn: Eh(f, u, p, g), bezier: [f, u, p, g] };
@@ -1894,15 +1894,15 @@ function $y(t) {
     const [f, u, p, g] = r.points, m = [a(f), l(u), a(p), l(g)];
     return { fn: Eh(...m), bezier: m };
   }
-  const c = [], h = [], d = Math.max(8, Math.ceil(Ay / e.length));
+  const c = [], h = [], d = Math.max(8, Math.ceil(_y / e.length));
   for (const f of e)
     for (let u = c.length === 0 ? 0 : 1; u <= d; u++) {
-      const [p, g] = Oy(f, u / d);
+      const [p, g] = Fy(f, u / d);
       c.push(a(p)), h.push(l(g));
     }
-  return { fn: Cy(c, h) };
+  return { fn: Wy(c, h) };
 }
-function Py(t = {}) {
+function Hy(t = {}) {
   const n = 0.1 + Math.max(0, Math.min(1, t.strength ?? 0.7)) * 0.7, s = [1];
   for (let o = n; o > 2e-3; o *= n) s.push(2 * Math.sqrt(o));
   const r = s.reduce((o, i) => o + i, 0);
@@ -1921,11 +1921,11 @@ function Py(t = {}) {
     return 1;
   };
 }
-function Iy(t = {}) {
+function Ly(t = {}) {
   const e = Math.max(1, t.wiggles ?? 10), n = t.type ?? "easeOut", s = (r) => n === "uniform" ? 1 : n === "easeInOut" ? Math.sin(Math.PI * r) : (1 - r) ** 2;
   return (r) => r <= 0 || r >= 1 ? 0 : Math.sin(r * e * Math.PI * 2) * s(r);
 }
-function Oy(t, e) {
+function Fy(t, e) {
   if (t.type === "L") {
     const [c, h] = t.points;
     return [t.startX + (c - t.startX) * e, t.startY + (h - t.startY) * e];
@@ -1936,7 +1936,7 @@ function Oy(t, e) {
     l * l * l * t.startY + 3 * l * l * e * s + 3 * l * e * e * o + e * e * e * a
   ];
 }
-function Cy(t, e) {
+function Wy(t, e) {
   return (n) => {
     if (n <= t[0]) return e[0];
     if (n >= t[t.length - 1]) return e[e.length - 1];
@@ -1968,9 +1968,9 @@ function Eh(t, e, n, s) {
     return r(a, e, s);
   };
 }
-const _y = 350, Ry = 300, Hy = 550;
-function T6(t, e = {}) {
-  const n = e.lead ?? _y, s = e.gap ?? Ry, r = e.tail ?? Hy, o = [];
+const Ny = 350, Dy = 300, By = 550;
+function R6(t, e = {}) {
+  const n = e.lead ?? Ny, s = e.gap ?? Dy, r = e.tail ?? By, o = [];
   let i = 0;
   return t.forEach((a, l) => {
     const c = [];
@@ -1991,10 +1991,10 @@ function T6(t, e = {}) {
     o.push({ id: a.id ?? `s${l}`, start: i, duration: d - i, cues: c }), i = d;
   }), { duration: i, scenes: o, cues: o.flatMap((a) => a.cues) };
 }
-function E6(t) {
+function H6(t) {
   return t.cues.map((e) => ({ id: e.id, time: e.start, label: e.text }));
 }
-function A6(t, e) {
+function L6(t, e) {
   let n = t.scenes[0];
   for (const s of t.scenes)
     if (e >= s.start) n = s;
@@ -2008,13 +2008,13 @@ function cc(t, e) {
 function gi(t, e) {
   return (e - t.offset) / ui(t);
 }
-function $6(t, e) {
+function F6(t, e) {
   return cc(t, Math.round(gi(t, e)));
 }
-function P6(t, e) {
+function W6(t, e) {
   return cc(t, Math.ceil(gi(t, e) - 1e-9));
 }
-function I6(t, e, n) {
+function N6(t, e, n) {
   const s = Math.max(1, Math.round(t.beatsPerBar ?? 4)), r = [];
   if (!(t.bpm > 0) || n < e) return r;
   for (let o = Math.ceil(gi(t, e) - 1e-9); ; o++) {
@@ -2025,7 +2025,7 @@ function I6(t, e, n) {
   return r;
 }
 const Xn = 100;
-function O6(t, e, n = {}) {
+function D6(t, e, n = {}) {
   const s = n.minBpm ?? 70, r = n.maxBpm ?? 180, o = Math.max(1, Math.round(e / Xn)), i = Math.min(t.length, Math.round((n.maxSeconds ?? 60) * e)), a = Math.floor(i / o);
   if (a < 4) return { bpm: 120, offset: 0, confidence: 0 };
   const l = new Float64Array(a);
@@ -2071,8 +2071,8 @@ function O6(t, e, n = {}) {
   const E = 60 * Xn / y, M = p > 0 ? Math.max(0, Math.min(1, u(g) / p)) : 0, S = (w + 0.5) * 1e3 / Xn;
   return { bpm: Math.round(E * 100) / 100, offset: Math.round(S % (6e4 / E)), confidence: M };
 }
-const Ly = 600, Fy = 250, Ah = 1;
-function C6(t, e) {
+const zy = 600, qy = 250, Ah = 1;
+function B6(t, e) {
   const n = e.target ?? "Camera", s = { x: e.stage.width / 2, y: e.stage.height / 2 }, r = {}, o = (d, f, u, p) => {
     const g = r[d] ??= [];
     for (; g.length > 0 && g[g.length - 1].time >= f; ) g.pop();
@@ -2094,7 +2094,7 @@ function C6(t, e) {
   h.length > 0 && a(0, l);
   for (const d of h)
     if ("frame" in d) {
-      const f = Math.max(Ah, d.duration ?? Ly);
+      const f = Math.max(Ah, d.duration ?? zy);
       a(d.at, l), l = {
         focusX: d.frame.focus?.x ?? s.x,
         focusY: d.frame.focus?.y ?? s.y,
@@ -2102,7 +2102,7 @@ function C6(t, e) {
         rotate: d.frame.rotate ?? 0
       }, a(d.at + f, l, d.easing ?? (f > Ah ? "ease-in-out" : void 0));
     } else {
-      const { follow: f } = d, u = f.lag ?? Fy, p = new Wt({ id: "follow", tracks: [{ id: "x", target: "s", property: "x", keyframes: f.x }] }), g = (k) => p.getStateAtTime(k).values.get("s")?.get("x") ?? l.focusX, m = [d.at, ...f.x.map((k) => k.time).filter((k) => k > d.at && k < d.until), d.until];
+      const { follow: f } = d, u = f.lag ?? qy, p = new Wt({ id: "follow", tracks: [{ id: "x", target: "s", property: "x", keyframes: f.x }] }), g = (k) => p.getStateAtTime(k).values.get("s")?.get("x") ?? l.focusX, m = [d.at, ...f.x.map((k) => k.time).filter((k) => k > d.at && k < d.until), d.until];
       a(d.at, l);
       const b = (k) => ({
         focusX: g(k) + (f.lead ?? 0),
@@ -2127,7 +2127,7 @@ function C6(t, e) {
   }
   return Object.entries(r).map(([d, f]) => ({ id: `${n}-${d}`, target: n, property: d, keyframes: f }));
 }
-function Wy(t, e) {
+function Yy(t, e) {
   const n = t.toLowerCase(), s = e.toLowerCase();
   let r = Array.from({ length: s.length + 1 }, (o, i) => i);
   for (let o = 1; o <= n.length; o++) {
@@ -2143,7 +2143,7 @@ function Ho(t, e) {
   if (s && Math.min(t.length, s.length) >= 3) return s;
   let r, o = 1 / 0;
   for (const i of e) {
-    const a = Wy(t, i);
+    const a = Yy(t, i);
     a < o && (o = a, r = i);
   }
   return r !== void 0 && o <= Math.max(2, Math.floor(t.length / 3)) ? r : void 0;
@@ -2168,44 +2168,44 @@ function Es(t, e, n = 1) {
   const s = t * n / e;
   return s - Math.floor(s);
 }
-function Zf(t) {
+function ru(t) {
   const e = t - Math.floor(t);
   return 1 - Math.abs(e * 2 - 1);
 }
-function _6(t, e) {
+function z6(t, e) {
   const n = Math.max(1, Math.round(e.cycles ?? 1)), s = e.amplitude ?? 1, r = Es(t, e.period, n) + (e.phase ?? 0), o = r - Math.floor(r);
   switch (e.shape ?? "sine") {
     case "triangle":
-      return s * (Zf(o + 0.25) * 2 - 1);
+      return s * (ru(o + 0.25) * 2 - 1);
     case "square":
       return o < 0.5 ? s : -s;
     default:
       return s * Math.sin(o * Math.PI * 2);
   }
 }
-function R6(t, e) {
+function q6(t, e) {
   const n = Math.max(1, Math.round(e.cycles ?? 1)), s = typeof e.easing == "function" ? e.easing : Yt(e.easing ?? "ease-in-out"), r = Es(t, e.period, n) + (e.phase ?? 0);
-  return s(Zf(r));
+  return s(ru(r));
 }
-function H6(t, e) {
-  const n = Qf(e.seed), s = Math.max(1, Math.round(e.cycles ?? 1)), r = (Es(t, e.period, 1) + (e.phase ?? 0)) * Math.PI * 2, o = s / Math.PI;
-  return tu([Math.cos(r) * o + 7.31, Math.sin(r) * o + 3.17], n, e.octaves ?? 1);
+function Y6(t, e) {
+  const n = ou(e.seed), s = Math.max(1, Math.round(e.cycles ?? 1)), r = (Es(t, e.period, 1) + (e.phase ?? 0)) * Math.PI * 2, o = s / Math.PI;
+  return iu([Math.cos(r) * o + 7.31, Math.sin(r) * o + 3.17], n, e.octaves ?? 1);
 }
-function L6(t, e, n) {
-  const s = Qf(n.seed), r = Math.max(1, Math.round(n.cycles ?? 1)), o = Math.max(1, Math.round(n.cyclesAlong ?? 1)), i = Es(t, n.period, 1) * Math.PI * 2, a = Es(e, n.periodAlong, 1) * Math.PI * 2, l = r / Math.PI, c = o / Math.PI;
-  return tu([Math.cos(i) * l + 5.13, Math.sin(i) * l + 9.47, Math.cos(a) * c + 2.71, Math.sin(a) * c + 6.29], s, n.octaves ?? 1);
+function j6(t, e, n) {
+  const s = ou(n.seed), r = Math.max(1, Math.round(n.cycles ?? 1)), o = Math.max(1, Math.round(n.cyclesAlong ?? 1)), i = Es(t, n.period, 1) * Math.PI * 2, a = Es(e, n.periodAlong, 1) * Math.PI * 2, l = r / Math.PI, c = o / Math.PI;
+  return iu([Math.cos(i) * l + 5.13, Math.sin(i) * l + 9.47, Math.cos(a) * c + 2.71, Math.sin(a) * c + 6.29], s, n.octaves ?? 1);
 }
-const Qf = (t) => typeof t == "string" ? ie(t) : (t ?? 0) >>> 0;
-function tu(t, e, n) {
+const ou = (t) => typeof t == "string" ? ie(t) : (t ?? 0) >>> 0;
+function iu(t, e, n) {
   const s = Math.max(1, Math.min(6, Math.round(n)));
   let r = 0, o = 1, i = 0;
   for (let a = 0; a < s; a++) {
     const l = 2 ** a;
-    r += o * Ny(t.map((c) => c * l), e + a * 1013), i += o, o *= 0.5;
+    r += o * jy(t.map((c) => c * l), e + a * 1013), i += o, o *= 0.5;
   }
   return r / i;
 }
-function Ny(t, e) {
+function jy(t, e) {
   const n = t.length, s = t.map(Math.floor), o = t.map((a, l) => a - s[l]).map((a) => a * a * (3 - 2 * a));
   let i = 0;
   for (let a = 0; a < 1 << n; a++) {
@@ -2215,35 +2215,35 @@ function Ny(t, e) {
       const d = a >> h & 1;
       l *= d ? o[h] : 1 - o[h], c.push(s[h] + d);
     }
-    l !== 0 && (i += l * Dy(c, e));
+    l !== 0 && (i += l * Ky(c, e));
   }
   return i;
 }
-function Dy(t, e) {
+function Ky(t, e) {
   let n = (e ^ 2654435769) >>> 0;
   for (const s of t)
     n = Math.imul(n ^ (s | 0), 2246822507) >>> 0, n = (n ^ n >>> 13) >>> 0, n = Math.imul(n, 3266489909) >>> 0, n = (n ^ n >>> 16) >>> 0;
   return n / 4294967296 * 2 - 1;
 }
-function F6(t, e = {}) {
+function K6(t, e = {}) {
   if (t.length === 0) throw new Error("curve: needs at least one key");
   const s = { id: "curve", target: "curve", property: "value", keyframes: t.map((o) => ({ time: o.at, value: o.value, easing: o.easing })).sort((o, i) => o.time - i.time), interpolation: e.interpolation }, r = new $n(s);
   return (o) => r.getValueAtTime(o);
 }
-function W6(t, e) {
+function X6(t, e) {
   return e * ui({ bpm: t.bpm });
 }
-function N6(t, e) {
+function G6(t, e) {
   const n = Math.max(1, Math.round(t / ui(e)));
   return { beats: n, grid: { ...e, bpm: n * 6e4 / t } };
 }
-function D6(t, e, n = {}) {
+function U6(t, e, n = {}) {
   const s = Math.max(1e-6, n.attack ?? 0.05), r = Math.max(1e-6, n.decay ?? 0.4), o = gi(e, t), i = o - Math.floor(o), a = i < s ? i / s : Math.max(0, 1 - (i - s) / r), l = n.barAccent ?? 0;
   if (l <= 0) return a;
   const c = Math.max(1, Math.round(e.beatsPerBar ?? 4)), d = (Math.floor(o) % c + c) % c === 0;
   return a * (d ? 1 + l : 1) / (1 + l);
 }
-function B6(t, e, n = {}) {
+function V6(t, e, n = {}) {
   const s = n.fps ?? 30, r = Math.max(1, Math.round(e / s)), o = Math.max(1, Math.ceil(t.length / r)), i = new Float32Array(o), a = Math.min(0.99, Math.max(0, n.smoothing ?? 0.5));
   let l = 0, c = 0;
   for (let h = 0; h < o; h++) {
@@ -2256,21 +2256,21 @@ function B6(t, e, n = {}) {
   if (n.normalize !== !1 && c > 0) for (let h = 0; h < o; h++) i[h] /= c;
   return i;
 }
-function z6(t, e, n = 30, s) {
+function J6(t, e, n = 30, s) {
   if (t.length === 0) return 0;
   const o = (s ? Es(e, s) * s : e) * n / 1e3, i = Math.floor(o), a = t[Math.min(t.length - 1, Math.max(0, i))], l = t[Math.min(t.length - 1, Math.max(0, i + 1))];
   return a + (l - a) * (o - i);
 }
-const By = {
+const Xy = {
   "16:9": 16 / 9,
   "2.39:1": 2.39,
   "4:3": 4 / 3,
   "1:1": 1,
   "9:16": 9 / 16,
   "4:5": 4 / 5
-}, eu = (t) => typeof t == "number" ? t : By[t];
-function q6(t, e) {
-  const n = eu(e), s = t.width / t.height;
+}, au = (t) => typeof t == "number" ? t : Xy[t];
+function Z6(t, e) {
+  const n = au(e), s = t.width / t.height;
   if (n >= s) {
     const o = t.width / n;
     return { x: 0, y: (t.height - o) / 2, width: t.width, height: o };
@@ -2278,11 +2278,11 @@ function q6(t, e) {
   const r = t.height * n;
   return { x: (t.width - r) / 2, y: 0, width: r, height: t.height };
 }
-function Y6(t, e) {
-  const n = eu(t), s = (r) => Math.max(2, Math.round(r / 2) * 2);
+function Q6(t, e) {
+  const n = au(t), s = (r) => Math.max(2, Math.round(r / 2) * 2);
   return "width" in e ? { width: s(e.width), height: s(e.width / n) } : { width: s(e.height * n), height: s(e.height) };
 }
-function j6(t, e = {}) {
+function tE(t, e = {}) {
   const n = (s) => ({
     x: t.x + t.width * (1 - s) / 2,
     y: t.y + t.height * (1 - s) / 2,
@@ -2292,7 +2292,7 @@ function j6(t, e = {}) {
   return { action: n(e.action ?? 0.9), title: n(e.title ?? 0.8) };
 }
 const Pe = (t) => Math.round(t * 1e3) / 1e3;
-function zy(t, e = {}) {
+function Gy(t, e = {}) {
   if (t.length === 0) return "";
   const n = e.curviness ?? 1, s = e.closed ?? !1, r = t.length;
   let o = `M${Pe(t[0].x)} ${Pe(t[0].y)}`;
@@ -2313,7 +2313,7 @@ const Dt = (t, e = 0) => {
   const n = parseFloat(t ?? "");
   return Number.isFinite(n) ? n : e;
 };
-function qy(t) {
+function Uy(t) {
   const e = (t ?? "").trim().split(/[\s,]+/).filter(Boolean).map(Number), n = [];
   for (let s = 0; s + 1 < e.length; s += 2) n.push({ x: e[s], y: e[s + 1] });
   return n;
@@ -2337,7 +2337,7 @@ function hc(t) {
       return `M${Dt(e.x1)} ${Dt(e.y1)} L${Dt(e.x2)} ${Dt(e.y2)}`;
     case "polyline":
     case "polygon": {
-      const n = qy(e.points);
+      const n = Uy(e.points);
       if (n.length === 0) return null;
       const s = n.map((r, o) => `${o === 0 ? "M" : "L"}${r.x} ${r.y}`).join(" ");
       return t.tag.toLowerCase() === "polygon" ? `${s} Z` : s;
@@ -2346,7 +2346,7 @@ function hc(t) {
       return null;
   }
 }
-function K6(t, e, n) {
+function eE(t, e, n) {
   const s = Math.max(2, Math.round(n.samples ?? 32)), r = Math.max(0, n.length), o = n.since !== void 0 ? Math.max(e - r, n.since) : e - r;
   if (o >= e) return [];
   const i = n.period, a = [];
@@ -2356,8 +2356,8 @@ function K6(t, e, n) {
   }
   return a;
 }
-const Yy = 2.5;
-function jy(t) {
+const Vy = 2.5;
+function Jy(t) {
   const e = [], n = [], s = t.length, r = (o, i) => {
     for (let a = o + i; a >= 0 && a < s; a += i) {
       const l = (t[a].x - t[o].x) * i, c = (t[a].y - t[o].y) * i, h = Math.hypot(l, c);
@@ -2370,12 +2370,12 @@ function jy(t) {
     let d = c[0] + h[0], f = c[1] + h[1];
     const u = Math.hypot(d, f);
     u < 1e-9 ? (d = c[0], f = c[1]) : (d /= u, f /= u);
-    const p = d * c[0] + f * c[1], g = Math.min(Yy, 1 / Math.max(p, 1e-6)), m = i.width / 2 * g;
+    const p = d * c[0] + f * c[1], g = Math.min(Vy, 1 / Math.max(p, 1e-6)), m = i.width / 2 * g;
     e.push({ x: i.x - f * m, y: i.y + d * m }), n.push({ x: i.x + f * m, y: i.y - d * m });
   }
   return { left: e, right: n };
 }
-function Ky(t) {
+function Zy(t) {
   const e = t.length;
   if (e < 2) return null;
   const n = t[e - 1];
@@ -2386,37 +2386,37 @@ function Ky(t) {
   }
   return null;
 }
-const X6 = { scale: 1, turn: 0, x: 0, y: 0 };
-function G6(t = {}) {
+const nE = { scale: 1, turn: 0, x: 0, y: 0 };
+function sE(t = {}) {
   return { scale: t.scale ?? 1, turn: t.turn ?? 0, x: t.x ?? 0, y: t.y ?? 0 };
 }
-function Xy(t, e, n) {
+function Qy(t, e, n) {
   const { ax: s, ay: r } = pi(t, e);
   return { scale: t, turn: e, x: n.x - (s * n.x - r * n.y), y: n.y - (r * n.x + s * n.y) };
 }
-function nu(t, e) {
+function lu(t, e) {
   const { ax: n, ay: s } = pi(t.scale, t.turn);
   return { x: n * e.x - s * e.y + t.x, y: s * e.x + n * e.y + t.y };
 }
-function U6(t, e) {
-  const n = nu(e, { x: t.x, y: t.y });
+function rE(t, e) {
+  const n = lu(e, { x: t.x, y: t.y });
   return { scale: t.scale * e.scale, turn: t.turn + e.turn, x: n.x, y: n.y };
 }
-function V6(t) {
+function oE(t) {
   if (t.scale === 0) throw new Error("invertSimilarity: a scale of 0 cannot be undone");
-  const e = { scale: 1 / t.scale, turn: -t.turn, x: 0, y: 0 }, n = nu(e, { x: t.x, y: t.y });
+  const e = { scale: 1 / t.scale, turn: -t.turn, x: 0, y: 0 }, n = lu(e, { x: t.x, y: t.y });
   return { ...e, x: -n.x, y: -n.y };
 }
-function Gy(t) {
+function t1(t) {
   const { ax: e, ay: n } = pi(t.scale, t.turn), s = 1 - e, r = -n, o = s * s + r * r;
   return o < 1e-18 ? null : { x: (t.x * s + t.y * r) / o, y: (t.y * s - t.x * r) / o };
 }
-function J6(t, e) {
+function iE(t, e) {
   if (t.scale <= 0) throw new Error("powSimilarity: the scale must be positive");
-  const n = Math.pow(t.scale, e), s = t.turn * e, r = Gy(t);
-  return r ? Xy(n, s, r) : { scale: n, turn: s, x: t.x * e, y: t.y * e };
+  const n = Math.pow(t.scale, e), s = t.turn * e, r = t1(t);
+  return r ? Qy(n, s, r) : { scale: n, turn: s, x: t.x * e, y: t.y * e };
 }
-function Z6(t) {
+function aE(t) {
   const { ax: e, ay: n } = pi(t.scale, t.turn);
   return [e, n, -n, e, t.x, t.y];
 }
@@ -2428,27 +2428,27 @@ function dc([t, e, n], s = {}) {
   const r = s.scale ?? 1, o = s.centre ?? { x: 0, y: 0 }, i = Math.sqrt(3) / 2;
   return { x: o.x + (t - e) * i * r, y: o.y + ((t + e) * 0.5 - n) * r };
 }
-const su = ([t, e, n]) => t + e + n;
-function ru(t, e = {}) {
-  const [n, s, r] = t.min, [o, i, a] = t.max, l = (f) => dc(f, e), c = [(n + o) / 2, (s + i) / 2, (r + a) / 2], h = su(c), d = [
+const cu = ([t, e, n]) => t + e + n;
+function hu(t, e = {}) {
+  const [n, s, r] = t.min, [o, i, a] = t.max, l = (f) => dc(f, e), c = [(n + o) / 2, (s + i) / 2, (r + a) / 2], h = cu(c), d = [
     { side: "top", depth: h, tag: t.tag, points: [l([n, s, a]), l([o, s, a]), l([o, i, a]), l([n, i, a])] },
     { side: "left", depth: h, tag: t.tag, points: [l([n, i, r]), l([o, i, r]), l([o, i, a]), l([n, i, a])] },
     { side: "right", depth: h, tag: t.tag, points: [l([o, s, r]), l([o, i, r]), l([o, i, a]), l([o, s, a])] }
   ];
   return t.hide ? d.filter((f) => !t.hide.includes(f.side)) : d;
 }
-function ou(t, e = {}) {
-  return t.map((n) => ({ box: n, depth: su([(n.min[0] + n.max[0]) / 2, (n.min[1] + n.max[1]) / 2, (n.min[2] + n.max[2]) / 2]) })).sort((n, s) => n.depth - s.depth).flatMap(({ box: n }) => ru(n, e));
+function du(t, e = {}) {
+  return t.map((n) => ({ box: n, depth: cu([(n.min[0] + n.max[0]) / 2, (n.min[1] + n.max[1]) / 2, (n.min[2] + n.max[2]) / 2]) })).sort((n, s) => n.depth - s.depth).flatMap(({ box: n }) => hu(n, e));
 }
-function Q6(t = {}) {
+function lE(t = {}) {
   const e = t.size ?? 10, s = (t.thickness ?? 2) / 2, r = [
     { tag: 0, min: [-s, -s, -s], max: [e - s, s, s] },
     { tag: 1, min: [e - s, -s, -s], max: [e + s, e - s, s] },
     { tag: 2, min: [e - s, e - s, -s], max: [e + s, e + s, e] }
   ], o = t.centre ?? { x: 0, y: 0 }, i = dc([2 * e / 3, e / 3, e / 3], { scale: t.scale }), a = { centre: { x: o.x - i.x, y: o.y - i.y }, scale: t.scale };
-  return { boxes: r, faces: [...ou(r, a), ...ru({ ...r[0], hide: ["right"] }, a)] };
+  return { boxes: r, faces: [...du(r, a), ...hu({ ...r[0], hide: ["right"] }, a)] };
 }
-function tE(t = {}) {
+function cE(t = {}) {
   const e = Math.max(2, Math.round(t.steps ?? 8)), n = t.tread ?? 1.5, s = t.rise ?? 0.25, r = t.width ?? 3, o = t.base ?? 1.5, i = Math.max(1, Math.round(e * (n - 2 * s) / (n + 2 * s))), a = 2 * (e + i), l = n * (e - i) / a, c = [
     { dir: [1, 0, 0], across: [0, 1, 0], count: e },
     { dir: [0, 1, 0], across: [-1, 0, 0], count: e },
@@ -2468,9 +2468,9 @@ function tE(t = {}) {
     d = [d[0] + b.dir[0] * b.count * n, d[1] + b.dir[1] * b.count * n, 0];
   }
   const u = a * l, p = t.centre ?? { x: 0, y: 0 }, g = dc([e * n / 2, e * n / 2, u / 2 + o], { scale: t.scale }), m = { centre: { x: p.x - g.x, y: p.y - g.y }, scale: t.scale };
-  return { boxes: h, faces: ou(h, m), rise: l };
+  return { boxes: h, faces: du(h, m), rise: l };
 }
-function Uy(t, e, n) {
+function e1(t, e, n) {
   let s = 0;
   for (const r of t) {
     const o = (e - r.x) ** 2 + (n - r.y) ** 2;
@@ -2478,7 +2478,7 @@ function Uy(t, e, n) {
   }
   return s;
 }
-function eE(t, e = {}) {
+function hE(t, e = {}) {
   if (t.length === 0) return [];
   const n = e.threshold ?? 1, s = Math.max(0.5, e.cell ?? 4), r = Math.sqrt(1 / n) * 1.6, o = e.bounds ?? {
     x: Math.min(...t.map((u) => u.x - u.r * r)),
@@ -2486,7 +2486,7 @@ function eE(t, e = {}) {
     width: Math.max(...t.map((u) => u.x + u.r * r)) - Math.min(...t.map((u) => u.x - u.r * r)),
     height: Math.max(...t.map((u) => u.y + u.r * r)) - Math.min(...t.map((u) => u.y - u.r * r))
   }, i = Math.max(2, Math.ceil(o.width / s) + 1), a = Math.max(2, Math.ceil(o.height / s) + 1), l = new Float64Array(i * a);
-  for (let u = 0; u < a; u++) for (let p = 0; p < i; p++) l[u * i + p] = Uy(t, o.x + p * s, o.y + u * s) - n;
+  for (let u = 0; u < a; u++) for (let p = 0; p < i; p++) l[u * i + p] = e1(t, o.x + p * s, o.y + u * s) - n;
   const c = (u, p) => l[p * i + u], h = (u, p, g, m, b, k) => {
     const y = g === k ? 0.5 : g / (g - k);
     return { x: u + (m - u) * y, y: p + (b - p) * y };
@@ -2529,10 +2529,10 @@ function eE(t, e = {}) {
           break;
       }
     }
-  const f = Vy(d);
+  const f = n1(d);
   return e.smooth === !1 ? f : f.map((u) => $h($h(u)));
 }
-function Vy(t) {
+function n1(t) {
   const e = (o) => `${Math.round(o.x * 1e3)},${Math.round(o.y * 1e3)}`, n = /* @__PURE__ */ new Map();
   t.forEach(([o, i], a) => {
     for (const l of [o, i]) {
@@ -2566,7 +2566,7 @@ function $h(t) {
   }
   return e;
 }
-function nE(t) {
+function dE(t) {
   const e = Math.min(1, Math.max(0, t.progress));
   if (e <= 0) return [];
   const n = t.width / 2, s = n * (0.55 + 0.75 * e), r = Math.max(t.length * e, s * 1.2), o = t.x, i = t.y + r - s, a = Math.max(0.1, n * (0.35 - 0.3 * e)), l = i - Math.sqrt(Math.max(0, s * s - a * a)), c = Math.max(0, l - t.y), h = 8, d = [], f = [];
@@ -2581,7 +2581,7 @@ function nE(t) {
   }
   return [...f, ...b, ...d.reverse()];
 }
-function sE(t) {
+function fE(t) {
   const e = Math.min(1, Math.max(0, t.grow ?? 1)), n = e >= 1 ? 1 : 1 - Math.pow(1 - e, 3) + 0.08 * Math.sin(e * Math.PI) * e, s = t.r * Math.max(0, n);
   if (s <= 0) return [];
   const r = Math.max(12, Math.round(t.segments ?? 48)), o = t.wobble ?? 0.05, i = t.time ?? 0, a = t.period ? i / t.period : i / 2500, l = (a - Math.floor(a)) * Math.PI * 2, c = t.seed ?? 0, h = [];
@@ -2591,7 +2591,7 @@ function sE(t) {
   }
   return h;
 }
-function rE(t) {
+function uE(t) {
   const e = t.progress;
   if (e <= 0 || e >= 1) return [];
   const n = Math.max(3, Math.round(t.pieces ?? 8)), s = [], r = t.r * (1 + 1.2 * e), o = Math.PI * 2 / n * 0.6 * (1 - e);
@@ -2605,11 +2605,11 @@ function rE(t) {
   }
   return s;
 }
-function oE(t, e = {}) {
+function gE(t, e = {}) {
   const n = Math.max(0.05, 1 + t);
   return { sx: e.keep === "volume" ? 1 / Math.sqrt(n) : 1 / n, sy: n };
 }
-function iE(t, e, n = { x: 0, y: 0 }) {
+function pE(t, e, n = { x: 0, y: 0 }) {
   return t.map((s) => ({ x: n.x + (s.x - n.x) * e.sx, y: n.y + (s.y - n.y) * e.sy }));
 }
 function sr(t, e) {
@@ -2640,7 +2640,7 @@ function ne(t) {
 function kn(t, e, n) {
   return [t[0] + (e[0] - t[0]) * n, t[1] + (e[1] - t[1]) * n, t[2] + (e[2] - t[2]) * n];
 }
-const aE = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const mE = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   add: sr,
   cross: gr,
@@ -2651,7 +2651,7 @@ const aE = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   normalize: ne,
   scale: Pn,
   subtract: fe
-}, Symbol.toStringTag, { value: "Module" })), Jy = Math.PI / 180;
+}, Symbol.toStringTag, { value: "Module" })), s1 = Math.PI / 180;
 function yi() {
   return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 }
@@ -2698,7 +2698,7 @@ function fc(t, e, n) {
     s[r] *= n[0], s[4 + r] *= n[1], s[8 + r] *= n[2];
   return s[12] = t[0], s[13] = t[1], s[14] = t[2], s;
 }
-function Zy(t) {
+function r1(t) {
   const e = new Array(16);
   for (let n = 0; n < 4; n++) for (let s = 0; s < 4; s++) e[s * 4 + n] = t[n * 4 + s];
   return e;
@@ -2726,15 +2726,15 @@ function uc(t) {
     (c * w - h * k + d * b) * C
   ];
 }
-function Qy(t, e, n, s) {
-  const r = 1 / Math.tan(t * Jy / 2), o = 1 / (n - s);
+function o1(t, e, n, s) {
+  const r = 1 / Math.tan(t * s1 / 2), o = 1 / (n - s);
   return [r / e, 0, 0, 0, 0, r, 0, 0, 0, 0, (s + n) * o, -1, 0, 0, 2 * s * n * o, 0];
 }
-function t1(t, e, n, s, r, o) {
+function i1(t, e, n, s, r, o) {
   const i = 1 / (e - t), a = 1 / (s - n), l = 1 / (o - r);
   return [2 * i, 0, 0, 0, 0, 2 * a, 0, 0, 0, 0, -2 * l, 0, -(e + t) * i, -(s + n) * a, -(o + r) * l, 1];
 }
-function e1(t, e, n = [0, 1, 0]) {
+function a1(t, e, n = [0, 1, 0]) {
   const s = ne(fe(t, e)), r = ne(gr(n, s)), o = gr(s, r);
   return [
     r[0],
@@ -2759,20 +2759,20 @@ function he(t, e) {
   const n = t[0] * e[0] + t[4] * e[1] + t[8] * e[2] + t[12], s = t[1] * e[0] + t[5] * e[1] + t[9] * e[2] + t[13], r = t[2] * e[0] + t[6] * e[1] + t[10] * e[2] + t[14], o = t[3] * e[0] + t[7] * e[1] + t[11] * e[2] + t[15];
   return o === 1 || o === 0 ? [n, s, r] : [n / o, s / o, r / o];
 }
-const lE = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const yE = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   compose: fc,
   fromQuat: Ee,
   identity: yi,
   invert: uc,
-  lookAt: e1,
+  lookAt: a1,
   multiply: Lt,
-  orthographic: t1,
-  perspective: Qy,
+  orthographic: i1,
+  perspective: o1,
   scaling: In,
   transformPoint: he,
   translation: vn,
-  transpose: Zy
+  transpose: r1
 }, Symbol.toStringTag, { value: "Module" })), qr = {
   "power1.in": [0.55, 0.085, 0.68, 0.53],
   "power1.out": [0.25, 0.46, 0.45, 0.94],
@@ -2810,7 +2810,7 @@ const lE = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   "power2.out": "ease-out-cubic",
   "power2.inout": "ease-in-out-cubic"
 };
-function n1(t) {
+function l1(t) {
   let e = t.trim().toLowerCase();
   e = e.replace(/\.ease(in|out|inout)$/, ".$1");
   const n = /^([a-z]+\d?)(\(.*\))?$/.exec(e);
@@ -2819,9 +2819,9 @@ function n1(t) {
 Yt({ type: "bounce", mode: "in" });
 Yt({ type: "bounce", mode: "in-out" });
 function Lo(t) {
-  const e = iu.get(t.trim().toLowerCase());
+  const e = fu.get(t.trim().toLowerCase());
   if (e) return e;
-  const n = n1(t), s = /^steps\(\s*(\d+)\s*\)$/.exec(n);
+  const n = l1(t), s = /^steps\(\s*(\d+)\s*\)$/.exec(n);
   if (s) {
     const i = { type: "steps", count: Math.max(1, Number.parseInt(s[1], 10)) + 1, position: "none" };
     return { easing: i, fn: Yt(i) };
@@ -2836,9 +2836,9 @@ function Lo(t) {
   }
   return n in Ph ? { easing: Ph[n] } : n in qr ? { easing: { type: "cubic-bezier", points: qr[n] } } : { easing: "ease-out" };
 }
-const iu = /* @__PURE__ */ new Map();
+const fu = /* @__PURE__ */ new Map();
 function gc(t, e) {
-  return iu.set(
+  return fu.set(
     t.trim().toLowerCase(),
     e.bezier ? { easing: { type: "cubic-bezier", points: e.bezier }, fn: e.fn } : { fn: e.fn, requiresBaking: "custom" }
   ), t;
@@ -2851,11 +2851,11 @@ function cl(t) {
     return n = Math.imul(n ^ n >>> 15, n | 1), n ^= n + Math.imul(n ^ n >>> 7, n | 61), ((n ^ n >>> 14) >>> 0) / 4294967296;
   };
 }
-const au = /^\s*random\(\s*(\[.*\]|[^)]*)\s*\)\s*$/;
-function lu(t) {
-  return typeof t == "string" && au.test(t);
+const uu = /^\s*random\(\s*(\[.*\]|[^)]*)\s*\)\s*$/;
+function gu(t) {
+  return typeof t == "string" && uu.test(t);
 }
-function s1(t = 1) {
+function c1(t = 1) {
   let e = cl(t);
   const n = (l, c) => ((...h) => h.length >= l ? c(...h) : (d) => c(...h, d)), s = (l, c, h) => Math.min(Math.max(h, Math.min(l, c)), Math.max(l, c)), r = (l, c, h, d, f) => c === l ? h : h + (f - l) / (c - l) * (d - h), o = (l, c) => {
     if (typeof l == "number") return l === 0 ? c : Math.round(c / l) * l;
@@ -2911,17 +2911,17 @@ function s1(t = 1) {
       return l;
     },
     distribute: ({ base: l = 0, amount: c, each: h, from: d = "start", ease: f }) => (u, p, g) => {
-      const m = g.length, k = ac(u, m, { ...c !== void 0 ? { amount: c } : { each: h ?? 1 }, from: d }), y = c !== void 0 ? c : (h ?? 1) * Pf(m, d), w = f && y > 0 ? f(k / y) * y : k;
+      const m = g.length, k = ac(u, m, { ...c !== void 0 ? { amount: c } : { each: h ?? 1 }, from: d }), y = c !== void 0 ? c : (h ?? 1) * Hf(m, d), w = f && y > 0 ? f(k / y) * y : k;
       return l + w;
     },
     pipe: (...l) => (c) => l.reduce((h, d) => d(h), c),
-    splitColor: (l) => r1(l),
+    splitColor: (l) => h1(l),
     getUnit: (l) => typeof l == "number" ? "" : /^-?[\d.]+(?:e[-+]?\d+)?([a-z%]*)$/i.exec(l.trim())?.[1] ?? "",
     seed: (l) => {
       e = cl(l);
     },
     resolveRandomString: (l) => {
-      const c = au.exec(l)?.[1] ?? "";
+      const c = uu.exec(l)?.[1] ?? "";
       if (c.startsWith("[")) {
         const p = c.slice(1, -1).split(",").map((g) => g.trim()).filter(Boolean).map((g) => Number.isFinite(Number(g)) ? Number(g) : g.replace(/^['"]|['"]$/g, ""));
         return p[Math.floor(e() * p.length)];
@@ -2939,7 +2939,7 @@ function Ih(t, e, n) {
   }
   return r <= n ? s : e;
 }
-function r1(t) {
+function h1(t) {
   const e = t.trim(), n = /^#([0-9a-f]{3,8})$/i.exec(e)?.[1];
   if (n) {
     const o = (n.length <= 4 ? [...n].map((i) => i + i).join("") : n).match(/../g).map((i) => Number.parseInt(i, 16));
@@ -2948,19 +2948,19 @@ function r1(t) {
   const s = (/rgba?\(([^)]+)\)/i.exec(e)?.[1] ?? "0,0,0").split(/[\s,/]+/).filter(Boolean).map((r) => Number.parseFloat(r));
   return s.length >= 4 ? [s[0], s[1], s[2], s[3]] : [s[0] ?? 0, s[1] ?? 0, s[2] ?? 0];
 }
-const o1 = /^([+-])=\s*(-?[\d.]+)$/, i1 = /^([<>])\s*(?:([+-])?=?\s*(-?[\d.]+))?$/;
+const d1 = /^([+-])=\s*(-?[\d.]+)$/, f1 = /^([<>])\s*(?:([+-])?=?\s*(-?[\d.]+))?$/;
 function Ws(t, e) {
   const n = e.scale ?? 1, s = (c) => Number.parseFloat(c) * n;
   if (t === void 0) return e.cursor;
   if (typeof t == "number") return t * n;
   const r = t.trim();
   if (r === "") return e.cursor;
-  const o = o1.exec(r);
+  const o = d1.exec(r);
   if (o) {
     const c = s(o[2]);
     return e.cursor + (o[1] === "-" ? -c : c);
   }
-  const i = i1.exec(r);
+  const i = f1.exec(r);
   if (i) {
     const c = i[1] === "<" ? e.previousStart : e.previousEnd;
     if (i[3] === void 0) return c;
@@ -2978,12 +2978,12 @@ function Ws(t, e) {
   const l = e.labels.get(r);
   return l !== void 0 ? l : /^-?[\d.]+$/.test(r) ? s(r) : e.cursor;
 }
-function a1(t) {
+function u1(t) {
   if (typeof t != "object" || t === null) return !1;
   const e = t;
   return e.grid !== void 0 || e.from === "random" || Array.isArray(e.from) || e.ease !== void 0 || e.axis !== void 0;
 }
-function l1(t, e, n = {}) {
+function g1(t, e, n = {}) {
   if (t === 0) return [];
   const s = e.grid === "auto" ? Math.max(1, Math.min(t, n.columnsFromLayout?.() ?? t)) : Array.isArray(e.grid) ? Math.max(1, e.grid[1]) : t, r = Array.isArray(e.grid) ? Math.max(1, e.grid[0]) : Math.ceil(t / s), o = (p) => ({ x: p % s, y: Math.floor(p / s) }), i = e.from ?? "start", a = Array.isArray(i) ? { x: i[0] * (s - 1), y: i[1] * (r - 1) } : typeof i == "number" ? o(Math.max(0, Math.min(t - 1, i))) : i === "end" ? o(t - 1) : i === "center" || i === "edges" ? { x: (s - 1) / 2, y: (r - 1) / 2 } : { x: 0, y: 0 }, l = (p) => {
     const { x: g, y: m } = o(p), b = Math.abs(g - a.x), k = Math.abs(m - a.y);
@@ -3024,7 +3024,7 @@ const pc = /* @__PURE__ */ new Set([
   "paused",
   "scrollTrigger",
   "spring"
-]), c1 = {
+]), p1 = {
   rotation: "rotate",
   rotationZ: "rotate",
   rotationX: "rotateX",
@@ -3035,7 +3035,7 @@ const pc = /* @__PURE__ */ new Set([
 function bo(t) {
   const e = {}, n = {};
   for (const [s, r] of Object.entries(t))
-    pc.has(s) ? e[s] = r : n[c1[s] ?? s] = r;
+    pc.has(s) ? e[s] = r : n[p1[s] ?? s] = r;
   return { config: e, properties: n };
 }
 function Fo(t, e) {
@@ -3043,13 +3043,13 @@ function Fo(t, e) {
 }
 function hl(t, e) {
   if (t !== void 0)
-    return typeof t == "number" ? { each: t * 1e3 } : a1(t) ? { offsets: l1(e?.count ?? 0, t, e ?? {}).map((s) => s * 1e3) } : {
+    return typeof t == "number" ? { each: t * 1e3 } : u1(t) ? { offsets: g1(e?.count ?? 0, t, e ?? {}).map((s) => s * 1e3) } : {
       ...t.each !== void 0 && { each: t.each * 1e3 },
       ...t.amount !== void 0 && { amount: t.amount * 1e3 },
       ...t.from !== void 0 && { from: t.from }
     };
 }
-const h1 = {
+const m1 = {
   opacity: 1,
   x: 0,
   y: 0,
@@ -3074,16 +3074,16 @@ const h1 = {
   clipBottom: 0,
   clipLeft: 0
 };
-function cu(t) {
-  return h1[t];
+function pu(t) {
+  return m1[t];
 }
-function d1(t) {
+function y1(t) {
   const e = typeof t == "string" || Array.isArray(t) ? { path: t } : t;
   if (!e || typeof e.path != "string" && !Array.isArray(e.path))
     throw new Error("gsap-compat: motionPath needs a path — SVG path data or an array of { x, y } points.");
   let n;
   if (Array.isArray(e.path))
-    n = zy(e.path, { curviness: e.curviness });
+    n = Gy(e.path, { curviness: e.curviness });
   else if (Or(e.path))
     n = e.path;
   else
@@ -3093,23 +3093,23 @@ function d1(t) {
   const s = { pathData: n };
   return e.autoRotate !== void 0 && e.autoRotate !== !1 && (s.autoRotate = !0, typeof e.autoRotate == "number" && (s.rotateOffset = e.autoRotate)), e.matrix && (s.matrix = e.matrix), { config: s, start: e.start ?? 0, end: e.end ?? 1 };
 }
-function f1(t) {
+function b1(t) {
   const e = typeof t == "string" || Array.isArray(t) ? { path: t } : { ...t };
   return { ...e, start: e.end ?? 1, end: e.start ?? 0 };
 }
-function hu(t) {
+function mu(t) {
   return typeof t == "object" && t !== null && "shape" in t ? t.shape : t;
 }
-function u1(t) {
+function w1(t) {
   if (t.morphSVG === void 0) return t;
-  const { morphSVG: e, ...n } = t, s = hu(e);
+  const { morphSVG: e, ...n } = t, s = mu(e);
   if (typeof s != "string" || !Or(s))
     throw new Error(
       `gsap-compat: morphSVG "${String(s)}" is not path data. Selectors and elements are resolved by live.to(); timeline() and tf need the path data itself.`
     );
   return { ...n, d: s };
 }
-function g1(t, e) {
+function k1(t, e) {
   if (t === !0) return [0, e];
   if (t === !1) return [0, 0];
   if (typeof t == "number") return [0, Oh(t, e)];
@@ -3123,16 +3123,16 @@ function g1(t, e) {
   const r = s(n[0]), o = s(n[1]);
   return r <= o ? [r, o] : [o, r];
 }
-function p1(t, e) {
-  const [n, s] = g1(t, e);
+function v1(t, e) {
+  const [n, s] = k1(t, e);
   return { strokeDasharray: [s - n, e], strokeDashoffset: -n };
 }
-function m1(t, e) {
+function M1(t, e) {
   if (t.drawSVG === void 0) return t;
   const { drawSVG: n, ...s } = t;
-  return { ...s, ...p1(n, e) };
+  return { ...s, ...v1(n, e) };
 }
-function y1(t) {
+function x1(t) {
   if (t.drawSVG !== void 0)
     throw new Error(
       "gsap-compat: drawSVG needs the stroke length from the page. Use live.to(), or animate strokeDasharray / strokeDashoffset directly (see drawSvgProperties)."
@@ -3142,12 +3142,12 @@ function y1(t) {
 function Oh(t, e) {
   return Math.max(0, Math.min(e, t));
 }
-function b1(t) {
+function S1(t) {
   let e = 2166136261;
   for (let n = 0; n < t.length; n++) e = Math.imul(e ^ t.charCodeAt(n), 16777619);
   return e >>> 0;
 }
-function w1(t, e, n) {
+function T1(t, e, n) {
   if (t.scrambleText !== void 0) {
     const s = t.scrambleText, r = typeof s == "string" ? { text: s } : s;
     if (typeof r?.text != "string")
@@ -3161,7 +3161,7 @@ function w1(t, e, n) {
       ...o !== void 0 && { revealDelay: Math.min(o, 0.999) },
       ...r.tweenLength !== void 0 && { tweenLength: r.tweenLength },
       ...r.rightToLeft !== void 0 && { rightToLeft: r.rightToLeft },
-      seed: r.seed ?? b1(`${e}|${r.text}`)
+      seed: r.seed ?? S1(`${e}|${r.text}`)
     };
   }
   if (t.text !== void 0) {
@@ -3178,7 +3178,7 @@ function w1(t, e, n) {
 function mc(t) {
   return Math.max(0.1, t / 25);
 }
-function k1(t, e) {
+function E1(t, e) {
   const n = typeof e == "number" ? { velocity: e } : e;
   if (typeof n?.velocity != "number" || !Number.isFinite(n.velocity))
     throw new Error("gsap-compat: inertia needs a velocity for each property — a number, or { velocity }.");
@@ -3191,7 +3191,7 @@ function k1(t, e) {
   };
   return typeof n.end == "function" ? r.end = [n.end(_o(r))] : n.end !== void 0 && (r.end = Array.isArray(n.end) ? [...n.end] : n.end), r;
 }
-function v1(t) {
+function A1(t) {
   const e = t === !0 ? {} : typeof t == "string" ? { preset: t } : t;
   if (e.preset !== void 0 && !(e.preset in Bi))
     throw new Error(
@@ -3205,7 +3205,7 @@ function v1(t) {
     ...e.restDelta !== void 0 && { restDelta: e.restDelta }
   };
 }
-function M1(t, e) {
+function $1(t, e) {
   if (t === !0 || typeof t == "string") return;
   const n = t.velocity;
   return typeof n == "number" ? n : n?.[e];
@@ -3247,7 +3247,7 @@ class us {
     const { config: r, properties: o } = bo(Ns(n)), { motionPath: i, text: a, scrambleText: l, ...c } = o, h = this.targetsOf(e)[0], d = { ...r };
     for (const p of Object.keys(c))
       d[p] = this.resolveStart(h, p);
-    i !== void 0 && (d.motionPath = f1(i));
+    i !== void 0 && (d.motionPath = b1(i));
     const f = {}, u = String(this.resolveStart(h, "text"));
     return a !== void 0 && (f.text = Gi(a), d.text = typeof a == "object" ? { ...a, value: u } : u), l !== void 0 && (f.text = Gi(l), d.scrambleText = typeof l == "object" ? { ...l, text: u } : u), this.build(e, { ...c, ...f }, d, s);
   }
@@ -3387,10 +3387,10 @@ class us {
         `no usable start value for "${A}" on "${f[0]}" — it will snap to ${String(I)}. Use fromTo() to animate it.`
       ), C = I), y !== void 0 && (typeof C != "number" || typeof I != "number") && this.warn(`spring works on numbers, so "${A}" on "${f[0]}" eases instead`), y !== void 0 && typeof C == "number" && typeof I == "number") {
         const J = {
-          ...v1(y),
+          ...A1(y),
           from: C,
           to: I,
-          velocity: M1(y, A) ?? this.options.startVelocity?.(f[0], A) ?? 0
+          velocity: $1(y, A) ?? this.options.startVelocity?.(f[0], A) ?? 0
         }, tt = this.nextTrackId(`${f[0]}-${A}-spring`), V = {
           id: tt,
           target: f[0],
@@ -3401,7 +3401,7 @@ class us {
           spring: J,
           delay: u + p
         };
-        this.timeline.addTrack(V), k.push(tt), w = Math.max(w, gm(J));
+        this.timeline.addTrack(V), k.push(tt), w = Math.max(w, km(J));
         for (const H of f) this.lastValues.set(`${H}|${A}`, I);
         continue;
       }
@@ -3422,7 +3422,7 @@ class us {
       ), k.push(Y);
       for (const J of f) this.lastValues.set(`${J}|${A}`, I);
     }
-    const E = w1({ text: l, scrambleText: c }, f[0], g);
+    const E = T1({ text: l, scrambleText: c }, f[0], g);
     if (E) {
       const A = n?.text ?? n?.scrambleText, P = A !== void 0 ? Gi(A) : this.resolveStart(f[0], "text"), I = this.nextTrackId(`${f[0]}-text`), C = {
         id: I,
@@ -3438,7 +3438,7 @@ class us {
       for (const L of f) this.lastValues.set(`${L}|text`, E.to);
     }
     if (a !== void 0) {
-      const { config: A, start: P, end: I } = d1(a), C = this.nextTrackId(`${f[0]}-motionPath`), L = {
+      const { config: A, start: P, end: I } = y1(a), C = this.nextTrackId(`${f[0]}-motionPath`), L = {
         id: C,
         target: f[0],
         ...f.length > 1 && { targets: f },
@@ -3457,7 +3457,7 @@ class us {
           this.warn(`inertia on "${A}" needs a numeric start value; skipped`);
           continue;
         }
-        const C = k1(I, P), L = this.nextTrackId(`${f[0]}-${A}-inertia`), Y = {
+        const C = E1(I, P), L = this.nextTrackId(`${f[0]}-${A}-inertia`), Y = {
           id: L,
           target: f[0],
           ...f.length > 1 && { targets: f },
@@ -3490,7 +3490,7 @@ class us {
     const a = typeof o == "string" ? Lo(o) : void 0;
     if (a?.requiresBaking === "custom" || this.options.bakeEases && Co(r)) {
       const c = a?.fn ?? Yt(r);
-      return [i, ...zf(i, { time: s, value: n }, c, { intervalMs: this.options.bakeIntervalMs })];
+      return [i, ...Gf(i, { time: s, value: n }, c, { intervalMs: this.options.bakeIntervalMs })];
     }
     return [i, { time: s, value: n, ...r && { easing: r } }];
   }
@@ -3508,7 +3508,7 @@ class us {
       throw new Error(
         `gsap-compat: no starting shape for "${e}". Use fromTo({ d: … }, { morphSVG: … }), or live.to(), which reads the element's current shape.`
       );
-    const i = cu(n);
+    const i = pu(n);
     return i !== void 0 ? (this.warn(
       `no start value for "${n}" on "${e}" — using the static default ${i}. GSAP would read the live DOM here; tinyfly cannot, so pass an explicit fromTo() or a defaults map.`
     ), i) : (this.warn(`no start value or default for "${n}" on "${e}" — using 0`), 0);
@@ -3551,16 +3551,16 @@ function Gi(t) {
   }
   return String(t ?? "");
 }
-function x1(t) {
+function P1(t) {
   return new us(t);
 }
 function Ns(t) {
-  return y1(u1(t));
+  return x1(w1(t));
 }
-function S1(t) {
+function I1(t) {
   return !Array.isArray(t) || t.length !== 4 ? null : `matrix3d(${Ee(ln(t)).map((n) => Math.round(n * 1e6) / 1e6 + 0).join(", ")})`;
 }
-const T1 = /* @__PURE__ */ new Set([
+const O1 = /* @__PURE__ */ new Set([
   "blur",
   "brightness",
   "glow",
@@ -3569,16 +3569,16 @@ const T1 = /* @__PURE__ */ new Set([
   "shadowY",
   "shadowBlur",
   "shadowColor"
-]), E1 = "#ffffff", A1 = "rgba(0, 0, 0, 0.5)";
-function $1(t) {
+]), C1 = "#ffffff", _1 = "rgba(0, 0, 0, 0.5)";
+function R1(t) {
   const e = [];
-  if (t.blur !== void 0 && e.push(`blur(${Math.max(0, t.blur)}px)`), t.brightness !== void 0 && e.push(`brightness(${Math.max(0, t.brightness)})`), t.glow !== void 0 && e.push(`drop-shadow(0 0 ${Math.max(0, t.glow)}px ${t.glowColor ?? E1})`), t.shadowX !== void 0 || t.shadowY !== void 0 || t.shadowBlur !== void 0) {
+  if (t.blur !== void 0 && e.push(`blur(${Math.max(0, t.blur)}px)`), t.brightness !== void 0 && e.push(`brightness(${Math.max(0, t.brightness)})`), t.glow !== void 0 && e.push(`drop-shadow(0 0 ${Math.max(0, t.glow)}px ${t.glowColor ?? C1})`), t.shadowX !== void 0 || t.shadowY !== void 0 || t.shadowBlur !== void 0) {
     const n = t.shadowX ?? 0, s = t.shadowY ?? 0, r = Math.max(0, t.shadowBlur ?? 0);
-    e.push(`drop-shadow(${n}px ${s}px ${r}px ${t.shadowColor ?? A1})`);
+    e.push(`drop-shadow(${n}px ${s}px ${r}px ${t.shadowColor ?? _1})`);
   }
   return e.length > 0 ? e.join(" ") : null;
 }
-function P1(t, e) {
+function H1(t, e) {
   const n = t.childNodes.length === 1 ? t.firstChild : null;
   if (n && n.nodeType === 3) {
     const s = n;
@@ -3587,13 +3587,13 @@ function P1(t, e) {
   }
   t.textContent !== e && (t.textContent = e);
 }
-function I1(t) {
+function L1(t) {
   if (!("ownerSVGElement" in t)) return;
   const e = t.style;
   !e || e.transformBox || (e.transformBox = "fill-box", e.transformOrigin || (e.transformOrigin = "50% 50%"));
 }
-const O1 = "data-tinyfly-rotate", C1 = "data-tinyfly-box", _1 = "data-tinyfly-parent";
-function R1(t) {
+const F1 = "data-tinyfly-rotate", W1 = "data-tinyfly-box", N1 = "data-tinyfly-parent";
+function D1(t) {
   if (t === null) return;
   const e = t.trim().split(/[\s,]+/).map(Number);
   if (e.length !== 4 || !e.every(Number.isFinite)) return;
@@ -3601,23 +3601,23 @@ function R1(t) {
   return { x: n, y: s, width: r, height: o };
 }
 function rr(t) {
-  const e = {}, n = t.getAttribute(O1), s = n === null || n.trim() === "" ? NaN : Number(n);
+  const e = {}, n = t.getAttribute(F1), s = n === null || n.trim() === "" ? NaN : Number(n);
   Number.isFinite(s) && s !== 0 && (e.rotate = s);
-  const r = R1(t.getAttribute(C1));
+  const r = D1(t.getAttribute(W1));
   r && (e.box = r);
-  const o = t.getAttribute(_1)?.trim();
+  const o = t.getAttribute(N1)?.trim();
   return o && (e.parent = o), Object.keys(e).length > 0 ? e : void 0;
 }
-function H1(t) {
+function B1(t) {
   if (t?.box)
     return { box: t.box, rotate: t.rotate, parent: t.parent, opacity: t.opacity, followOpacity: t.followOpacity };
 }
-function L1(t) {
+function z1(t) {
   return t("rotate") || t("rotateZ") || t("motionPathRotate");
 }
-const wo = [1, 0, 0, 1, 0, 0], du = (t) => typeof t == "number" && Number.isFinite(t) ? t : void 0;
+const wo = [1, 0, 0, 1, 0, 0], yu = (t) => typeof t == "number" && Number.isFinite(t) ? t : void 0;
 function dl(t, e = 0) {
-  const n = (r) => du(t?.get(r)), s = n("scale") ?? 1;
+  const n = (r) => yu(t?.get(r)), s = n("scale") ?? 1;
   return {
     offsetX: n("motionPathX") ?? n("x") ?? 0,
     offsetY: n("motionPathY") ?? n("y") ?? 0,
@@ -3638,34 +3638,34 @@ function Ch(t, e) {
     t[1] * e[4] + t[3] * e[5] + t[5]
   ];
 }
-function F1(t) {
+function q1(t) {
   const e = t[0] * t[3] - t[1] * t[2];
   if (Math.abs(e) < 1e-12) return wo;
   const n = t[3] / e, s = -t[1] / e, r = -t[2] / e, o = t[0] / e;
   return [n, s, r, o, -(n * t[4] + r * t[5]), -(s * t[4] + o * t[5])];
 }
-function W1(t, e, n) {
+function Y1(t, e, n) {
   return { x: t[0] * e + t[2] * n + t[4], y: t[1] * e + t[3] * n + t[5] };
 }
-function N1(t, e) {
+function j1(t, e) {
   return { x: t.x + t.width * e.pivotX / 100, y: t.y + t.height * e.pivotY / 100 };
 }
 function _h(t, e) {
-  const n = N1(t, e), s = e.rotate * Math.PI / 180, r = Math.cos(s), o = Math.sin(s), i = r * e.scaleX, a = o * e.scaleX, l = -o * e.scaleY, c = r * e.scaleY;
+  const n = j1(t, e), s = e.rotate * Math.PI / 180, r = Math.cos(s), o = Math.sin(s), i = r * e.scaleX, a = o * e.scaleX, l = -o * e.scaleY, c = r * e.scaleY;
   return [i, a, l, c, n.x + e.offsetX - (i * n.x + l * n.y), n.y + e.offsetY - (a * n.x + c * n.y)];
 }
-function D1(t, e, n, s, r = 0) {
+function K1(t, e, n, s, r = 0) {
   const [o, i, a, l] = t, c = Math.hypot(o, i);
   let h, d;
   c < 1e-9 ? (h = Math.atan2(-a, l) * 180 / Math.PI, d = Math.hypot(a, l)) : (h = Math.atan2(i, o) * 180 / Math.PI, d = (o * l - i * a) / c), h += 360 * Math.round((r - h) / 360);
-  const f = { x: e.x + e.width * n / 100, y: e.y + e.height * s / 100 }, u = W1(t, f.x, f.y);
+  const f = { x: e.x + e.width * n / 100, y: e.y + e.height * s / 100 }, u = Y1(t, f.x, f.y);
   return { offsetX: u.x - f.x, offsetY: u.y - f.y, rotate: h, scaleX: c, scaleY: d, pivotX: n, pivotY: s };
 }
-function B1(t) {
+function X1(t) {
   for (const e of t.values()) if (e.parent !== void 0 && t.has(e.parent)) return !0;
   return !1;
 }
-class z1 {
+class G1 {
   worlds = /* @__PURE__ */ new Map();
   deltas = /* @__PURE__ */ new Map();
   visiting = /* @__PURE__ */ new Set();
@@ -3691,7 +3691,7 @@ class z1 {
     if (n) return n;
     const s = this.rests.get(e)?.parent;
     let r = wo;
-    return s !== void 0 && this.rests.has(s) && !this.visiting.has(s) && (this.visiting.add(e), r = Ch(this.world(s), F1(this.atRest(s))), this.visiting.delete(e)), this.deltas.set(e, r), r;
+    return s !== void 0 && this.rests.has(s) && !this.visiting.has(s) && (this.visiting.add(e), r = Ch(this.world(s), q1(this.atRest(s))), this.visiting.delete(e)), this.deltas.set(e, r), r;
   }
   world(e) {
     const n = this.worlds.get(e);
@@ -3704,7 +3704,7 @@ class z1 {
    * its parent's drawn opacity when it follows it.
    */
   opacity(e, n = /* @__PURE__ */ new Set()) {
-    const s = this.rests.get(e), r = du(this.values.get(e)?.get("opacity")) ?? s?.opacity ?? 1;
+    const s = this.rests.get(e), r = yu(this.values.get(e)?.get("opacity")) ?? s?.opacity ?? 1;
     n.add(e);
     const o = s?.followOpacity ? s.parent : void 0;
     return o === void 0 || !this.rests.has(o) || n.has(o) ? r : r * this.opacity(o, n);
@@ -3722,10 +3722,10 @@ class z1 {
     return !1;
   }
 }
-const q1 = ["x", "y", "motionPathX", "motionPathY", "motionPathRotate", "rotate", "rotateZ", "scale", "scaleX", "scaleY"];
-function Y1(t, e) {
-  if (!B1(e)) return t;
-  const n = new z1(t, e);
+const U1 = ["x", "y", "motionPathX", "motionPathY", "motionPathRotate", "rotate", "rotateZ", "scale", "scaleX", "scaleY"];
+function V1(t, e) {
+  if (!X1(e)) return t;
+  const n = new G1(t, e);
   let s = null;
   for (const [r, o] of e) {
     if (o.parent === void 0 || !e.has(o.parent)) continue;
@@ -3734,14 +3734,14 @@ function Y1(t, e) {
       d.set("opacity", n.opacity(r)), s ??= new Map(t), s.set(r, d);
     }
     if (!n.chainAnimated(r)) continue;
-    const i = dl(t.get(r), o.rotate ?? 0), a = n.delta(r), l = i.rotate + Math.atan2(a[1], a[0]) * 180 / Math.PI, c = D1(n.world(r), o.box, i.pivotX, i.pivotY, l), h = new Map(s?.get(r) ?? t.get(r) ?? []);
-    for (const d of q1) h.delete(d);
+    const i = dl(t.get(r), o.rotate ?? 0), a = n.delta(r), l = i.rotate + Math.atan2(a[1], a[0]) * 180 / Math.PI, c = K1(n.world(r), o.box, i.pivotX, i.pivotY, l), h = new Map(s?.get(r) ?? t.get(r) ?? []);
+    for (const d of U1) h.delete(d);
     h.set("x", c.offsetX), h.set("y", c.offsetY), h.set("rotate", c.rotate), h.set("scaleX", c.scaleX), h.set("scaleY", c.scaleY), s ??= new Map(t), s.set(r, h);
   }
   return s ?? t;
 }
-function j1(t, e) {
-  const n = Y1(t.values, e);
+function J1(t, e) {
+  const n = V1(t.values, e);
   return n === t.values ? t : { ...t, values: n };
 }
 const Rh = /* @__PURE__ */ new Set([
@@ -3770,7 +3770,7 @@ const Rh = /* @__PURE__ */ new Set([
   "gap",
   "rowGap",
   "columnGap"
-]), K1 = /* @__PURE__ */ new Set([
+]), Z1 = /* @__PURE__ */ new Set([
   "x",
   "y",
   "z",
@@ -3808,27 +3808,27 @@ const Rh = /* @__PURE__ */ new Set([
   "scaleZ",
   "skewX",
   "skewY"
-], X1 = /* @__PURE__ */ new Set(["childPerspective", "perspectiveOriginX", "perspectiveOriginY"]), G1 = /* @__PURE__ */ new Set(["originX", "originY"]), U1 = /* @__PURE__ */ new Set(["clipTop", "clipRight", "clipBottom", "clipLeft"]), V1 = /* @__PURE__ */ new Set(["drawOn"]), ul = /* @__PURE__ */ new Map();
+], Q1 = /* @__PURE__ */ new Set(["childPerspective", "perspectiveOriginX", "perspectiveOriginY"]), tb = /* @__PURE__ */ new Set(["originX", "originY"]), eb = /* @__PURE__ */ new Set(["clipTop", "clipRight", "clipBottom", "clipLeft"]), nb = /* @__PURE__ */ new Set(["drawOn"]), ul = /* @__PURE__ */ new Map();
 for (const [t, e] of [
   // First listed wins, matching the order the properties were once tested in.
-  ["skip", V1],
-  ["transform", K1],
-  ["childPerspective", X1],
-  ["origin", G1],
-  ["clip", U1],
-  ["filter", T1],
+  ["skip", nb],
+  ["transform", Z1],
+  ["childPerspective", Q1],
+  ["origin", tb],
+  ["clip", eb],
+  ["filter", O1],
   ["perspective", ["perspective"]],
   ["shine", ["shine"]],
   ["text", ["text"]],
   ["d", ["d"]]
 ])
   for (const n of e) ul.has(n) || ul.set(n, t);
-const Ie = new Map(fl.map((t, e) => [t, e])), J1 = /* @__PURE__ */ new Map([
+const Ie = new Map(fl.map((t, e) => [t, e])), sb = /* @__PURE__ */ new Map([
   [Ie.get("x"), Ie.get("motionPathX")],
   [Ie.get("y"), Ie.get("motionPathY")],
   [Ie.get("rotate"), Ie.get("motionPathRotate")],
   [Ie.get("rotateZ"), Ie.get("motionPathRotate")]
-]), Z1 = {
+]), rb = {
   fill: "backgroundColor",
   stroke: "borderColor",
   strokeWidth: "borderWidth",
@@ -3843,8 +3843,8 @@ const Ie = new Map(fl.map((t, e) => [t, e])), J1 = /* @__PURE__ */ new Map([
   strokeDashoffset: "strokeDashoffset",
   fillOpacity: "fillOpacity",
   strokeOpacity: "strokeOpacity"
-}, Q1 = "http://www.w3.org/2000/svg", tb = /* @__PURE__ */ new Set(["path", "line", "arrow"]);
-function eb(t, e) {
+}, ob = "http://www.w3.org/2000/svg", ib = /* @__PURE__ */ new Set(["path", "line", "arrow"]);
+function ab(t, e) {
   const n = t;
   (n.tagName?.toLowerCase() === "path" ? n : n.querySelector?.("path"))?.setAttribute?.("d", e);
 }
@@ -3871,7 +3871,7 @@ class On {
     this.targets.set(e, n);
     const r = s?.rest;
     r?.rotate !== void 0 ? this.rests.set(e, r) : this.rests.delete(e);
-    const o = H1(r);
+    const o = B1(r);
     o ? this.parenting.set(e, o) : this.parenting.delete(e);
   }
   /**
@@ -3896,7 +3896,7 @@ class On {
    * Apply animation state to all registered targets.
    */
   applyState(e) {
-    const n = this.rests.size > 0, s = this.parenting.size > 0 ? j1(e, this.parenting).values : e.values;
+    const n = this.rests.size > 0, s = this.parenting.size > 0 ? J1(e, this.parenting).values : e.values;
     for (const [r, o] of s) {
       const i = this.targets.get(r);
       i && this.applyProperties(i, o, n ? this.rests.get(r) : void 0);
@@ -3935,26 +3935,26 @@ class On {
           a = p;
           break;
         case "text":
-          typeof p == "string" ? P1(e, p) : this.applyStyleProperty(e, u, p);
+          typeof p == "string" ? H1(e, p) : this.applyStyleProperty(e, u, p);
           break;
         case "d":
-          typeof p == "string" ? eb(e, p) : this.applyStyleProperty(e, u, p);
+          typeof p == "string" ? ab(e, p) : this.applyStyleProperty(e, u, p);
           break;
         default:
           this.applyStyleProperty(e, u, p);
       }
-    typeof a == "number" && this.applyShine(e, a), o && s?.rotate !== void 0 && !L1((u) => n.has(u)) && (r[Ie.get("rotate")] = s.rotate);
+    typeof a == "number" && this.applyShine(e, a), o && s?.rotate !== void 0 && !z1((u) => n.has(u)) && (r[Ie.get("rotate")] = s.rotate);
     let f = typeof i == "number" && i > 0 ? `perspective(${i}px)` : "";
     if (o)
       for (let u = 0; u < r.length; u++) {
         const p = r[u];
         if (p === void 0) continue;
-        const g = J1.get(u);
+        const g = sb.get(u);
         if (g !== void 0 && r[g] !== void 0) continue;
         const m = this.buildTransformPart(fl[u], p);
         m && (f = f ? `${f} ${m}` : m);
       }
-    if (f && (e.style.transform = f, I1(e)), l && (l.childPerspective !== void 0 && (e.style.perspective = `${l.childPerspective}px`), (l.perspectiveOriginX !== void 0 || l.perspectiveOriginY !== void 0) && (e.style.perspectiveOrigin = `${l.perspectiveOriginX ?? 50}% ${l.perspectiveOriginY ?? 50}%`)), c) {
+    if (f && (e.style.transform = f, L1(e)), l && (l.childPerspective !== void 0 && (e.style.perspective = `${l.childPerspective}px`), (l.perspectiveOriginX !== void 0 || l.perspectiveOriginY !== void 0) && (e.style.perspectiveOrigin = `${l.perspectiveOriginX ?? 50}% ${l.perspectiveOriginY ?? 50}%`)), c) {
       const u = c.originX ?? 50, p = c.originY ?? 50;
       e.style.transformOrigin = `${u}% ${p}%`;
     }
@@ -3963,7 +3963,7 @@ class On {
       e.style.clipPath = `inset(${u}% ${p}% ${g}% ${m}%)`;
     }
     if (d) {
-      const u = $1(d);
+      const u = R1(d);
       u && (e.style.filter = u);
     }
   }
@@ -3971,7 +3971,7 @@ class On {
    * Build a transform function string for a property.
    */
   buildTransformPart(e, n) {
-    if (e === "quaternion") return S1(n);
+    if (e === "quaternion") return I1(n);
     if (typeof n != "number") return null;
     switch (e) {
       case "x":
@@ -4024,28 +4024,28 @@ class On {
    */
   applyStyleProperty(e, n, s) {
     let r = e;
-    if (n in Ui && tb.has(e.dataset?.elementType ?? "")) {
+    if (n in Ui && ib.has(e.dataset?.elementType ?? "")) {
       const l = e.querySelector?.(":scope > svg");
       l && (r = l);
     }
     let o;
-    if (r.namespaceURI === Q1 && n in Ui) {
+    if (r.namespaceURI === ob && n in Ui) {
       const l = Array.isArray(s) ? s.join(", ") : String(s), c = Ui[n];
       r.style[c] = l;
       const h = c.replace(/[A-Z]/g, (f) => `-${f.toLowerCase()}`), d = r.querySelectorAll?.(`:scope > [${h}]`) ?? [];
       for (const f of Array.from(d))
         f.style[c] = l;
       return;
-    } else n === "fill" && r.dataset?.elementType === "text" ? o = "color" : o = Z1[n] ?? n;
+    } else n === "fill" && r.dataset?.elementType === "text" ? o = "color" : o = rb[n] ?? n;
     let a;
     typeof s == "number" ? Rh.has(n) || Rh.has(o) ? a = `${s}px` : a = String(s) : Array.isArray(s) ? a = s.join(", ") : a = s, r.style[o] = a;
   }
 }
-const nb = {
+const lb = {
   request: (t) => requestAnimationFrame(t),
   cancel: (t) => cancelAnimationFrame(t)
 };
-class sb {
+class cb {
   adapter = new On();
   scheduler;
   rootOption;
@@ -4070,7 +4070,7 @@ class sb {
    */
   liveTimelines = /* @__PURE__ */ new Set();
   /** GSAP-style utilities, with this stage's seeded random sequence (`live.utils`). */
-  utils = s1();
+  utils = c1();
   /** Playing timelines, in activation order. */
   active = /* @__PURE__ */ new Map();
   /** Last applied value per target name and property. */
@@ -4081,7 +4081,7 @@ class sb {
   lastTimestamp = null;
   destroyed = !1;
   constructor(e = {}) {
-    this.scheduler = e.scheduler ?? nb, this.rootOption = e.root, this.onWarning = e.onWarning;
+    this.scheduler = e.scheduler ?? lb, this.rootOption = e.root, this.onWarning = e.onWarning;
   }
   // --- targets ------------------------------------------------------------
   /**
@@ -4278,7 +4278,7 @@ class sb {
     if (typeof e == "string")
       return Array.from(this.selectorRoot.querySelectorAll(e));
     if (Vi(e)) return [e];
-    if (!rb(e)) return [e];
+    if (!hb(e)) return [e];
     const n = [];
     for (const s of Array.from(e))
       n.push(...this.targetsOf(s));
@@ -4310,7 +4310,7 @@ class sb {
 function Vi(t) {
   return typeof t == "object" && t !== null && t.nodeType === 1;
 }
-function rb(t) {
+function hb(t) {
   if (Array.isArray(t)) return !0;
   const e = t;
   return typeof e.length == "number" && typeof e.item == "function";
@@ -4324,18 +4324,18 @@ function Wo(t) {
   return e.transform = n, s;
 }
 const Hh = (t) => typeof t == "object" && t !== null && t.nodeType === 1;
-function ob(t) {
+function db(t) {
   const e = {};
   for (const n of Array.from(t.attributes)) e[n.name] = n.value;
   return e;
 }
-function ib(t) {
+function fb(t) {
   const e = t.getScreenCTM?.();
   if (e) return [e.a, e.b, e.c, e.d, e.e, e.f];
   const n = t.getBoundingClientRect();
   return [1, 0, 0, 1, n.left, n.top];
 }
-function ab(t, e) {
+function ub(t, e) {
   const n = typeof t == "string" || Array.isArray(t) || Hh(t) ? { path: t } : t, { align: s, alignOrigin: r, path: o, ...i } = n, a = (E) => {
     const M = Hh(E) ? E : e.query(E);
     return M || e.warn(`gsap-compat: motionPath could not find "${String(E)}"`), M;
@@ -4345,7 +4345,7 @@ function ab(t, e) {
     c = o;
   else {
     l = a(o);
-    const E = l && hc({ tag: l.localName, attributes: ob(l) });
+    const E = l && hc({ tag: l.localName, attributes: db(l) });
     l && !E && e.warn(`gsap-compat: motionPath element <${l.localName}> has no path geometry`), c = E ?? "";
   }
   const h = { ...i, path: c };
@@ -4355,7 +4355,7 @@ function ab(t, e) {
     return s === !0 && e.warn("gsap-compat: motionPath align: true needs the path to be an element"), h;
   const f = e.targets[0];
   if (!f) return h;
-  const [u, p, g, m, b, k] = ib(d), y = Wo(f), [w, x] = r ?? [0.5, 0.5];
+  const [u, p, g, m, b, k] = fb(d), y = Wo(f), [w, x] = r ?? [0.5, 0.5];
   for (const E of e.targets.slice(1)) {
     const M = Wo(E);
     if (Math.abs(M.left - y.left) > 0.5 || Math.abs(M.top - y.top) > 0.5) {
@@ -4365,37 +4365,37 @@ function ab(t, e) {
   }
   return h.matrix = [u, p, g, m, b - y.left - w * y.width, k - y.top - x * y.height], h;
 }
-const fu = (t) => typeof t == "object" && t !== null && t.nodeType === 1;
-function uu(t) {
+const bu = (t) => typeof t == "object" && t !== null && t.nodeType === 1;
+function wu(t) {
   const e = {};
   for (const n of Array.from(t.attributes)) e[n.name] = n.value;
   return e;
 }
-function gu(t) {
+function ku(t) {
   if (!t) return null;
-  const e = hc({ tag: t.localName, attributes: uu(t) });
+  const e = hc({ tag: t.localName, attributes: wu(t) });
   return e || (t.querySelector("path")?.getAttribute("d") ?? null);
 }
-function lb(t, e, n) {
-  const s = hu(t);
+function gb(t, e, n) {
+  const s = mu(t);
   if (typeof s == "string" && Or(s)) return s;
-  const r = fu(s) ? s : typeof s == "string" ? e(s) : null, o = gu(r);
+  const r = bu(s) ? s : typeof s == "string" ? e(s) : null, o = ku(r);
   return o || (n(`gsap-compat: morphSVG could not find a shape for "${String(s)}"`), "");
 }
-const cb = /* @__PURE__ */ new Set(["cx", "cy", "r", "rx", "ry", "x", "y", "width", "height", "x1", "y1", "x2", "y2", "points"]);
-function hb(t, e = document) {
-  return (typeof t == "string" ? Array.from(e.querySelectorAll(t)) : fu(t) ? [t] : Array.from(t)).map((s) => {
+const pb = /* @__PURE__ */ new Set(["cx", "cy", "r", "rx", "ry", "x", "y", "width", "height", "x1", "y1", "x2", "y2", "points"]);
+function mb(t, e = document) {
+  return (typeof t == "string" ? Array.from(e.querySelectorAll(t)) : bu(t) ? [t] : Array.from(t)).map((s) => {
     if (s.localName === "path") return s;
-    const r = hc({ tag: s.localName, attributes: uu(s) });
+    const r = hc({ tag: s.localName, attributes: wu(s) });
     if (!r || !s.parentNode) return s;
     const o = s.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "path");
     for (const i of Array.from(s.attributes))
-      cb.has(i.name) || o.setAttribute(i.name, i.value);
+      pb.has(i.name) || o.setAttribute(i.name, i.value);
     return o.setAttribute("d", r), s.parentNode.replaceChild(o, s), o;
   });
 }
 const Lh = 0.3;
-class db {
+class yb {
   options;
   target;
   running = !1;
@@ -4504,7 +4504,7 @@ class db {
 function Fh() {
   return typeof performance < "u" ? performance.now() : Date.now();
 }
-function fb(t, e, n) {
+function bb(t, e, n) {
   let s = { delta: 0, line: null }, r = n;
   for (const o of t)
     for (const i of e) {
@@ -4513,10 +4513,10 @@ function fb(t, e, n) {
     }
   return s;
 }
-function ub(t, e) {
+function wb(t, e) {
   return e <= 0 ? [] : t.map((n) => Math.round(n / e) * e);
 }
-class pu {
+class vu {
   options;
   observer;
   x;
@@ -4528,7 +4528,7 @@ class pu {
   snappedX = null;
   snappedY = null;
   constructor(e) {
-    this.options = e, this.x = e.initialX ?? 0, this.y = e.initialY ?? 0, this.observer = new db({
+    this.options = e, this.x = e.initialX ?? 0, this.y = e.initialY ?? 0, this.observer = new yb({
       target: e.target,
       onPress: (n) => {
         const s = e.getPosition?.();
@@ -4581,7 +4581,7 @@ class pu {
     if (n <= 0) return;
     const s = this.options.scrubDistance ?? 500;
     if (s === 0) return;
-    const r = (this.options.axis ?? "both") === "y" ? this.y : this.x, o = gb(r / s);
+    const r = (this.options.axis ?? "both") === "y" ? this.y : this.x, o = kb(r / s);
     e.pause(), e.seek(o * n);
   }
   /**
@@ -4594,9 +4594,9 @@ class pu {
   applyConstraints(e, n) {
     let s = e;
     const r = [
-      ...ub([s], this.options.snap ?? 0),
+      ...wb([s], this.options.snap ?? 0),
       ...(n === "x" ? this.options.snapLinesX : this.options.snapLinesY) ?? []
-    ], o = fb([s], r, this.snapThreshold());
+    ], o = bb([s], r, this.snapThreshold());
     s += o.delta, n === "x" ? this.snappedX = o.line : this.snappedY = o.line;
     const i = this.options.bounds;
     if (i) {
@@ -4606,14 +4606,14 @@ class pu {
     return s;
   }
 }
-function gb(t) {
+function kb(t) {
   return t < 0 ? 0 : t > 1 ? 1 : t;
 }
-function cE(t) {
-  const e = new pu(t);
+function bE(t) {
+  const e = new vu(t);
   return e.start(), e;
 }
-const pb = { x: "x", y: "y", "x,y": "both" }, gl = (t) => typeof t == "object" && t !== null && t.nodeType === 1;
+const vb = { x: "x", y: "y", "x,y": "both" }, gl = (t) => typeof t == "object" && t !== null && t.nodeType === 1;
 function Wh(t, e) {
   const n = Wo(t), s = e.getBoundingClientRect();
   return {
@@ -4626,12 +4626,12 @@ function Wh(t, e) {
 function Nh(t) {
   return Array.isArray(t) ? [...t] : t;
 }
-function mb(t, e, n, s = {}) {
+function Mb(t, e, n, s = {}) {
   const [r] = e.resolveTargets(n), o = r ? e.elementFor(r) : void 0;
   if (!r || !o)
     throw new Error(`gsap-compat: live.draggable could not find ${String(n)}`);
-  if (s.type === "rotation") return yb(t, e, r, o, s);
-  const i = pb[s.type ?? "x,y"], a = () => {
+  if (s.type === "rotation") return xb(t, e, r, o, s);
+  const i = vb[s.type ?? "x,y"], a = () => {
     const g = e.appliedValue(r, "x"), m = e.appliedValue(r, "y");
     return { x: typeof g == "number" ? g : 0, y: typeof m == "number" ? m : 0 };
   }, l = typeof s.bounds == "string" ? e.query(s.bounds) : gl(s.bounds) ? s.bounds : null, h = { bounds: (!l && s.bounds && !gl(s.bounds) ? s.bounds : void 0) ?? (l ? Wh(o, l) : void 0) };
@@ -4651,7 +4651,7 @@ function mb(t, e, n, s = {}) {
     } else typeof E == "number" ? (w = E, x = E) : E && (w = Nh(E.x), x = Nh(E.y));
     const M = {};
     i !== "y" && (M.x = { velocity: g.x, friction: b, min: y.minX, max: y.maxX, end: w }), i !== "x" && (M.y = { velocity: g.y, friction: b, min: y.minY, max: y.maxY, end: x }), d = t.to(o, { inertia: M, onComplete: () => s.onThrowComplete?.() });
-  }, p = new pu({
+  }, p = new vu({
     target: o,
     axis: i,
     snap: s.snap,
@@ -4684,7 +4684,7 @@ function mb(t, e, n, s = {}) {
     }
   };
 }
-function yb(t, e, n, s, r) {
+function xb(t, e, n, s, r) {
   const o = typeof r.bounds == "object" && r.bounds !== null && !gl(r.bounds) ? r.bounds : {}, i = () => {
     const y = e.appliedValue(n, "rotate");
     return typeof y == "number" ? y : 0;
@@ -4736,8 +4736,8 @@ function yb(t, e, n, s, r) {
     }
   };
 }
-const bb = { opacity: 0, scale: 0.6 };
-function wb(t) {
+const Sb = { opacity: 0, scale: 0.6 };
+function Tb(t) {
   const e = t.getBoundingClientRect();
   return e.width === 0 && e.height === 0 ? null : { cx: e.left + e.width / 2, cy: e.top + e.height / 2, width: e.width, height: e.height };
 }
@@ -4748,16 +4748,16 @@ function Dh(t) {
 function pl(t, e) {
   const s = t.resolveTargets(e).map((i) => t.elementFor(i)).filter((i) => !!i), r = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map();
   for (const i of s) {
-    const a = wb(i);
+    const a = Tb(i);
     r.set(i, a);
-    const l = mu(i);
+    const l = Mu(i);
     a && l !== void 0 && !o.has(l) && o.set(l, { element: i, box: a });
   }
   return { elements: s, boxes: r, ids: o };
 }
 const Ji = /* @__PURE__ */ new WeakMap();
 function ml(t, e, n, s = {}) {
-  const r = s.duration ?? 0.6, o = s.ease ?? "power2.inOut", i = s.stagger ?? 0, a = s.scale !== !1, l = s.enter === void 0 ? bb : s.enter, c = new Set(n.elements);
+  const r = s.duration ?? 0.6, o = s.ease ?? "power2.inOut", i = s.stagger ?? 0, a = s.scale !== !1, l = s.enter === void 0 ? Sb : s.enter, c = new Set(n.elements);
   if (s.targets !== void 0)
     for (const u of t.resolveTargets(s.targets)) {
       const p = t.elementFor(u);
@@ -4771,14 +4771,14 @@ function ml(t, e, n, s = {}) {
     const p = Dh(u);
     if (!p) continue;
     let g = n.boxes.get(u) ?? null, m;
-    const b = mu(u), k = !g && b !== void 0 ? n.ids.get(b) : void 0;
+    const b = Mu(u), k = !g && b !== void 0 ? n.ids.get(b) : void 0;
     k && k.element !== u && (g = k.box, m = k.element);
     const [y] = t.resolveTargets(u);
     Ji.get(u)?.timeline.removeTracks({ target: y });
     const w = f * i;
     if (!g) {
       if (l === !1) continue;
-      d.fromTo(u, { x: 0, y: 0, scaleX: 1, scaleY: 1, ...l }, { ...yu(l), x: 0, y: 0, scaleX: 1, scaleY: 1, duration: r, ease: o, delay: w }, 0), Ji.set(u, d), f++;
+      d.fromTo(u, { x: 0, y: 0, scaleX: 1, scaleY: 1, ...l }, { ...xu(l), x: 0, y: 0, scaleX: 1, scaleY: 1, duration: r, ease: o, delay: w }, 0), Ji.set(u, d), f++;
       continue;
     }
     const x = g.cx - p.cx, E = g.cy - p.cy, M = a ? g.width / p.width : 1, S = a ? g.height / p.height : 1;
@@ -4800,16 +4800,16 @@ function ml(t, e, n, s = {}) {
   }
   return d;
 }
-function mu(t) {
+function Mu(t) {
   return t.dataset?.flipId;
 }
-function yu(t) {
+function xu(t) {
   const e = {};
   for (const n of Object.keys(t))
     e[n] = n === "opacity" || n.startsWith("scale") ? 1 : 0;
   return e;
 }
-function kb(t, e = {}) {
+function Eb(t, e = {}) {
   const n = new Set((e.type ?? "chars,words,lines").split(",").map((g) => g.trim())), s = {
     chars: e.charsClass ?? "char",
     words: e.wordsClass ?? "word",
@@ -4828,7 +4828,7 @@ function kb(t, e = {}) {
   }, f = () => {
     const g = { chars: [], words: [], lines: [], masks: [] };
     for (const { element: m } of o) {
-      const b = (m.textContent ?? "").replace(/\s+/g, " ").trim(), k = vb(m, s.words), y = n.has("chars") ? k.flatMap((E) => Mb(E, s.chars)) : [], w = n.has("lines") ? Sb(m, k, s.lines) : [];
+      const b = (m.textContent ?? "").replace(/\s+/g, " ").trim(), k = Ab(m, s.words), y = n.has("chars") ? k.flatMap((E) => $b(E, s.chars)) : [], w = n.has("lines") ? Ib(m, k, s.lines) : [];
       if (r) {
         !m.hasAttribute("aria-label") && b && m.setAttribute("aria-label", b);
         for (const E of k) E.setAttribute("aria-hidden", "true");
@@ -4837,7 +4837,7 @@ function kb(t, e = {}) {
       else for (const E of k) E.removeAttribute("class");
       g.chars.push(...y), g.lines.push(...w);
       const x = e.mask === "lines" ? w : e.mask === "words" ? k : e.mask === "chars" ? y : [];
-      for (const E of x) g.masks.push(Tb(E, `${s[e.mask]}-mask`));
+      for (const E of x) g.masks.push(Ob(E, `${s[e.mask]}-mask`));
     }
     i = g;
   }, u = {
@@ -4889,7 +4889,7 @@ function kb(t, e = {}) {
   }
   return u;
 }
-function vb(t, e) {
+function Ab(t, e) {
   const n = t.ownerDocument, s = [], r = n.createTreeWalker(
     t,
     4
@@ -4912,18 +4912,18 @@ function vb(t, e) {
   }
   return s;
 }
-function Mb(t, e) {
-  const n = t.ownerDocument, s = xb(t.textContent ?? "").map((r) => {
+function $b(t, e) {
+  const n = t.ownerDocument, s = Pb(t.textContent ?? "").map((r) => {
     const o = n.createElement("span");
     return o.className = e, o.style.display = "inline-block", o.textContent = r, o;
   });
   return t.replaceChildren(...s), s;
 }
-function xb(t) {
+function Pb(t) {
   const e = Intl.Segmenter;
   return e ? Array.from(new e(void 0, { granularity: "grapheme" }).segment(t), (n) => n.segment) : Array.from(t);
 }
-function Sb(t, e, n) {
+function Ib(t, e, n) {
   const s = t.ownerDocument, r = new Map(e.map((p) => [p, p.getBoundingClientRect()])), o = [], i = (p) => {
     for (const g of Array.from(p.childNodes))
       g.nodeType === 3 || r.has(g) || g.tagName === "BR" ? o.push(g) : i(g);
@@ -4955,7 +4955,7 @@ function Sb(t, e, n) {
   }
   return t.replaceChildren(...a), a;
 }
-function Tb(t, e) {
+function Ob(t, e) {
   const n = t.ownerDocument.createElement("span");
   return n.className = e, n.style.display = t.style.display === "block" ? "block" : "inline-block", n.style.overflow = "clip", n.style.paddingBottom = "0.12em", n.style.marginBottom = "-0.12em", t.replaceWith(n), n.appendChild(t), n;
 }
@@ -4978,7 +4978,7 @@ function zh(t) {
     return Number.isNaN(n) ? void 0 : n / 100;
   }
 }
-function bu(t) {
+function Su(t) {
   if (typeof t == "number")
     return { elementFraction: 0, viewportFraction: 0, offsetPx: 0, absolutePx: t };
   let e = 0;
@@ -4998,17 +4998,17 @@ function bu(t) {
   };
 }
 function pr(t, e, n) {
-  const s = bu(n), r = s.absolutePx !== void 0 ? t.top + s.absolutePx : t.top + t.height * s.elementFraction, o = e * s.viewportFraction;
+  const s = Su(n), r = s.absolutePx !== void 0 ? t.top + s.absolutePx : t.top + t.height * s.elementFraction, o = e * s.viewportFraction;
   return r - o + s.offsetPx;
 }
-function hE(t, e, n, s) {
+function wE(t, e, n, s) {
   const r = pr(t, e, n), i = pr(t, e, s) - r;
-  return i <= 0 ? r <= 0 ? 1 : 0 : wu(-r / i);
+  return i <= 0 ? r <= 0 ? 1 : 0 : Tu(-r / i);
 }
-function wu(t) {
+function Tu(t) {
   return t < 0 ? 0 : t > 1 ? 1 : t === 0 ? 0 : t;
 }
-function Eb(t, e, n, s) {
+function Cb(t, e, n, s) {
   if (n <= 0) return e;
   const r = 1 - Math.exp(-(s / 1e3) / n);
   return t + (e - t) * r;
@@ -5024,7 +5024,7 @@ function qh(t, e, n, s, r) {
   }
   return (l + c) / 2;
 }
-class Ab {
+class _b {
   timeline;
   trigger;
   behaviour;
@@ -5071,11 +5071,11 @@ class Ab {
     this.options.onLeave?.(), this.behaviour === "reset" && this.timeline.stop();
   }
 }
-function dE(t) {
-  const e = new Ab(t);
+function kE(t) {
+  const e = new _b(t);
   return e.start(), e;
 }
-class $b {
+class Rb {
   element;
   spacer;
   saved;
@@ -5104,12 +5104,12 @@ class $b {
     this.element.style.position = this.saved.position, this.element.style.top = this.saved.top, this.element.style.left = this.saved.left, this.spacer.parentNode && this.spacer.replaceWith(this.element);
   }
 }
-const Pb = 0.15;
-function Ib(t) {
+const Hb = 0.15;
+function Lb(t) {
   return typeof t == "object" && !Array.isArray(t) ? t : { snapTo: t };
 }
-function Ob(t, e, n) {
-  const s = Yr(t + e * Pb);
+function Fb(t, e, n) {
+  const s = Yr(t + e * Hb);
   if (typeof n == "function") return Yr(n(s));
   if (typeof n == "number")
     return n <= 0 ? t : Yr(Math.round(s / n) * n);
@@ -5119,13 +5119,13 @@ function Ob(t, e, n) {
     Math.abs(o - s) < Math.abs(r - s) && (r = o);
   return Yr(r);
 }
-function Cb(t, e, n) {
+function Wb(t, e, n) {
   const s = t.duration ?? { min: 0.2, max: 0.8 };
   if (typeof s == "number") return s;
   const r = Math.min(1, Math.abs(e) / Math.max(1, n));
   return s.min + (s.max - s.min) * r;
 }
-class _b {
+class Nb {
   rafId = null;
   cancelEvents = ["wheel", "touchstart", "pointerdown", "keydown"];
   onInterrupt = () => this.cancel();
@@ -5161,7 +5161,7 @@ class _b {
 function Yr(t) {
   return Math.max(0, Math.min(1, t));
 }
-class Rb {
+class Db {
   options;
   scroller;
   nodes = [];
@@ -5202,14 +5202,14 @@ class Rb {
     for (const e of this.nodes.splice(0)) e.remove();
   }
 }
-const Hb = 120, as = [], As = /* @__PURE__ */ new Set();
+const Bb = 120, as = [], As = /* @__PURE__ */ new Set();
 let Zi = !1;
-const Lb = () => {
+const zb = () => {
   Zi || As.size === 0 || (Zi = !0, queueMicrotask(() => {
     Zi = !1;
     for (const t of As) t.afterRefresh();
   }));
-}, ku = () => {
+}, Eu = () => {
   for (const t of As) t.beforeRefresh();
   for (const t of as) t.refresh();
   for (const t of As) t.afterRefresh();
@@ -5217,7 +5217,7 @@ const Lb = () => {
 let ls = { width: 0, height: 0 };
 const Yh = () => {
   const t = window.innerWidth, e = window.innerHeight, n = t === ls.width && e !== ls.height, s = Math.abs(e - ls.height) < ls.height * 0.25, r = typeof navigator < "u" && (navigator.maxTouchPoints ?? 0) > 0;
-  n && s && r || (ls = { width: t, height: e }, ku());
+  n && s && r || (ls = { width: t, height: e }, Eu());
 };
 class bi {
   timeline;
@@ -5249,13 +5249,13 @@ class bi {
   markers = null;
   markerGeometry = null;
   constructor(e) {
-    this.timeline = e.timeline, this.options = e, this.snapper = new _b((n) => this.scrollTo(n), typeof window < "u" ? window : null);
+    this.timeline = e.timeline, this.options = e, this.snapper = new Nb((n) => this.scrollTo(n), typeof window < "u" ? window : null);
   }
   start() {
     if (this.running) return;
     this.running = !0, this.timeline?.pause();
     const e = this.options.pin === !0 ? this.options.trigger : this.options.pin || null;
-    e && !this.options.container && (this.pin = new $b(e, { axis: this.options.horizontal ? "x" : "y", spacing: this.options.pinSpacing !== !1 })), this.options.markers && !this.options.horizontal && typeof document < "u" && (this.markers = new Rb(document, this.options.scroller ?? null, this.options.markers)), this.scrollTarget()?.addEventListener("scroll", this.onScroll, { passive: !0 }), as.length === 0 && typeof window < "u" && (ls = { width: window.innerWidth, height: window.innerHeight }, window.addEventListener("resize", Yh, { passive: !0 })), as.push(this), this.refresh();
+    e && !this.options.container && (this.pin = new Rb(e, { axis: this.options.horizontal ? "x" : "y", spacing: this.options.pinSpacing !== !1 })), this.options.markers && !this.options.horizontal && typeof document < "u" && (this.markers = new Db(document, this.options.scroller ?? null, this.options.markers)), this.scrollTarget()?.addEventListener("scroll", this.onScroll, { passive: !0 }), as.length === 0 && typeof window < "u" && (ls = { width: window.innerWidth, height: window.innerHeight }, window.addEventListener("resize", Yh, { passive: !0 })), as.push(this), this.refresh();
   }
   stop() {
     this.running && (this.running = !1, this.scrollTarget()?.removeEventListener("scroll", this.onScroll), as.splice(as.indexOf(this), 1), as.length === 0 && typeof window < "u" && window.removeEventListener("resize", Yh), this.stopSmoothing(), this.idleTimer !== null && clearTimeout(this.idleTimer), this.idleTimer = null, this.snapTimer !== null && clearTimeout(this.snapTimer), this.snapTimer = null, this.snapper.cancel());
@@ -5276,7 +5276,7 @@ class bi {
    * layout change a resize would not catch (images or fonts loading).
    */
   static refreshAll() {
-    ku();
+    Eu();
   }
   /** Be told around every re-measure; returns a function that stops it. */
   static onRefresh(e) {
@@ -5312,7 +5312,7 @@ class bi {
       }
       this.markerGeometry = this.markers ? this.markersFor(s) : null;
     }
-    this.markers && this.markerGeometry && this.markers.place(this.markerGeometry, e), this.lastScroll = null, this.updateFrom(e, !this.measured), this.measured = !0, Lb();
+    this.markers && this.markerGeometry && this.markers.place(this.markerGeometry, e), this.lastScroll = null, this.updateFrom(e, !this.measured), this.measured = !0, zb();
   }
   /** Same as `refresh()`. */
   sample() {
@@ -5330,7 +5330,7 @@ class bi {
   updateFrom(e, n) {
     this.trackVelocity(e), this.markers && this.markerGeometry && this.markers.follow(this.markerGeometry, e);
     const s = this.endPx - this.startPx, r = this.zone;
-    this.targetProgress = s > 0 ? wu((e - this.startPx) / s) : e >= this.startPx ? 1 : 0, this.zone = s > 0 ? e <= this.startPx ? "before" : e >= this.endPx ? "after" : "active" : e >= this.startPx ? "after" : "before", this.fireBoundaryCallbacks(r, this.zone), n || this.smoothing() <= 0 ? (this.displayProgress = this.targetProgress, this.applyProgress()) : (this.emitUpdate(), this.startSmoothing());
+    this.targetProgress = s > 0 ? Tu((e - this.startPx) / s) : e >= this.startPx ? 1 : 0, this.zone = s > 0 ? e <= this.startPx ? "before" : e >= this.endPx ? "after" : "active" : e >= this.startPx ? "after" : "before", this.fireBoundaryCallbacks(r, this.zone), n || this.smoothing() <= 0 ? (this.displayProgress = this.targetProgress, this.applyProgress()) : (this.emitUpdate(), this.startSmoothing());
   }
   /** Seconds of smoothing, or 0 for exact tracking. */
   smoothing() {
@@ -5358,7 +5358,7 @@ class bi {
     const n = typeof performance < "u" ? performance.now() : Date.now();
     this.lastScroll !== null && n > this.lastScrollTime && e !== this.lastScroll && (this.velocityPxPerSecond = (e - this.lastScroll) / (n - this.lastScrollTime) * 1e3), (this.lastScroll === null || e !== this.lastScroll) && (this.lastScroll = e, this.lastScrollTime = n), !(this.velocityPxPerSecond === 0 || typeof setTimeout > "u") && (this.idleTimer !== null && clearTimeout(this.idleTimer), this.idleTimer = setTimeout(() => {
       this.idleTimer = null, this.releaseVelocity = this.velocityPxPerSecond, this.velocityPxPerSecond = 0, this.emitUpdate(), this.scheduleSnap();
-    }, Hb));
+    }, Bb));
   }
   /**
    * Emit enter/leave callbacks as the scroll position moves between zones. A jump
@@ -5374,12 +5374,12 @@ class bi {
   scheduleSnap() {
     const e = this.options.snap;
     if (e === void 0 || this.snapper.active) return;
-    const n = Ib(e), s = () => {
+    const n = Lb(e), s = () => {
       this.snapTimer = null;
       const r = this.endPx - this.startPx, o = this.scrollPosition();
       if (!this.running || r <= 0 || o <= this.startPx || o >= this.endPx) return;
-      const i = (o - this.startPx) / r, a = this.startPx + Ob(i, this.releaseVelocity / r, n.snapTo) * r;
-      Math.abs(a - o) < 1 || this.snapper.animate(o, a, Cb(n, a - o, this.viewportHeight()), n.ease);
+      const i = (o - this.startPx) / r, a = this.startPx + Fb(i, this.releaseVelocity / r, n.snapTo) * r;
+      Math.abs(a - o) < 1 || this.snapper.animate(o, a, Wb(n, a - o, this.viewportHeight()), n.ease);
     };
     n.delay ? this.snapTimer = setTimeout(s, n.delay * 1e3) : s();
   }
@@ -5406,7 +5406,7 @@ class bi {
       const a = Ds(o) ?? i;
       if (typeof a == "number") return 0;
       if (/^\s*\+=/.test(a)) return;
-      const l = bu(a);
+      const l = Su(a);
       return e * l.viewportFraction - l.offsetPx;
     }, s = n(this.options.start, "top bottom") ?? 0, r = n(this.options.end, "bottom top") ?? s;
     return {
@@ -5421,7 +5421,7 @@ class bi {
     const e = (n) => {
       if (this.rafId = null, !this.running) return;
       const s = this.lastFrameTime === null ? 16.67 : n - this.lastFrameTime;
-      this.lastFrameTime = n, this.displayProgress = Eb(this.displayProgress, this.targetProgress, this.smoothing(), s);
+      this.lastFrameTime = n, this.displayProgress = Cb(this.displayProgress, this.targetProgress, this.smoothing(), s);
       const r = Math.abs(this.targetProgress - this.displayProgress) < 1e-4;
       r && (this.displayProgress = this.targetProgress), this.applyProgress(), r ? this.lastFrameTime = null : this.rafId = requestAnimationFrame(e);
     };
@@ -5462,11 +5462,11 @@ class bi {
 function Ds(t) {
   return typeof t == "function" ? t() : t;
 }
-function fE(t) {
+function vE(t) {
   const e = new bi(t);
   return e.start(), e;
 }
-const Qi = /* @__PURE__ */ new Set(), Fb = 16, jh = 0.5, Wb = 2;
+const Qi = /* @__PURE__ */ new Set(), qb = 16, jh = 0.5, Yb = 2;
 class Kh {
   options;
   frames;
@@ -5569,13 +5569,13 @@ class Kh {
   // --- input ----------------------------------------------------------------
   wheel(e) {
     if (this.pausedState || this.reduced || (this.options.smooth ?? 0.8) <= 0 || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || this.nestedScrollerTakes(e)) return;
-    const n = e.deltaMode === 1 ? Fb : e.deltaMode === 2 ? this.viewportHeight() : 1, s = e.deltaY * n * (this.options.wheelMultiplier ?? 1), r = this.clamp(this.target + s);
+    const n = e.deltaMode === 1 ? qb : e.deltaMode === 2 ? this.viewportHeight() : 1, s = e.deltaY * n * (this.options.wheelMultiplier ?? 1), r = this.clamp(this.target + s);
     r === this.target && r === this.current || (e.preventDefault(), this.journey = null, this.target = r, this.requestFrame());
   }
   /** A scroll that this smoother did not write: follow it. */
   nativeScroll() {
     const e = this.position();
-    this.written !== null && Math.abs(e - this.written) <= Wb || (this.written = null, this.journey = null, this.cancelFrame(), this.current = this.target = e, this.requestFrame());
+    this.written !== null && Math.abs(e - this.written) <= Yb || (this.written = null, this.journey = null, this.cancelFrame(), this.current = this.target = e, this.requestFrame());
   }
   nestedScrollerTakes(e) {
     const n = this.options.scroller ?? document.documentElement;
@@ -5622,7 +5622,7 @@ class Kh {
         const i = r.lag * 1e3 / 3;
         r.lagged = e === 0 ? s : r.lagged + (s - r.lagged) * (1 - Math.exp(-e / i)), Math.abs(s - r.lagged) < jh ? r.lagged = s : n = !0, o += s - r.lagged;
       }
-      ta(r.element, o === 0 ? r.saved : `0 ${Nb(o)}px`), r.shift = o;
+      ta(r.element, o === 0 ? r.saved : `0 ${jb(o)}px`), r.shift = o;
     }
     return n;
   }
@@ -5659,10 +5659,10 @@ class Kh {
 function ta(t, e) {
   e ? t.style.setProperty("translate", e) : t.style.removeProperty("translate");
 }
-function Nb(t) {
+function jb(t) {
   return Math.round(t * 100) / 100;
 }
-function Db(t, e) {
+function Kb(t, e) {
   switch (e) {
     // Play forward from wherever it is; reverse() flips a reversed timeline and plays.
     // Neither restarts an animation that is already at that end.
@@ -5701,8 +5701,8 @@ function yc(t, e, n, s, r = () => {
   const a = e.scrub === void 0 || e.scrub === !1 ? !1 : e.scrub, l = (e.toggleActions ?? "play none none none").trim().split(/\s+/);
   let c = 0, h;
   const d = (u, p) => () => {
-    p?.(), n && !a && Db(n, l[u] ?? "none"), e.once && u === 0 && queueMicrotask(() => h.destroy());
-  }, f = e.containerAnimation ? qb(t, e.containerAnimation, i, r) : void 0;
+    p?.(), n && !a && Kb(n, l[u] ?? "none"), e.once && u === 0 && queueMicrotask(() => h.destroy());
+  }, f = e.containerAnimation ? Ub(t, e.containerAnimation, i, r) : void 0;
   return h = new bi({
     trigger: i,
     start: e.start,
@@ -5713,7 +5713,7 @@ function yc(t, e, n, s, r = () => {
     horizontal: e.horizontal,
     pinSpacing: e.pinSpacing,
     onRefresh: e.invalidateOnRefresh && n?.invalidate ? () => n.invalidate() : void 0,
-    snap: e.snap === void 0 ? void 0 : Bb(e.snap, n),
+    snap: e.snap === void 0 ? void 0 : Xb(e.snap, n),
     markers: e.markers,
     container: f,
     onUpdate: (u, p) => {
@@ -5729,8 +5729,8 @@ function yc(t, e, n, s, r = () => {
     onLeaveBack: d(3, e.onLeaveBack)
   }), n && a === !1 && n.progress(0), h.start(), t.own(h);
 }
-function Bb(t, e) {
-  const n = (r) => r === "labels" ? (o) => zb(o, e?.labelProgresses?.() ?? []) : r;
+function Xb(t, e) {
+  const n = (r) => r === "labels" ? (o) => Gb(o, e?.labelProgresses?.() ?? []) : r;
   if (typeof t != "object" || Array.isArray(t)) return n(t);
   const s = t.ease ? Lo(t.ease) : void 0;
   return {
@@ -5740,10 +5740,10 @@ function Bb(t, e) {
     ease: s ? s.fn ?? Yt(s.easing) : void 0
   };
 }
-function zb(t, e) {
+function Gb(t, e) {
   return e.reduce((n, s) => Math.abs(s - t) < Math.abs(n - t) ? s : n, e[0] ?? t);
 }
-function qb(t, e, n, s) {
+function Ub(t, e, n, s) {
   const r = () => e.timeline.getTracks({ property: "x" }).map((o) => o.target).filter((o) => {
     const i = t.elementFor(o);
     return !!i && i !== n && i.contains(n);
@@ -5765,7 +5765,7 @@ function qb(t, e, n, s) {
     }
   };
 }
-class vu {
+class Au {
   /** For contexts made by matchMedia: which named queries match */
   conditions = {};
   scope;
@@ -5808,7 +5808,7 @@ class vu {
     this.revert();
   }
 }
-class Yb {
+class Vb {
   host;
   scope;
   entries = [];
@@ -5848,11 +5848,11 @@ class Yb {
     for (const [i, a] of e.queries) n[i] = a.matches;
     const s = Object.values(n).some(Boolean), r = s ? JSON.stringify(n) : void 0;
     if (r === e.key || (e.context?.revert(), e.context = void 0, e.key = r, !s)) return;
-    const o = new vu(this.host, this.scope);
+    const o = new Au(this.host, this.scope);
     o.conditions = n, o.add(() => e.setup(o)), e.context = o;
   }
 }
-class jb {
+class Jb {
   frames;
   canvas;
   context;
@@ -5926,23 +5926,23 @@ class jb {
     n.onload = () => s(!0), n.onerror = () => s(!1), n.src = this.options.url(e);
   }
 }
-const Kb = { opacity: 0, y: -16 }, Xb = { opacity: 0, y: 16 };
-async function Gb(t, e, n, s) {
+const Zb = { opacity: 0, y: -16 }, Qb = { opacity: 0, y: 16 };
+async function tw(t, e, n, s) {
   const r = e.collector?.scope ?? e.root, o = r.ownerDocument ?? r, i = () => s.shared ? [...r.querySelectorAll(s.shared)] : [];
   if (s.native && typeof o.startViewTransition == "function")
-    return Ub(o, s, i);
+    return ew(o, s, i);
   const a = s.duration ?? 0.35, l = s.ease ?? "power2.inOut", c = (m) => new Promise((b) => {
     m(b) || b();
   }), h = i(), d = h.length ? pl(e, h) : void 0, f = s.from !== void 0 ? Xh(e, s.from, s.shared) : [];
   if (f.length && s.leave !== !1) {
-    const m = s.leave ?? Kb;
+    const m = s.leave ?? Zb;
     await c((b) => t.to(f, { ...m, duration: a, ease: l, onComplete: b }));
   }
   await s.update();
   const u = [], p = typeof s.to == "function" ? s.to() : s.to, g = p !== void 0 ? Xh(e, p, s.shared) : [];
   if (g.length && s.enter !== !1) {
-    const m = s.enter ?? Xb;
-    u.push(c((b) => t.fromTo(g, m, { ...yu(m), duration: a, ease: l, onComplete: b })));
+    const m = s.enter ?? Qb;
+    u.push(c((b) => t.fromTo(g, m, { ...xu(m), duration: a, ease: l, onComplete: b })));
   }
   if (d) {
     const m = i().filter((b) => !h.includes(b));
@@ -5964,7 +5964,7 @@ function Xh(t, e, n) {
   const s = t.resolveTargets(e).map((r) => t.elementFor(r)).filter((r) => !!r);
   return n ? s.flatMap((r) => !r.querySelector(n) && !r.matches(n) ? [r] : [...r.children].filter((o) => !o.matches(n) && !o.querySelector(n))) : s;
 }
-async function Ub(t, e, n) {
+async function ew(t, e, n) {
   const s = (a, l) => {
     const c = a.dataset?.flipId;
     c && a.style.setProperty("view-transition-name", l ? `tf-${c.replace(/[^\w-]/g, "-")}` : "");
@@ -5975,16 +5975,16 @@ async function Ub(t, e, n) {
     r.forEach((a) => s(a, !1)), await e.update(), o = n(), o.forEach((a) => s(a, !0));
   }).finished, o.forEach((a) => s(a, !1));
 }
-const Vb = {
+const nw = {
   /** Register a curve from SVG path data or bezier points. Returns the name. */
-  create: (t, e) => gc(t, $y(e))
-}, Jb = {
+  create: (t, e) => gc(t, Ry(e))
+}, sw = {
   /** Register a bouncing ease that lands and settles on the end value. Returns the name. */
-  create: (t, e) => gc(t, { fn: Py(e) })
-}, Zb = {
+  create: (t, e) => gc(t, { fn: Hy(e) })
+}, rw = {
   /** Register a wiggle that swings around the start value and returns to it. Returns the name. */
-  create: (t, e) => gc(t, { fn: Iy(e) })
-}, Qb = /* @__PURE__ */ new Set([
+  create: (t, e) => gc(t, { fn: Ly(e) })
+}, ow = /* @__PURE__ */ new Set([
   "keyframes",
   "duration",
   "delay",
@@ -6003,20 +6003,20 @@ const Vb = {
   "onRepeat",
   "onReverseComplete",
   "scrollTrigger"
-]), Gh = 0.5, tw = "power1.inOut";
-function ew(t) {
+]), Gh = 0.5, iw = "power1.inOut";
+function aw(t) {
   return t.keyframes !== void 0 && t.keyframes !== null;
 }
-function nw(t) {
+function lw(t) {
   const e = t.keyframes, n = {};
-  for (const [c, h] of Object.entries(t)) Qb.has(c) || (n[c] = h);
+  for (const [c, h] of Object.entries(t)) ow.has(c) || (n[c] = h);
   if (Array.isArray(e))
     return e.map((c) => ({
       ...n,
       ...c,
       duration: c.duration ?? t.duration ?? Gh
     }));
-  const s = Object.entries(e), r = t.duration ?? Gh, o = e.easeEach ?? t.easeEach ?? tw;
+  const s = Object.entries(e), r = t.duration ?? Gh, o = e.easeEach ?? t.easeEach ?? iw;
   if (s.length > 0 && s.every(([c]) => /^\s*-?\d+(\.\d+)?\s*%\s*$/.test(c) || c === "easeEach")) {
     const c = s.filter(([f]) => f !== "easeEach").map(([f, u]) => ({ at: Number.parseFloat(f) / 100, step: u })).sort((f, u) => f.at - u.at), h = [];
     let d = 0;
@@ -6072,7 +6072,7 @@ function Uh(t, e, n, s = {}) {
   if (s.autoKill !== !1) for (const k of u) p.addEventListener(k, g, { passive: !0 });
   return b;
 }
-function sw(t, e, n) {
+function cw(t, e, n) {
   const s = t.collector?.scope ?? t.root, r = typeof e == "string" ? [...s.querySelectorAll(e)] : "nodeType" in e ? [e] : Array.from(e), { interval: o = 0.1, batchMax: i, onEnter: a, onLeave: l, onEnterBack: c, onLeaveBack: h, ...d } = n, f = { onEnter: a, onLeave: l, onEnterBack: c, onLeaveBack: h }, u = { onEnter: [], onLeave: [], onEnterBack: [], onLeaveBack: [] }, p = {}, g = (b) => {
     p[b] !== void 0 && clearTimeout(p[b]), p[b] = void 0;
     const k = u[b].splice(0);
@@ -6126,10 +6126,10 @@ class Xe {
       ...s,
       startValue: (r, o) => {
         const i = e.objectFor(r);
-        if (i) return aw(i[o]);
+        if (i) return uw(i[o]);
         const a = e.appliedValue(r, o);
         if (a !== void 0) return a;
-        if (o === "d") return gu(e.elementFor(r)) ?? void 0;
+        if (o === "d") return ku(e.elementFor(r)) ?? void 0;
         if (o === "text") return e.elementFor(r)?.textContent ?? void 0;
         if (o === "strokeDasharray" || o === "strokeDashoffset") {
           const l = Zh(e.elementFor(r));
@@ -6161,7 +6161,7 @@ class Xe {
   }
   // --- building -----------------------------------------------------------
   to(e, n, s) {
-    return ew(n) ? this.record(() => this.keyframed(e, n, s)) : this.record(() => this.tween(e, [n], s, ([r], o, i) => this.compat.to(o, r, i)));
+    return aw(n) ? this.record(() => this.keyframed(e, n, s)) : this.record(() => this.tween(e, [n], s, ([r], o, i) => this.compat.to(o, r, i)));
   }
   from(e, n, s) {
     return this.record(() => this.tween(e, [n], s, ([r], o, i) => this.compat.from(o, r, i)));
@@ -6365,7 +6365,7 @@ class Xe {
   /** Fire events and repeats between two playheads. Returns true if a pause stopped it. */
   runCrossings(e, n, s) {
     if (this.events.length === 0 && this.ranges.length === 0 && !this.options.onRepeat && !this.options.repeatRefresh) return !1;
-    const r = this.events, { crossings: o, passes: i } = Yf(
+    const r = this.events, { crossings: o, passes: i } = Vf(
       r.map((a) => a.time),
       e,
       n,
@@ -6418,7 +6418,7 @@ class Xe {
   keyframed(e, n, s) {
     const r = this.resolve(e);
     if (!r) return;
-    const o = nw(n);
+    const o = lw(n);
     if (o.length === 0) return;
     const i = r.length > 1 ? hl(n.stagger, this.staggerContext(r)) : void 0, a = r.map((m) => this.targetFor(m)).filter((m) => m !== void 0), l = i ? a.map((m) => [m]) : [a], c = i ? sl(r.length, i).map((m) => m / 1e3) : [0], h = this.compat.timeOf(s) / 1e3 + Fo(n.delay, 0) / 1e3;
     let d = 1 / 0, f = -1 / 0;
@@ -6440,7 +6440,7 @@ class Xe {
   }
   buildTween(e, n, s, r) {
     const o = e.map((f) => this.targetFor(f));
-    if (!(e.length > 1 && (n.some(iw) || e.some((f) => this.stage.objectFor(f) !== void 0)))) {
+    if (!(e.length > 1 && (n.some(fw) || e.some((f) => this.stage.objectFor(f) !== void 0)))) {
       const f = this.targetFor(e[0]);
       r(n.map((u) => this.prepare(Vh(u, 0, f, this.stage.utils, o), e)), e, s);
       return;
@@ -6463,7 +6463,7 @@ class Xe {
     const s = (i) => this.options.onWarning?.(i), r = (i) => this.stage.query(i);
     let o = e;
     if (e.motionPath !== void 0) {
-      const i = ab(e.motionPath, {
+      const i = ub(e.motionPath, {
         query: r,
         targets: n.map((a) => this.stage.elementFor(a)).filter((a) => !!a),
         warn: s
@@ -6471,7 +6471,7 @@ class Xe {
       o = { ...o, motionPath: i };
     }
     if (e.morphSVG !== void 0) {
-      const i = lb(e.morphSVG, r, s), { morphSVG: a, ...l } = o;
+      const i = gb(e.morphSVG, r, s), { morphSVG: a, ...l } = o;
       o = i ? { ...o, morphSVG: i } : l;
     }
     if (e.drawSVG !== void 0) {
@@ -6481,20 +6481,20 @@ class Xe {
         const { drawSVG: a, ...l } = o;
         o = l;
       } else
-        o = m1(o, i);
+        o = M1(o, i);
     }
     return o;
   }
   resolve(e) {
     const n = this.stage.resolveTargets(e);
     if (n.length === 0) {
-      this.options.onWarning?.(`gsap-compat: no elements found for target ${lw(e)}`);
+      this.options.onWarning?.(`gsap-compat: no elements found for target ${gw(e)}`);
       return;
     }
     return this.firstElement ??= n.map((s) => this.stage.elementFor(s)).find((s) => s !== void 0), n;
   }
 }
-function rw(t = new sb()) {
+function hw(t = new cb()) {
   const e = (o) => {
     const { config: i } = bo(o);
     return new Xe(t, {
@@ -6521,10 +6521,10 @@ function rw(t = new sb()) {
       const [a] = t.resolveTargets(o);
       if (a === void 0) return;
       const l = t.objectFor(a);
-      return l ? l[i] : t.appliedValue(a, i) ?? cu(i);
+      return l ? l[i] : t.appliedValue(a, i) ?? pu(i);
     },
     scrollTrigger: (o) => s(yc(t, o)),
-    scrollBatch: (o, i) => sw(t, o, i).map((a) => s(a)),
+    scrollBatch: (o, i) => cw(t, o, i).map((a) => s(a)),
     scrollTo: (o, i) => Uh(r, t, o, i),
     refreshScroll: () => {
       bi.refreshAll(), Kh.refreshAll();
@@ -6534,18 +6534,18 @@ function rw(t = new sb()) {
       return s(new Kh({ ...o, scroller: i }).start());
     },
     context: (o, i) => {
-      const a = new vu(t, i);
+      const a = new Au(t, i);
       return o && a.add(() => o(a)), a;
     },
-    matchMedia: (o) => new Yb(t, o),
-    customEase: Vb.create,
-    customBounce: Jb.create,
-    customWiggle: Zb.create,
-    pageTransition: (o) => Gb(r, t, (i) => new Xe(t, i), o),
+    matchMedia: (o) => new Vb(t, o),
+    customEase: nw.create,
+    customBounce: sw.create,
+    customWiggle: rw.create,
+    pageTransition: (o) => tw(r, t, (i) => new Xe(t, i), o),
     imageSequence: (o, i) => {
       const a = typeof o == "string" ? (t.collector?.scope ?? t.root).querySelector(o) : o;
       if (!(a instanceof HTMLCanvasElement)) throw new Error(`gsap-compat: imageSequence needs a <canvas>, got ${String(o)}`);
-      return s(new jb(a, i));
+      return s(new Jb(a, i));
     },
     quickTo: (o, i, a = {}) => {
       const l = new Xe(t, { paused: !0 }), [c] = t.resolveTargets(o);
@@ -6556,7 +6556,7 @@ function rw(t = new sb()) {
           [i]: d,
           duration: a.duration ?? 0.4,
           ease: a.ease ?? "power3.out",
-          ...a.spring !== void 0 && { spring: ow(a.spring, i, f) }
+          ...a.spring !== void 0 && { spring: dw(a.spring, i, f) }
         }), l.timeline.stop(), l.timeline.play(), t.activate(l.timeline);
       }, { tween: l, kill: () => l.kill() });
     },
@@ -6582,12 +6582,12 @@ function rw(t = new sb()) {
       const a = t.resolveTargets(o), l = typeof i == "string" ? i.split(",").map((c) => c.trim()).filter(Boolean) : i;
       for (const c of [...t.liveTimelines]) c.killTweensOf(a, l);
     },
-    convertToPath: (o) => hb(o, t.root),
+    convertToPath: (o) => mb(o, t.root),
     splitText: (o, i) => {
       const a = t.collector?.scope ?? t.root, l = typeof o == "string" ? Array.from(a.querySelectorAll(o)) : "nodeType" in o ? [o] : Array.from(o);
-      return s(kb(l, i));
+      return s(Eb(l, i));
     },
-    draggable: (o, i) => s(mb(r, t, o, i)),
+    draggable: (o, i) => s(Mb(r, t, o, i)),
     getFlipState: (o) => pl(t, o),
     flipFrom: (o, i) => ml(t, (a) => new Xe(t, a), o, i),
     flip: (o, i, a) => {
@@ -6597,21 +6597,21 @@ function rw(t = new sb()) {
   };
   return r;
 }
-const Me = /* @__PURE__ */ rw();
-function ow(t, e, n) {
+const Me = /* @__PURE__ */ hw();
+function dw(t, e, n) {
   return t === !0 ? { velocity: { [e]: n } } : typeof t == "string" ? { preset: t, velocity: { [e]: n } } : { ...t, velocity: { [e]: n } };
 }
-function iw(t) {
-  return t.morphSVG !== void 0 || t.drawSVG !== void 0 || t.text !== void 0 || t.scrambleText !== void 0 || Mu(t);
+function fw(t) {
+  return t.morphSVG !== void 0 || t.drawSVG !== void 0 || t.text !== void 0 || t.scrambleText !== void 0 || $u(t);
 }
-function Mu(t) {
-  return Object.entries(t).some(([e, n]) => (typeof n == "function" || lu(n)) && !pc.has(e));
+function $u(t) {
+  return Object.entries(t).some(([e, n]) => (typeof n == "function" || gu(n)) && !pc.has(e));
 }
 function Vh(t, e, n, s, r) {
-  if (!Mu(t)) return t;
+  if (!$u(t)) return t;
   const o = {};
   for (const [i, a] of Object.entries(t))
-    pc.has(i) ? o[i] = a : typeof a == "function" ? o[i] = a(e, n, r) : lu(a) ? o[i] = s.resolveRandomString(a) : o[i] = a;
+    pc.has(i) ? o[i] = a : typeof a == "function" ? o[i] = a(e, n, r) : gu(a) ? o[i] = s.resolveRandomString(a) : o[i] = a;
   return o;
 }
 function Jh(t) {
@@ -6629,10 +6629,10 @@ function Zh(t) {
   if (typeof e?.getTotalLength == "function")
     return e.getTotalLength();
 }
-function aw(t) {
+function uw(t) {
   if (typeof t == "number" || typeof t == "string" || Array.isArray(t) && t.every((e) => typeof e == "number")) return t;
 }
-function lw(t) {
+function gw(t) {
   return typeof t == "string" ? `"${t}"` : String(t);
 }
 class Qh {
@@ -6674,7 +6674,7 @@ class Qh {
     });
   }
 }
-function cw(t, e, n, s, r) {
+function pw(t, e, n, s, r) {
   const o = n - r;
   if (o < 0) {
     e.paused || e.pause(), e.currentTime = 0;
@@ -6920,7 +6920,7 @@ class bc {
   /** Sync all discovered media targets to a timeline time. */
   syncAllMedia(e, n) {
     for (const s of this.mediaTargets)
-      cw(s.sync, s.el, e, n, s.startTime);
+      pw(s.sync, s.el, e, n, s.startTime);
   }
   /**
    * Load animation from inline JSON string.
@@ -7091,7 +7091,7 @@ class bc {
     this.playhead = s;
     const r = this.markers;
     if (r.length === 0) return;
-    const { crossings: o } = Yf(
+    const { crossings: o } = Vf(
       r.map((i) => i.time),
       e,
       s,
@@ -7119,14 +7119,14 @@ class bc {
     }
   }
 }
-async function uE(t, e, n = {}) {
+async function ME(t, e, n = {}) {
   const s = new bc(t, { ...n, autoplay: !0 });
   return await s.load(e), s;
 }
-function gE(t, e = {}) {
+function xE(t, e = {}) {
   return new bc(t, e);
 }
-const hw = {
+const mw = {
   play: "Play",
   pause: "Pause",
   prev: "Previous step",
@@ -7141,7 +7141,7 @@ const hw = {
   scenario: "Scenario",
   fullscreen: "Full screen",
   exitFullscreen: "Exit full screen"
-}, t0 = "tinyfly-controls-style", dw = `
+}, t0 = "tinyfly-controls-style", yw = `
 .tf-ctl { --tf-ctl-fg: #1d1d1f; --tf-ctl-bg: #f4f2ee; --tf-ctl-accent: #c2410c; --tf-ctl-radius: 8px;
   font: 14px/1.4 var(--tf-ctl-font, system-ui, sans-serif); color: var(--tf-ctl-fg); margin-top: 8px; }
 .tf-ctl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px; border-radius: var(--tf-ctl-radius); background: var(--tf-ctl-bg); }
@@ -7190,16 +7190,16 @@ const hw = {
   .tf-fullscreen > :not(svg):not(canvas) { grid-column: 2; }
 }
 `;
-let fw = 0;
-function uw(t) {
+let bw = 0;
+function ww(t) {
   if (t.getElementById(t0)) return;
   const e = t.createElement("style");
-  e.id = t0, e.textContent = dw, t.head.appendChild(e);
+  e.id = t0, e.textContent = yw, t.head.appendChild(e);
 }
-function gw(t, e, n = {}) {
+function kw(t, e, n = {}) {
   const s = e.ownerDocument;
-  uw(s);
-  const r = { ...hw, ...n.labels }, o = n.speeds ?? [0.5, 1, 2], i = () => t.markers.length > 0, a = () => t.markers.some((L) => L.label !== void 0 || t.caption(L.id) !== void 0), l = s.createElement("div");
+  ww(s);
+  const r = { ...mw, ...n.labels }, o = n.speeds ?? [0.5, 1, 2], i = () => t.markers.length > 0, a = () => t.markers.some((L) => L.label !== void 0 || t.caption(L.id) !== void 0), l = s.createElement("div");
   l.className = "tf-ctl";
   const c = s.createElement("div");
   c.className = "tf-ctl-bar", c.setAttribute("role", "group");
@@ -7223,7 +7223,7 @@ function gw(t, e, n = {}) {
     Y.value = String(L), Y.textContent = `${L}×`, L === 1 && (Y.selected = !0), k.appendChild(Y);
   }
   k.addEventListener("change", () => t.setSpeed(Number(k.value))), c.append(d, f, u, p, m, b), o.length > 0 && c.append(k), l.append(c);
-  const y = n.fullscreen ? bw(e, s, r) : void 0;
+  const y = n.fullscreen ? Sw(e, s, r) : void 0;
   y && c.append(y.button);
   const w = s.createElement("p");
   w.className = "tf-ctl-caption", w.setAttribute("aria-live", "polite"), n.captions !== !1 && l.append(w);
@@ -7231,7 +7231,7 @@ function gw(t, e, n = {}) {
   x.className = "tf-ctl-question", x.hidden = !0;
   const E = s.createElement("span"), M = h(r.reveal, r.reveal, () => t.play(), "tf-ctl-primary");
   x.append(E, M), l.append(x);
-  const S = pw(t, s, r.scenario, n.scenarioControl ?? "buttons");
+  const S = vw(t, s, r.scenario, n.scenarioControl ?? "buttons");
   S && l.append(S.element);
   const v = n.mount;
   v ? v.appendChild(l) : e.insertAdjacentElement("afterend", l);
@@ -7295,7 +7295,7 @@ function gw(t, e, n = {}) {
     }
   };
 }
-function pw(t, e, n, s) {
+function vw(t, e, n, s) {
   const r = t.scenarios;
   if (r.length < 2) return;
   if (s === "slider") {
@@ -7320,7 +7320,7 @@ function pw(t, e, n, s) {
   o.className = "tf-ctl-choices";
   const i = e.createElement("legend");
   i.textContent = n, o.append(i);
-  const a = `tf-ctl-scenario-${++fw}`, l = r.map((h) => {
+  const a = `tf-ctl-scenario-${++bw}`, l = r.map((h) => {
     const d = e.createElement("label");
     d.className = "tf-ctl-choice";
     const f = e.createElement("input");
@@ -7337,14 +7337,14 @@ function pw(t, e, n, s) {
     }
   } };
 }
-const mw = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', yw = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
-function bw(t, e, n) {
+const Mw = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', xw = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+function Sw(t, e, n) {
   const s = e, r = t, o = e.createElement("button");
   o.type = "button", o.className = "tf-ctl-btn tf-ctl-fullscreen";
   let i, a = "";
   const l = () => {
     const g = i !== void 0;
-    o.innerHTML = g ? yw : mw;
+    o.innerHTML = g ? xw : Mw;
     const m = g ? n.exitFullscreen : n.fullscreen;
     o.setAttribute("aria-label", m), o.title = m, o.setAttribute("aria-pressed", String(g)), t.classList.toggle("tf-fullscreen", g), t.classList.toggle("tf-fullscreen-overlay", i === "overlay");
   }, c = () => s.fullscreenElement ?? s.webkitFullscreenElement ?? null, h = () => {
@@ -7390,20 +7390,20 @@ function bw(t, e, n) {
     }
   };
 }
-const e0 = "tinyfly-choices-style", ww = `
+const e0 = "tinyfly-choices-style", Tw = `
 [data-tinyfly-choose] { cursor: pointer; }
 [data-tinyfly-choose]:focus-visible { outline: 2px solid var(--tf-ctl-accent, #c2410c); outline-offset: 2px; }
 `;
-function kw(t) {
+function Ew(t) {
   if (t.getElementById(e0)) return;
   const e = t.createElement("style");
-  e.id = e0, e.textContent = ww, t.head.appendChild(e);
+  e.id = e0, e.textContent = Tw, t.head.appendChild(e);
 }
-function vw(t, e) {
+function Aw(t, e) {
   const n = Array.from(e.querySelectorAll("[data-tinyfly-choose]"));
   if (n.length === 0) return () => {
   };
-  kw(e.ownerDocument);
+  Ew(e.ownerDocument);
   const s = [], r = [];
   for (const a of n) {
     const l = a.getAttribute("data-tinyfly-choose") ?? "", c = [], h = (p, g) => {
@@ -7431,7 +7431,7 @@ function vw(t, e) {
   };
 }
 const No = /* @__PURE__ */ new WeakMap(), yl = /* @__PURE__ */ new WeakMap();
-let Mw = 0;
+let $w = 0;
 function Zs(t, e, n) {
   if (t)
     try {
@@ -7441,17 +7441,17 @@ function Zs(t, e, n) {
       return;
     }
 }
-async function xw(t, e = {}) {
+async function Pw(t, e = {}) {
   const n = No.get(t);
   if (n) return n;
-  const s = Array.from(t.querySelectorAll("script[data-tinyfly-timeline]")), r = s[0], o = t.getAttribute("data-src"), i = Tw(t.getAttribute("data-markers")), a = s.length > 1 || r?.hasAttribute("data-scenario") ? Sw(s, i, t) : void 0;
+  const s = Array.from(t.querySelectorAll("script[data-tinyfly-timeline]")), r = s[0], o = t.getAttribute("data-src"), i = Ow(t.getAttribute("data-markers")), a = s.length > 1 || r?.hasAttribute("data-scenario") ? Iw(s, i, t) : void 0;
   if (a && a.length === 0) return;
   let l = r && !a ? Zs(r.textContent, "timeline", t) : void 0;
   if (!l && o && i) {
     const u = await fetch(o);
     u.ok && (l = await u.json());
   }
-  if (l && i && (l = xu(l, i)), !l && !o && !a) {
+  if (l && i && (l = Pu(l, i)), !l && !o && !a) {
     console.warn('tinyfly: embed has no timeline (a <script type="application/json" data-tinyfly-timeline> or data-src)', t);
     return;
   }
@@ -7461,16 +7461,16 @@ async function xw(t, e = {}) {
     ...c && { captions: c },
     ...Zs(t.getAttribute("data-options"), "data-options", t)
   };
-  Aw(t);
+  _w(t);
   const d = new bc(t, h), f = { element: t, player: d };
   if (No.set(t, f), t.setAttribute("data-tinyfly-mounted", ""), a) {
     const u = t.getAttribute("data-scenario") ?? void 0;
-    await d.loadScenarios(a, { initial: a.some((p) => p.id === u) ? u : void 0 }), yl.set(t, vw(d, t));
+    await d.loadScenarios(a, { initial: a.some((p) => p.id === u) ? u : void 0 }), yl.set(t, Aw(d, t));
   } else
     await d.load(l ?? o);
   if (t.getAttribute("data-controls") !== "false") {
     const u = Zs(t.getAttribute("data-labels"), "data-labels", t), p = t.querySelector("figcaption"), g = t.getAttribute("data-scenario-legend"), m = t.getAttribute("data-scenario-control");
-    f.controls = gw(d, t, {
+    f.controls = kw(d, t, {
       ...e.controls,
       ...t.getAttribute("data-fullscreen") === "true" ? { fullscreen: !0 } : {},
       ...m === "slider" || m === "buttons" ? { scenarioControl: m } : {},
@@ -7481,7 +7481,7 @@ async function xw(t, e = {}) {
   }
   return f;
 }
-function Sw(t, e, n) {
+function Iw(t, e, n) {
   const s = [];
   return t.forEach((r, o) => {
     const i = Zs(r.textContent, "timeline", n);
@@ -7492,39 +7492,39 @@ function Sw(t, e, n) {
       return;
     }
     const l = r.getAttribute("data-scenario-label") ?? void 0;
-    s.push({ id: a, label: l, timeline: e ? xu(i, e) : i });
+    s.push({ id: a, label: l, timeline: e ? Pu(i, e) : i });
   }), s;
 }
-function xu(t, e) {
+function Pu(t, e) {
   return t.config.markers?.length ? t : { ...t, config: { ...t.config, markers: e.map((n, s) => ({ id: `step-${s + 1}`, time: n })) } };
 }
-function Tw(t) {
+function Ow(t) {
   if (!t) return;
   const e = t.split(/[\s,]+/).filter(Boolean).map(Number).filter((n) => Number.isFinite(n) && n >= 0).sort((n, s) => n - s);
   return e.length > 0 ? e : void 0;
 }
-async function Ew(t = document, e = {}) {
+async function Cw(t = document, e = {}) {
   const n = Array.from(t.querySelectorAll("[data-tinyfly-embed]"));
-  return (await Promise.all(n.map((r) => xw(r, e)))).filter((r) => r !== void 0);
+  return (await Promise.all(n.map((r) => Pw(r, e)))).filter((r) => r !== void 0);
 }
-function pE(t) {
+function SE(t) {
   const e = No.get(t);
   e && (yl.get(t)?.(), yl.delete(t), e.controls?.destroy(), e.player.destroy(), No.delete(t), t.removeAttribute("data-tinyfly-mounted"));
 }
-function Aw(t) {
+function _w(t) {
   const e = t.querySelector("svg");
   if (!e || e.hasAttribute("role") || e.hasAttribute("aria-hidden")) return;
   const n = t.getAttribute("data-alt"), s = t.querySelector("figcaption");
-  e.setAttribute("role", "img"), n ? e.setAttribute("aria-label", n) : s && (s.id ||= `tinyfly-caption-${++Mw}`, e.setAttribute("aria-labelledby", s.id));
+  e.setAttribute("role", "img"), n ? e.setAttribute("aria-label", n) : s && (s.id ||= `tinyfly-caption-${++$w}`, e.setAttribute("aria-labelledby", s.id));
 }
-function $w() {
+function Rw() {
   if (!(typeof document < "u" ? document.currentScript : null)?.hasAttribute("data-tinyfly-auto")) return;
   const e = () => {
-    Ew();
+    Cw();
   };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", e, { once: !0 }) : e();
 }
-class Pw {
+class Hw {
   container;
   containerA;
   containerB;
@@ -7793,11 +7793,11 @@ class Pw {
     this.animationFrameId !== void 0 && (cancelAnimationFrame(this.animationFrameId), this.animationFrameId = void 0);
   }
 }
-async function mE(t, e, n = {}) {
-  const s = new Pw(t, { ...n, autoplay: !0 });
+async function TE(t, e, n = {}) {
+  const s = new Hw(t, { ...n, autoplay: !0 });
   return await s.load(e), s;
 }
-const yE = { type: "none", duration: 0 }, Ht = (t) => ({ description: t, unit: "degrees" }), $t = (t, e = 0, n = 1) => ({ description: t, unit: `${e}..${n}`, min: e, max: n }), Su = {
+const EE = { type: "none", duration: 0 }, Ht = (t) => ({ description: t, unit: "degrees" }), Et = (t, e = 0, n = 1) => ({ description: t, unit: `${e}..${n}`, min: e, max: n }), Iu = {
   lean: Ht("Upper body tipped about the hips (+ toward the way it faces)"),
   bend: Ht("Line of action: the spine curved (+ curls forward, − arches back)"),
   headTilt: Ht("Head tilt"),
@@ -7813,54 +7813,55 @@ const yE = { type: "none", duration: 0 }, Ht = (t) => ({ description: t, unit: "
   rightWrist: Ht("Right wrist bend, added to the forearm"),
   leftAnkle: Ht("Left ankle: + points the toe down (tiptoe), − onto the heel"),
   rightAnkle: Ht("Right ankle: + points the toe down (tiptoe), − onto the heel"),
-  leftFootOut: $t("Left foot turned out (seen from the front): 0 natural, 1 sideways, negative turned in", -1, 1),
-  rightFootOut: $t("Right foot turned out (seen from the front): 0 natural, 1 sideways, negative turned in", -1, 1),
-  mouth: $t("Mouth open: 0 closed, 1 wide open"),
-  smile: $t("−1 frown, 0 flat, 1 smile", -1, 1),
+  leftFootOut: Et("Left foot turned out (seen from the front): 0 natural, 1 sideways, negative turned in", -1, 1),
+  rightFootOut: Et("Right foot turned out (seen from the front): 0 natural, 1 sideways, negative turned in", -1, 1),
+  mouth: Et("Mouth open: 0 closed, 1 wide open"),
+  smile: Et("−1 frown, 0 flat, 1 smile", -1, 1),
   mouthWidth: { description: "Mouth width: 1 normal, 0.5 pursed, 1.5 wide", unit: "factor", min: 0.3, max: 2 },
-  blink: $t("Eyes closed by a blink: 0 open, 1 shut"),
+  blink: Et("Eyes closed by a blink: 0 open, 1 shut"),
   leftEye: { description: "Left eye openness: 0 shut, 1 normal, 1.6 wide", unit: "factor", min: 0, max: 2 },
   rightEye: { description: "Right eye openness: 0 shut, 1 normal, 1.6 wide", unit: "factor", min: 0, max: 2 },
-  leftBrow: $t("Left eyebrow: −1 lowered, 0 rest, 1 raised", -1, 1),
-  rightBrow: $t("Right eyebrow: −1 lowered, 0 rest, 1 raised", -1, 1),
-  browTilt: $t("Eyebrow slant: −1 angry, 1 worried", -1, 1),
-  lookX: $t("Eyes look across: + the way it faces", -1, 1),
-  lookY: $t("Eyes look down (+) or up (−)", -1, 1),
+  leftBrow: Et("Left eyebrow: −1 lowered, 0 rest, 1 raised", -1, 1),
+  rightBrow: Et("Right eyebrow: −1 lowered, 0 rest, 1 raised", -1, 1),
+  browTilt: Et("Eyebrow slant: −1 angry, 1 worried", -1, 1),
+  lookX: Et("Eyes look across: + the way it faces", -1, 1),
+  lookY: Et("Eyes look down (+) or up (−)", -1, 1),
   stretch: { description: "Squash and stretch: 1 normal, above taller (a jump), below squashed (a landing)", unit: "factor", min: 0.3, max: 3 },
-  turn: $t("0 front-on, 1 in profile, turned the way it faces"),
-  sit: $t("0 standing, 1 seated"),
+  turn: Et("0 front-on, 1 in profile, turned the way it faces"),
+  sit: Et("0 standing, 1 seated"),
   spin: Ht("Whole body turned about the hips: + rolls forward (a front flip), 360 a full turn"),
   rise: { description: "Lift off the ground, as a fraction of its height (the arc of a jump)", unit: "× height" }
-}, Tu = {
+}, Ou = {
   walk: { description: "Walk-cycle phase, in strides: animate 0 → n for n strides", unit: "strides" },
-  walking: $t("How much of the walk cycle is applied (0 standing)"),
+  walking: Et("How much of the walk cycle is applied (0 standing)"),
   gait: { description: "How it walks: a gait name (walk, bouncy, doubleBounce, sneak, strut, tired, run, shove); a string track switches it", kind: "string" },
-  talk: $t("How much the mouth chatters"),
-  rubber: $t("Limbs from jointed (0) to rubber hose (1)"),
+  talk: Et("How much the mouth chatters"),
+  rubber: Et("Limbs from jointed (0) to rubber hose (1)"),
   facing: { description: "Which way it faces: 1 right, −1 left (key the flip while turn is near 0)", unit: "±1", min: -1, max: 1 },
   beat: { description: "Beats into its dance (with a dance)", unit: "beats" },
-  dancing: $t("How much of the dance is applied")
-}, Eu = {
-  "thumb.curl": $t("Thumb curled in"),
-  "thumb.across": $t("Thumb across the palm"),
-  "index.curl": $t("Index finger curled"),
-  "middle.curl": $t("Middle finger curled"),
-  "ring.curl": $t("Ring finger curled"),
-  "pinky.curl": $t("Little finger curled"),
-  spread: $t("Fingers spread apart"),
+  dancing: Et("How much of the dance is applied"),
+  draw: Et("How much of the figure is drawn, line by line (animate 0 → 1 to draw it on)")
+}, Cu = {
+  "thumb.curl": Et("Thumb curled in"),
+  "thumb.across": Et("Thumb across the palm"),
+  "index.curl": Et("Index finger curled"),
+  "middle.curl": Et("Middle finger curled"),
+  "ring.curl": Et("Ring finger curled"),
+  "pinky.curl": Et("Little finger curled"),
+  spread: Et("Fingers spread apart"),
   turn: Ht("Hand turned about the forearm"),
   bend: Ht("Hand bent at the wrist, palm-ward"),
   tilt: Ht("Hand tilted sideways"),
   roll: Ht("Hand rolled to show the back or the palm")
 };
-let Au;
-function Iw(t) {
-  Au = t;
+let _u;
+function Lw(t) {
+  _u = t;
 }
-function Ow(t) {
-  return Au?.(t) ?? {};
+function Fw(t) {
+  return _u?.(t) ?? {};
 }
-function $u(t) {
+function Ru(t) {
   let e = 0;
   for (let n = 1; n < t.length; n++) e += Math.hypot(t[n].x - t[n - 1].x, t[n].y - t[n - 1].y);
   return e;
@@ -7869,7 +7870,7 @@ function Wn(t, e) {
   const n = Math.min(1, Math.max(0, e));
   if (t.length < 2 || n === 1) return t.slice();
   if (n === 0) return t.slice(0, 1);
-  let s = $u(t) * n;
+  let s = Ru(t) * n;
   const r = [t[0]];
   for (let o = 1; o < t.length; o++) {
     const i = t[o - 1], a = t[o], l = Math.hypot(a.x - i.x, a.y - i.y);
@@ -7885,16 +7886,16 @@ function wc(t, e) {
   const n = Wn(t, e);
   return n[n.length - 1];
 }
-function Pu(t, e) {
+function Hu(t, e) {
   return e > 0 ? Math.floor(Math.max(0, t) * e / 1e3) : 0;
 }
 function bl(t, e, n) {
-  const s = e.roughness ?? 2, r = Math.max(1, Math.round(e.passes ?? 2)), o = Pu(n, e.boil ?? 8);
+  const s = e.roughness ?? 2, r = Math.max(1, Math.round(e.passes ?? 2)), o = Hu(n, e.boil ?? 8);
   let i = 0, a = 0;
   const l = () => {
     const p = i++;
     return (g) => ve(ie(`${e.seed ?? 1}:${o}:${p}:${g}`));
-  }, c = (p, g) => (p.next() * 2 - 1) * g, h = (p) => e.texture === "chalk" ? Cw(t, p) : t.stroke(), d = (p) => {
+  }, c = (p, g) => (p.next() * 2 - 1) * g, h = (p) => e.texture === "chalk" ? Ww(t, p) : t.stroke(), d = (p) => {
     const g = l(), m = t.lineWidth, b = t.globalAlpha;
     for (let k = 0; k < r; k++)
       t.lineWidth = k === 0 ? m : m * 0.55, t.globalAlpha = k === 0 ? b : b * 0.6, p(g(k));
@@ -7910,12 +7911,12 @@ function bl(t, e, n) {
       t.beginPath(), t.moveTo(y[0].x, y[0].y);
       let x = 0;
       for (let E = 1; E < y.length; E++) {
-        const M = Rw(y[E - 1], y[E], s, w[E - 1]), S = m[E - 1];
+        const M = Dw(y[E - 1], y[E], s, w[E - 1]), S = m[E - 1];
         if (x + S <= b) {
           t.bezierCurveTo(M[1].x, M[1].y, M[2].x, M[2].y, M[3].x, M[3].y), x += S;
           continue;
         }
-        const v = Hw(M, S === 0 ? 1 : (b - x) / S);
+        const v = Bw(M, S === 0 ? 1 : (b - x) / S);
         t.bezierCurveTo(v[1].x, v[1].y, v[2].x, v[2].y, v[3].x, v[3].y);
         break;
       }
@@ -7961,9 +7962,9 @@ function bl(t, e, n) {
     }
   };
 }
-function Cw(t, e) {
+function Ww(t, e) {
   const n = t.lineWidth, s = t.globalAlpha, r = t.lineCap;
-  t.globalAlpha = s * _w, t.stroke(), t.lineCap = "butt", t.lineWidth = n * De.width;
+  t.globalAlpha = s * Nw, t.stroke(), t.lineCap = "butt", t.lineWidth = n * De.width;
   for (let o = 0; o < De.layers; o++) {
     const i = [];
     for (let c = 0; c < De.dashes; c++)
@@ -7973,7 +7974,7 @@ function Cw(t, e) {
   }
   t.setLineDash([]), t.lineDashOffset = 0, t.lineCap = r, t.lineWidth = n, t.globalAlpha = s;
 }
-const _w = 0.3, De = {
+const Nw = 0.3, De = {
   layers: 3,
   width: 0.42,
   alpha: 0.65,
@@ -7982,7 +7983,7 @@ const _w = 0.3, De = {
   on: [0.3, 1.8],
   off: [0.4, 1.6]
 };
-function Rw(t, e, n, s) {
+function Dw(t, e, n, s) {
   const r = e.x - t.x, o = e.y - t.y, i = Math.hypot(r, o) || 1, a = n * Math.min(1.5, Math.max(0.3, i / 80)), l = -o / i, c = r / i;
   return [
     t,
@@ -7991,7 +7992,7 @@ function Rw(t, e, n, s) {
     e
   ];
 }
-function Hw([t, e, n, s], r) {
+function Bw([t, e, n, s], r) {
   const o = (d, f) => ({ x: d.x + (f.x - d.x) * r, y: d.y + (f.y - d.y) * r }), i = o(t, e), a = o(e, n), l = o(n, s), c = o(i, a), h = o(a, l);
   return [t, i, c, o(c, h)];
 }
@@ -8003,6 +8004,169 @@ function n0(t, e) {
   }
   const n = e[e.length - 1];
   t.lineTo(n.x, n.y);
+}
+const s0 = 24, zw = ["fillRect", "strokeRect", "clearRect", "fillText", "strokeText", "drawImage", "putImageData"];
+class r0 {
+  commands = [];
+  /** Subpaths flattened to points, in the coordinates the drawing used */
+  subpaths = [];
+  /** The length of each step between flattened points, on screen */
+  lengths = [];
+  /** Whether its length has been counted: a path stroked several times (chalk's layers) counts once */
+  accounted = !1;
+  matrix;
+  ctx;
+  constructor(e) {
+    this.ctx = e;
+  }
+  last() {
+    const e = this.subpaths[this.subpaths.length - 1];
+    return e?.[e.length - 1];
+  }
+  screenLength(e, n) {
+    const s = this.matrix ?? (this.matrix = this.ctx.getTransform()), r = n.x - e.x, o = n.y - e.y;
+    return Math.hypot(s.a * r + s.c * o, s.b * r + s.d * o);
+  }
+  /** Begins a subpath at `p`. */
+  start(e) {
+    this.matrix = this.ctx.getTransform(), this.subpaths.push([e]), this.lengths.push([]);
+  }
+  /** Continues the subpath to `p`, or starts one there when there is none. */
+  to(e) {
+    const n = this.last();
+    if (!n) return this.start(e);
+    this.subpaths[this.subpaths.length - 1].push(e), this.lengths[this.lengths.length - 1].push(this.screenLength(n, e));
+  }
+  /** Points along a curve from the current point, `at(t)` for t in (0, 1]. */
+  curve(e) {
+    for (let n = 1; n <= s0; n++) this.to(e(n / s0));
+  }
+  /** Points round an ellipse (an arc when rx = ry), joined to the current point as canvas does. */
+  ellipse(e, n, s, r, o, i, a, l) {
+    const c = qw(i, a, l), h = Math.cos(o), d = Math.sin(o), f = (u) => {
+      const p = Math.cos(u) * s, g = Math.sin(u) * r;
+      return { x: e + p * h - g * d, y: n + p * d + g * h };
+    };
+    this.to(f(i)), this.curve((u) => f(i + c * u));
+  }
+  close() {
+    const e = this.subpaths[this.subpaths.length - 1];
+    e && e.length > 1 && this.to(e[0]), e && this.start(e[0]);
+  }
+  /** The total length on screen. */
+  length() {
+    let e = 0;
+    for (const n of this.lengths) for (const s of n) e += s;
+    return e;
+  }
+  /** Builds this path on the real context again: whole, or only its first `length` on screen, as straight steps. */
+  rebuild(e, n = 1 / 0) {
+    if (e.beginPath(), n === 1 / 0) {
+      for (const { name: r, args: o } of this.commands) e[r](...o);
+      return;
+    }
+    let s = n;
+    this.subpaths.forEach((r, o) => {
+      if (!(s <= 0 || r.length < 2)) {
+        e.moveTo(r[0].x, r[0].y);
+        for (let i = 1; i < r.length && s > 0; i++) {
+          const a = this.lengths[o][i - 1];
+          if (a <= s)
+            e.lineTo(r[i].x, r[i].y), s -= a;
+          else {
+            const l = s / a, c = r[i - 1];
+            e.lineTo(c.x + (r[i].x - c.x) * l, c.y + (r[i].y - c.y) * l), s = 0;
+          }
+        }
+      }
+    });
+  }
+}
+function qw(t, e, n) {
+  const s = Math.PI * 2;
+  let r = e - t;
+  return n ? -r >= s ? -s : (r %= s, r > 0 ? r - s : r) : r >= s ? s : (r %= s, r < 0 ? r + s : r);
+}
+function o0(t, e, n) {
+  let s = new r0(t);
+  const r = t, o = (a, l) => (...c) => (s.commands.push({ name: a, args: c }), l(...c), r[a].apply(t, c)), i = {
+    beginPath: () => (s = new r0(t), t.beginPath()),
+    moveTo: o("moveTo", (a, l) => s.start({ x: a, y: l })),
+    lineTo: o("lineTo", (a, l) => s.to({ x: a, y: l })),
+    closePath: o("closePath", () => s.close()),
+    quadraticCurveTo: o("quadraticCurveTo", (a, l, c, h) => {
+      const d = i0(s, { x: a, y: l });
+      s.curve((f) => ({ x: a0(d.x, a, c, f), y: a0(d.y, l, h, f) }));
+    }),
+    bezierCurveTo: o("bezierCurveTo", (a, l, c, h, d, f) => {
+      const u = i0(s, { x: a, y: l });
+      s.curve((p) => ({ x: l0(u.x, a, c, d, p), y: l0(u.y, l, h, f, p) }));
+    }),
+    arc: o("arc", (a, l, c, h, d, f) => s.ellipse(a, l, c, c, 0, h, d, !!f)),
+    ellipse: o("ellipse", (a, l, c, h, d, f, u, p) => s.ellipse(a, l, c, h, d, f, u, !!p)),
+    arcTo: o("arcTo", (a, l) => s.to({ x: a, y: l })),
+    rect: o("rect", (a, l, c, h) => {
+      s.start({ x: a, y: l }), s.to({ x: a + c, y: l }), s.to({ x: a + c, y: l + h }), s.to({ x: a, y: l + h }), s.close();
+    }),
+    stroke: (...a) => a.length > 0 ? n("stroke", a, s) : e(s, a)
+  };
+  for (const a of ["fill", "clip", ...zw]) i[a] = (...l) => n(a, l, s);
+  return new Proxy(t, {
+    get(a, l) {
+      if (typeof l == "string" && l in i) return i[l];
+      const c = Reflect.get(a, l);
+      return typeof c == "function" ? c.bind(a) : c;
+    },
+    set(a, l, c) {
+      return Reflect.set(a, l, c);
+    }
+  });
+}
+function i0(t, e) {
+  const n = t.subpaths[t.subpaths.length - 1], s = n?.[n.length - 1];
+  return s || (t.start(e), e);
+}
+const a0 = (t, e, n, s) => (1 - s) * (1 - s) * t + 2 * (1 - s) * s * e + s * s * n, l0 = (t, e, n, s, r) => (1 - r) ** 3 * t + 3 * (1 - r) ** 2 * r * e + 3 * (1 - r) * r * r * n + r ** 3 * s;
+function Yw(t, e, n) {
+  if (!(e > 0)) return;
+  if (e >= 1) return n(t);
+  let s = 0;
+  t.save(), n(
+    o0(
+      t,
+      (c) => {
+        c.accounted || (s += c.length()), c.accounted = !0;
+      },
+      () => {
+      }
+    )
+  ), t.restore();
+  const r = s * e;
+  let o = 0;
+  const i = /* @__PURE__ */ new WeakMap(), a = t, l = (c) => {
+    const h = i.get(c);
+    h !== void 0 && h !== 1 / 0 && (c.rebuild(t), i.set(c, 1 / 0));
+  };
+  n(
+    o0(
+      t,
+      (c) => {
+        if (!c.accounted) {
+          const h = c.length(), d = Math.max(0, Math.min(h, r - o));
+          o += h, c.accounted = !0, d > 0 && d < h && c.rebuild(t, d), i.set(c, d >= h ? 1 / 0 : d);
+        }
+        i.get(c) > 0 && t.stroke();
+      },
+      (c, h, d) => {
+        const f = (c === "fill" || c === "clip") && typeof h[0] == "object";
+        if (c === "clip") {
+          f || l(d), a.clip.apply(t, h);
+          return;
+        }
+        o >= r || (c === "fill" && !f && l(d), a[c].apply(t, h));
+      }
+    )
+  );
 }
 function Kt(t, e, n) {
   const s = t.length;
@@ -8035,7 +8199,7 @@ function $s(t, e, n, s, r = 16) {
   return i;
 }
 const ea = /* @__PURE__ */ new Map();
-function Iu(t) {
+function Lu(t) {
   const e = ea.get(t);
   if (e) return e;
   let n = [1, 1, 1];
@@ -8050,14 +8214,14 @@ function Iu(t) {
   return ea.size < 512 && ea.set(t, n), n;
 }
 ne([-3, -5, -4]);
-const Lw = (t, e, n) => {
+const jw = (t, e, n) => {
   const s = Math.min(1, Math.max(0, (n - t) / (e - t)));
   return s * s * (3 - 2 * s);
 };
-function Ou(t, e, n) {
+function Fu(t, e, n) {
   const s = [0, 0, 0];
   for (const r of n) {
-    const o = Iu(r.color);
+    const o = Lu(r.color);
     let i;
     if (r.light === "ambient")
       i = r.intensity;
@@ -8067,17 +8231,17 @@ function Ou(t, e, n) {
       const a = fe(r.position, t), l = mi(a), c = l > 0 ? Pn(a, 1 / l) : e, h = r.range ? Math.max(0, 1 - l / r.range) ** 2 : 1;
       if (i = r.intensity * Math.max(0, Ue(e, c)) * h, r.light === "spot") {
         const d = Math.cos(r.angle * Math.PI / 180), f = Math.cos(r.angle * 0.8 * Math.PI / 180);
-        i *= Lw(d, f, -Ue(c, r.direction));
+        i *= jw(d, f, -Ue(c, r.direction));
       }
     }
     s[0] += o[0] * i, s[1] += o[1] * i, s[2] += o[2] * i;
   }
   return s;
 }
-function Cu(t, e) {
+function Wu(t, e) {
   return t ? Math.min(1, Math.max(0, (e - t.near) / (t.far - t.near))) : 0;
 }
-function Fw([t, e, n]) {
+function Kw([t, e, n]) {
   const s = Math.max(t, e, n), r = Math.min(t, e, n), o = (s + r) / 2;
   if (s === r) return [0, 0, o];
   const i = s - r, a = o > 0.5 ? i / (2 - s - r) : i / (s + r);
@@ -8091,16 +8255,16 @@ function sa(t, e, n) {
   const s = (e - t + 540) % 360 - 180;
   return t + Math.sign(s) * Math.min(Math.abs(s), n);
 }
-const s0 = 335, Ww = 50, ra = /* @__PURE__ */ new Map();
-function _u(t) {
+const c0 = 335, Xw = 50, ra = /* @__PURE__ */ new Map();
+function Nu(t) {
   const e = ra.get(t);
   if (e) return e;
   const n = t.trim();
   if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(n) && !n.startsWith("rgb(")) return;
-  const [s, r, o] = Fw(Iu(n)), i = r < 0.08, a = {
-    shadow: na(i ? [230, 0.1, o * 0.82] : [sa(s, s0, 8), r * 0.82 + 0.02, o * 0.8]),
-    core: na(i ? [235, 0.14, o * 0.66] : [sa(s, s0, 14), r * 0.85 + 0.04, o * 0.64]),
-    highlight: na(i ? [s, r, o + (1 - o) * 0.5] : [sa(s, Ww, 8), r * 0.9, o + (1 - o) * 0.4])
+  const [s, r, o] = Kw(Lu(n)), i = r < 0.08, a = {
+    shadow: na(i ? [230, 0.1, o * 0.82] : [sa(s, c0, 8), r * 0.82 + 0.02, o * 0.8]),
+    core: na(i ? [235, 0.14, o * 0.66] : [sa(s, c0, 14), r * 0.85 + 0.04, o * 0.64]),
+    highlight: na(i ? [s, r, o + (1 - o) * 0.5] : [sa(s, Xw, 8), r * 0.9, o + (1 - o) * 0.4])
   };
   return ra.size < 512 && ra.set(t, a), a;
 }
@@ -8108,7 +8272,7 @@ const jr = (t, e) => {
   if (!Number.isFinite(t) || t < 0 || t > 1) throw new Error(`illustrated: ${e} must be 0..1`);
   return t;
 };
-function Nw(t = {}, e = [-0.8, -0.6]) {
+function Gw(t = {}, e = [-0.8, -0.6]) {
   const n = t.light ?? e;
   if (n.length !== 2 || !n.every(Number.isFinite) || Math.hypot(...n) === 0)
     throw new Error("illustrated: light must be a finite nonzero 2D vector");
@@ -8140,11 +8304,11 @@ function la(t, e) {
     return { x: -c / h, y: l / h };
   });
 }
-function r0(t, e) {
+function h0(t, e) {
   const n = t.reduce((o, i) => o + i.x, 0) / t.length, s = t.reduce((o, i) => o + i.y, 0) / t.length;
   return t.reduce((o, i, a) => o + e[a].x * (i.x - n) + e[a].y * (i.y - s), 0) >= 0 ? 1 : -1;
 }
-function Dw(t) {
+function Uw(t) {
   let e = 0, n = 0;
   return t.forEach((s, r) => {
     const o = t[(r + 1) % t.length];
@@ -8156,7 +8320,7 @@ function Kr(t, e) {
   for (const n of e.slice(1)) t.lineTo(n.x, n.y);
   t.closePath();
 }
-function Bw(t, e, n, s) {
+function Vw(t, e, n, s) {
   const [r, o] = s.light, i = (d) => {
     const f = d.x * r + d.y * o;
     return 1 - s.weight * f * (f > 0 ? 0.55 : 1);
@@ -8170,9 +8334,9 @@ function Bw(t, e, n, s) {
     for (const b of [0, d.length - 1])
       t.beginPath(), t.arc(d[b].x, d[b].y, u[b] / 2, 0, Math.PI * 2), t.fill();
   }, l = (d, f) => {
-    const u = _u(f), p = Dw(d);
+    const u = Nu(f), p = Uw(d);
     if (!u || p < n * 1.5) return;
-    const g = aa(d, Math.max(2, p * 0.25), !0), m = la(g, !0), b = r0(g, m), k = m.map((M) => ({ x: M.x * b, y: M.y * b })), y = k.map((M) => M.x * r + M.y * o), w = t.globalAlpha, x = (M, S, v, T) => {
+    const g = aa(d, Math.max(2, p * 0.25), !0), m = la(g, !0), b = h0(g, m), k = m.map((M) => ({ x: M.x * b, y: M.y * b })), y = k.map((M) => M.x * r + M.y * o), w = t.globalAlpha, x = (M, S, v, T) => {
       if (T <= 0) return;
       const A = g.map((I, C) => ({ x: I.x - k[C].x * M(y[C]), y: I.y - k[C].y * M(y[C]) })), P = g.map((I, C) => ({ x: I.x - k[C].x * S(y[C]), y: I.y - k[C].y * S(y[C]) }));
       Kr(t, [...A, ...P.reverse()]), t.globalAlpha = w * T, t.fillStyle = v, t.fill();
@@ -8186,7 +8350,7 @@ function Bw(t, e, n, s) {
     };
     E((M) => p * 0.5 * ia(-0.15, 0.7, -M), u.shadow, s.shadow * 0.85), E((M) => p * 0.18 * ia(0.3, 0.95, -M), u.core, s.shadow * 0.6), E((M) => p * (0.07 + 0.2 * ia(0.35, 0.95, M)), u.highlight, s.highlight * 0.7, () => p * 0.07), t.restore();
   }, c = (d, f) => {
-    const u = aa(d, Math.max(1.5, f * 1.5), !0), p = la(u, !0), g = r0(u, p);
+    const u = aa(d, Math.max(1.5, f * 1.5), !0), p = la(u, !0), g = h0(u, p);
     a(u, p, p.map((m) => f * i({ x: m.x * g, y: m.y * g })), !0);
   }, h = {
     look: "illustrated",
@@ -8226,12 +8390,12 @@ function Do(t, e, n, s, r, o = 0, i = 1, a = 40) {
   });
 }
 function ki(t, e) {
-  if (e.look === "pencil") return Yw(t, e);
+  if (e.look === "pencil") return Qw(t, e);
   if (e.look === "illustrated") {
     if (!e.illustrated) throw new Error("createPen: the illustrated look needs its resolved style");
-    return Bw(t, e.ink, e.lineWidth, e.illustrated);
+    return Vw(t, e.ink, e.lineWidth, e.illustrated);
   }
-  return Ru(t, e.ink, e.look);
+  return Du(t, e.ink, e.look);
 }
 function Bo(t, e, n = !1) {
   t.beginPath(), t.moveTo(e[0].x, e[0].y);
@@ -8239,9 +8403,9 @@ function Bo(t, e, n = !1) {
   n && t.closePath();
 }
 function _r(t, e) {
-  return e.look === "silhouette" ? Ru(t, e.ink, "silhouette", !1) : e;
+  return e.look === "silhouette" ? Du(t, e.ink, "silhouette", !1) : e;
 }
-function Ru(t, e, n, s = !0) {
+function Du(t, e, n, s = !0) {
   const r = n === "silhouette", o = r ? 1.25 : 1;
   return {
     look: n,
@@ -8267,7 +8431,7 @@ function Ru(t, e, n, s = !0) {
     }
   };
 }
-function zw(t, e) {
+function Jw(t, e) {
   const n = [t[0]];
   let s = 0;
   for (let i = 1; i < t.length; i++) {
@@ -8282,14 +8446,14 @@ function zw(t, e) {
   const r = t[t.length - 1], o = n[n.length - 1];
   return Math.hypot(r.x - o.x, r.y - o.y) > e * 0.25 ? n.push(r) : n[n.length - 1] = r, n;
 }
-function qw(t, e) {
+function Zw(t, e) {
   const n = t.length;
   return t.map((s, r) => {
     const o = t[Math.max(0, r - 1)], i = t[Math.min(n - 1, r + 1)], a = Math.hypot(i.x - o.x, i.y - o.y) || 1, l = e(n === 1 ? 0 : r / (n - 1));
     return { x: s.x - (i.y - o.y) / a * l, y: s.y + (i.x - o.x) / a * l };
   });
 }
-function o0(t) {
+function d0(t) {
   const e = [0.6, 1.4, 2.9].map((s) => ({
     frequency: s * (0.8 + t.next() * 0.4),
     phase: t.next() * Math.PI * 2,
@@ -8297,18 +8461,18 @@ function o0(t) {
   })), n = e.reduce((s, r) => s + r.amount, 0);
   return (s) => e.reduce((r, o) => r + o.amount * Math.sin(Math.PI * 2 * o.frequency * s + o.phase), 0) / n;
 }
-function Yw(t, e) {
-  const n = e.pencil ?? {}, s = e.ink, r = n.roughness ?? Math.max(1, e.lineWidth * 0.12), o = Math.max(1, Math.round(n.passes ?? 2)), i = Math.min(1, Math.max(0, n.pressure ?? 0.25)), a = Math.min(1, Math.max(0, n.rubbedOut ?? 0.15)), l = Pu(e.time, n.boil ?? 8);
+function Qw(t, e) {
+  const n = e.pencil ?? {}, s = e.ink, r = n.roughness ?? Math.max(1, e.lineWidth * 0.12), o = Math.max(1, Math.round(n.passes ?? 2)), i = Math.min(1, Math.max(0, n.pressure ?? 0.25)), a = Math.min(1, Math.max(0, n.rubbedOut ?? 0.15)), l = Hu(e.time, n.boil ?? 8);
   let c = 0;
   const h = (p, g, m = !1) => ve(ie(`${e.seed}:${m ? "paper" : l}:${p}:${g}`)), d = (p, g, m, b, k, y = 0) => {
     if (p.length < 2) return;
     const w = p.slice(1).reduce((A, P, I) => A + Math.hypot(P.x - p[I].x, P.y - p[I].y), 0);
-    let x = zw(p, Math.max(1.5, Math.min(e.lineWidth * 0.8, w / 24)));
+    let x = Jw(p, Math.max(1.5, Math.min(e.lineWidth * 0.8, w / 24)));
     if (y > 0 && x.length >= 2) {
       const [A, P] = [x[x.length - 2], x[x.length - 1]], I = Math.hypot(P.x - A.x, P.y - A.y) || 1;
       x = [...x, { x: P.x + (P.x - A.x) / I * y, y: P.y + (P.y - A.y) / I * y }];
     }
-    const E = o0(m), M = o0(m), S = x.length, v = [], T = [];
+    const E = d0(m), M = d0(m), S = x.length, v = [], T = [];
     x.forEach((A, P) => {
       const I = S === 1 ? 0 : P / (S - 1), C = x[Math.max(0, P - 1)], L = x[Math.min(S - 1, P + 1)], Y = Math.hypot(L.x - C.x, L.y - C.y) || 1, J = -(L.y - C.y) / Y, tt = (L.x - C.x) / Y, V = E(I) * k, H = Math.min(1, I / 0.08, (1 - I) / 0.08), z = (0.55 + 0.45 * Math.sqrt(Math.max(0, H))) * (1 + i * M(I)), K = Math.max(0.3, g(I) * z / 2), _ = A.x + J * V, X = A.y + tt * V;
       v.push({ x: _ + J * K, y: X + tt * K }), T.push({ x: _ - J * K, y: X - tt * K });
@@ -8323,7 +8487,7 @@ function Yw(t, e) {
     for (let x = 0; x < o; x++) {
       const E = x === 0;
       w.forEach((M, S) => {
-        const v = h(m, x * 10 + S), T = M === 0 ? p : qw(p, (P) => g(P) * M * Math.sqrt(Math.sin(Math.PI * P))), A = !E && M === 0 ? e.lineWidth * (0.3 + v.next() * 0.8) : 0;
+        const v = h(m, x * 10 + S), T = M === 0 ? p : Zw(p, (P) => g(P) * M * Math.sqrt(Math.sin(Math.PI * P))), A = !E && M === 0 ? e.lineWidth * (0.3 + v.next() * 0.8) : 0;
         d(T, (P) => g(P) * (y ? 0.5 : 1) * (E ? 1 : 0.6), v, E ? 0.85 : 0.45, r * (E ? 0.6 : 1), A);
       });
     }
@@ -8361,7 +8525,7 @@ function Yw(t, e) {
     }
   };
 }
-const jw = ["thumb", "index", "middle", "ring", "pinky"], Ft = {
+const t2 = ["thumb", "index", "middle", "ring", "pinky"], Ft = {
   "thumb.curl": 0.15,
   "thumb.across": 0.15,
   "index.curl": 0.12,
@@ -8383,7 +8547,7 @@ const ae = (t, e, n, s, r) => ({
   "middle.curl": n,
   "ring.curl": s,
   "pinky.curl": r
-}), Et = {
+}), At = {
   relaxed: Ft,
   open: Nt({ ...ae(0, 0, 0, 0, 0), "thumb.across": 0, spread: 0.55 }),
   spread: Nt({ ...ae(0, 0, 0, 0, 0), "thumb.across": 0, spread: 1 }),
@@ -8410,12 +8574,12 @@ function mr(t, e, n) {
   }
   return s;
 }
-const Kw = {
+const e2 = {
   index: { knuckle: [-0.16, 0.47, -0.02], bones: [0.2, 0.125, 0.1], width: 0.125, fan: -1 },
   middle: { knuckle: [-0.055, 0.49, -0.02], bones: [0.22, 0.135, 0.1], width: 0.13, fan: -0.2 },
   ring: { knuckle: [0.05, 0.475, -0.02], bones: [0.2, 0.125, 0.1], width: 0.122, fan: 0.55 },
   pinky: { knuckle: [0.15, 0.43, -0.02], bones: [0.16, 0.1, 0.085], width: 0.108, fan: 1.25 }
-}, Xw = {
+}, n2 = {
   index: { knuckle: [-0.14, 0.47, -0.02], bones: [0.2, 0.125, 0.1], width: 0.15, fan: -1 },
   middle: { knuckle: [0, 0.49, -0.02], bones: [0.22, 0.135, 0.1], width: 0.155, fan: 0 },
   pinky: { knuckle: [0.14, 0.45, -0.02], bones: [0.19, 0.115, 0.095], width: 0.145, fan: 1 }
@@ -8426,7 +8590,7 @@ const Kw = {
   /** Where the thumb points with `across` 0 and 1 */
   out: [-0.7, 0.68, -0.22],
   across: [0.35, 0.5, -0.8]
-}, Gw = [82, 100, 62], Uw = [48, 72], Vw = 3, Jw = 13, Zw = 0.035, Qw = -0.075, t2 = [
+}, s2 = [82, 100, 62], r2 = [48, 72], o2 = 3, i2 = 13, a2 = 0.035, l2 = -0.075, c2 = [
   [-0.17, 0],
   [-0.215, 0.12],
   [-0.235, 0.26],
@@ -8451,21 +8615,21 @@ function Cn(t, e, n) {
     t[2] * s + o[2] * r + e[2] * i * (1 - s)
   ];
 }
-const i0 = [1, 0, 0], a0 = [0, 1, 0], or = [0, 0, 1];
-function e2(t, e, n) {
-  const s = an(t.fan * (Vw + Jw * n)), r = [Math.sin(s), Math.cos(s), 0], o = [Math.cos(s), -Math.sin(s), 0], i = [t.knuckle];
+const f0 = [1, 0, 0], u0 = [0, 1, 0], or = [0, 0, 1];
+function h2(t, e, n) {
+  const s = an(t.fan * (o2 + i2 * n)), r = [Math.sin(s), Math.cos(s), 0], o = [Math.cos(s), -Math.sin(s), 0], i = [t.knuckle];
   let a = 0;
   t.bones.forEach((h, d) => {
-    a += an(Gw[d] * e), i.push(wl(i[d], ko(Cn(r, o, -a), h)));
+    a += an(s2[d] * e), i.push(wl(i[d], ko(Cn(r, o, -a), h)));
   });
   const l = Cn(or, o, -a), c = i.map((h, d) => t.width * (1 - 0.14 * (d / (i.length - 1))));
   return { joints: i, back: l, widths: c };
 }
-function n2(t, e, n = 1, s = 1) {
+function d2(t, e, n = 1, s = 1) {
   const r = Math.min(1, Math.max(0, e)), o = Bs(wl(ko(Bs(Be.out), 1 - r), ko(Bs(Be.across), r))), i = Bs(kl(or, o)), a = Bs(kl(o, i)), l = [[Be.base[0] * s, Be.base[1], Be.base[2]]];
   let c = 0;
   Be.bones.forEach((f, u) => {
-    u > 0 && (c += an(Uw[u - 1] * t)), l.push(wl(l[u], ko(Cn(o, i, c), f)));
+    u > 0 && (c += an(r2[u - 1] * t)), l.push(wl(l[u], ko(Cn(o, i, c), f)));
   });
   const h = Cn(a, i, c), d = [...Be.widths, Be.widths[Be.widths.length - 1] * 0.92].map((f) => f * n);
   return { joints: l, back: h, widths: d };
@@ -8475,18 +8639,18 @@ function vl(t, e = {}) {
     ...P,
     knuckle: [P.knuckle[0] * c, P.knuckle[1], P.knuckle[2]],
     width: P.width * l
-  }), d = an(n.bend ?? 0), f = an(n.tilt ?? 0), u = an(90 * (n.turn ?? 0)), p = (P) => Cn(Cn(Cn(P, i0, -d), or, -f), a0, u), g = Math.cos(i), m = Math.sin(i), b = an(n.roll ?? 0), k = Math.cos(b), y = Math.sin(b), w = (P) => {
+  }), d = an(n.bend ?? 0), f = an(n.tilt ?? 0), u = an(90 * (n.turn ?? 0)), p = (P) => Cn(Cn(Cn(P, f0, -d), or, -f), u0, u), g = Math.cos(i), m = Math.sin(i), b = an(n.roll ?? 0), k = Math.cos(b), y = Math.sin(b), w = (P) => {
     const I = P[0] * s, C = -P[1] * s, L = (I * k - C * y) * o, Y = I * y + C * k;
     return { x: L * g - Y * m, y: L * m + Y * g };
   }, x = (P) => {
     const I = w(P), C = Math.hypot(I.x, I.y);
     return C > 1e-6 * s ? { x: I.x / C, y: I.y / C } : { x: 0, y: 0 };
   }, E = {
-    thumb: n2(n["thumb.curl"] ?? 0, n["thumb.across"] ?? 0, l, c)
-  }, M = a ? Xw : Kw;
-  for (const P of jw) {
+    thumb: d2(n["thumb.curl"] ?? 0, n["thumb.across"] ?? 0, l, c)
+  }, M = a ? n2 : e2;
+  for (const P of t2) {
     const I = M[P];
-    I && (E[P] = e2(h(I), n[`${P}.curl`] ?? 0, n.spread ?? 0));
+    I && (E[P] = h2(h(I), n[`${P}.curl`] ?? 0, n.spread ?? 0));
   }
   const S = {};
   for (const [P, I] of Object.entries(E)) {
@@ -8499,7 +8663,7 @@ function vl(t, e = {}) {
       back: x(L)
     };
   }
-  const v = t2.flatMap(([P, I]) => [p([P * c, I, Zw]), p([P * c, I, Qw])]), T = r2(v.map(w)), A = v.reduce((P, I) => P + I[2], 0) / v.length * s;
+  const v = c2.flatMap(([P, I]) => [p([P * c, I, a2]), p([P * c, I, l2])]), T = u2(v.map(w)), A = v.reduce((P, I) => P + I[2], 0) / v.length * s;
   return {
     size: s,
     side: r,
@@ -8508,17 +8672,17 @@ function vl(t, e = {}) {
     palmDepth: A,
     palmFacing: -p(or)[2],
     fingers: S,
-    axes: { up: x(p(a0)), across: x(p(i0)), out: x(p(or)) },
+    axes: { up: x(p(u0)), across: x(p(f0)), out: x(p(or)) },
     curls: Object.fromEntries(Object.keys(S).map((P) => [P, n[`${P}.curl`] ?? 0]))
   };
 }
-function s2(t, e) {
+function f2(t, e) {
   const n = (r) => ({ x: r.x + e.x - t.wrist.x, y: r.y + e.y - t.wrist.y }), s = {};
   for (const [r, o] of Object.entries(t.fingers))
     s[r] = { ...o, points: o.points.map(n) };
   return { ...t, wrist: n(t.wrist), palm: t.palm.map(n), fingers: s };
 }
-function r2(t) {
+function u2(t) {
   const e = [...t].sort((o, i) => o.x - i.x || o.y - i.y);
   if (e.length < 3) return e;
   const n = (o, i, a) => (i.x - o.x) * (a.y - o.y) - (i.y - o.y) * (a.x - o.x), s = [];
@@ -8533,7 +8697,7 @@ function r2(t) {
   }
   return [...s.slice(0, -1), ...r.slice(0, -1)];
 }
-function Hu(t, e, n, s) {
+function Bu(t, e, n, s) {
   if (s.mode !== "cel" || e.length < 3) return;
   const r = Math.hypot(...s.light), o = e.map((a) => {
     const l = a.x - n.x, c = a.y - n.y, h = (l * s.light[0] + c * s.light[1]) / ((Math.hypot(l, c) || 1) * r), d = Math.max(0, -h) * 0.24;
@@ -8545,9 +8709,9 @@ function Hu(t, e, n, s) {
   };
   t.save(), i(e), t.clip(), i([...e, ...o.reverse()]), t.globalAlpha *= s.opacity, t.fillStyle = s.shadow, t.fill(), t.restore();
 }
-const o2 = "#f1c9a5", i2 = "#2f2f33";
+const g2 = "#f1c9a5", p2 = "#2f2f33";
 function kc(t, e, n, s = {}, r = 0) {
-  const o = s2(vl(n, s), e), i = s.ink ?? i2, a = s.lineWidth ?? o.size * 0.035;
+  const o = f2(vl(n, s), e), i = s.ink ?? p2, a = s.lineWidth ?? o.size * 0.035;
   let l = s.pen ?? ki(t, {
     look: s.look ?? "clean",
     ink: i,
@@ -8556,19 +8720,19 @@ function kc(t, e, n, s = {}, r = 0) {
     time: r,
     pencil: { construction: !1, ...s.pencil }
   });
-  const c = s.skin ?? o2;
+  const c = s.skin ?? g2;
   c === "none" && (l = _r(t, l));
   const h = s.nails ?? !0, d = [
     {
       depth: o.palmDepth,
-      draw: () => a2(t, l, o, c, a, s)
+      draw: () => m2(t, l, o, c, a, s)
     }
   ];
   for (const f of Object.values(o.fingers)) {
     const u = f.depths.reduce((p, g) => p + g, 0) / f.depths.length;
     d.push({
       depth: u,
-      draw: () => l2(t, l, f, c, a, h)
+      draw: () => y2(t, l, f, c, a, h)
     });
   }
   if (s.prop) {
@@ -8579,10 +8743,10 @@ function kc(t, e, n, s = {}, r = 0) {
   for (const f of [...d].sort((u, p) => u.depth - p.depth)) f.draw();
   return t.restore(), o;
 }
-function a2(t, e, n, s, r, o) {
+function m2(t, e, n, s, r, o) {
   if (e.shape(n.palm, s === "none" ? null : s, o.connected ? 0 : r), s !== "none" && o.shading && e.look === "clean") {
     const i = n.palm.reduce((a, l) => ({ x: a.x + l.x / n.palm.length, y: a.y + l.y / n.palm.length }), { x: 0, y: 0 });
-    Hu(t, n.palm, i, o.shading);
+    Bu(t, n.palm, i, o.shading);
   }
   if (o.connected && r > 0 && (e.look !== "silhouette" || s === "none")) {
     const { up: i } = n.axes;
@@ -8613,8 +8777,8 @@ function a2(t, e, n, s, r, o) {
     e.line([h(-0.15 * d, 0.36), h(-0.04 * d, 0.3), h(0.1 * d, 0.33)], r * 0.5);
   }
 }
-function l2(t, e, n, s, r, o) {
-  const { widths: i } = n, a = c2(n.points, 2), l = n.points[0], c = a[a.length - 1], h = i[0], d = i[i.length - 1];
+function y2(t, e, n, s, r, o) {
+  const { widths: i } = n, a = b2(n.points, 2), l = n.points[0], c = a[a.length - 1], h = i[0], d = i[i.length - 1];
   if (t.save(), e.look !== "silhouette" || s === "none") {
     t.beginPath(), t.rect(l.x - 1e5, l.y - 1e5, 2e5, 2e5);
     const g = h / 2 + r * 1.6;
@@ -8628,7 +8792,7 @@ function l2(t, e, n, s, r, o) {
     e.shape([...g.slice(0, a.length), ...k.slice(1), ...g.slice(a.length)], null, r);
   } else e.limb(a, h + 2 * r, d + 2 * r);
   if (t.restore(), s !== "none" && e.look !== "silhouette" && (t.fillStyle = s, wi(t, a, h, d)), s === "none" || e.look === "silhouette" || !o || n.nail < 0.25) return;
-  const f = a[a.length - 2], u = h2({ x: c.x - f.x, y: c.y - f.y }) ?? {
+  const f = a[a.length - 2], u = w2({ x: c.x - f.x, y: c.y - f.y }) ?? {
     x: 0,
     y: -1
   }, p = {
@@ -8637,7 +8801,7 @@ function l2(t, e, n, s, r, o) {
   };
   e.ellipse(p.x, p.y, d * 0.24 * Math.max(0.35, n.nail), d * 0.19, Math.atan2(u.y, u.x), "#f8e3d3", r * 0.45);
 }
-function c2(t, e) {
+function b2(t, e) {
   let n = t;
   for (let s = 0; s < e; s++) {
     if (n.length < 3) return n;
@@ -8650,7 +8814,7 @@ function c2(t, e) {
   }
   return n;
 }
-const h2 = (t) => {
+const w2 = (t) => {
   const e = Math.hypot(t.x, t.y);
   return e > 1e-6 ? { x: t.x / e, y: t.y / e } : null;
 }, se = {
@@ -8662,22 +8826,22 @@ const h2 = (t) => {
   tired: { swing: 14, knee: 14, arm: 6, elbow: 6, lean: 10, bend: 16, headTilt: 12 },
   run: { swing: 40, knee: 95, arm: 45, elbow: 0, forearm: 90, lean: 16, bend: 6, bounce: 0.05, squash: 0.06, flight: !0, give: 30 },
   shove: { swing: 18, knee: 28, arm: 0, elbow: 0, lean: 0 }
-}, d2 = 40;
-function Lu(t, e) {
+}, k2 = 40;
+function zu(t, e) {
   const n = Math.cos(e * 2 * (t.bounces ?? 1));
   return t.flight ? (1 - n) / 2 : (1 + n) / 2;
 }
-function Fu(t, e) {
+function qu(t, e) {
   const n = t.give ?? 0;
   return { left: n * (0.4 + 0.6 * Math.max(0, -e)), right: n * (0.4 + 0.6 * Math.max(0, e)) };
 }
 function vi(t) {
   return t === void 0 ? se.walk : typeof t == "string" ? se[t] ?? se.walk : t;
 }
-function f2(t, e, n = ht, s = 1) {
+function v2(t, e, n = ht, s = 1) {
   const r = vi(t);
-  if (r === se.walk) return g2(e, n, s);
-  const o = e * Math.PI * 2, i = Math.sin(o) * s, a = Math.cos(o) * s, l = (w) => Math.abs(w) <= d2, c = n.lean + r.lean * s, h = (n.bend ?? 0) + (r.bend ?? 0), d = c + h, f = (r.shoulder ?? 0) + d, u = (w, x) => l(w) ? x * f + r.arm * i : w, p = r.forearm ?? 0, g = l(n.leftShoulder) ? n.leftElbow - p - r.elbow * Math.max(0, -i) : n.leftElbow, m = l(n.rightShoulder) ? n.rightElbow + p + r.elbow * Math.max(0, i) : n.rightElbow, b = Lu(r, o), k = r.crouch ?? 0, y = Fu(r, a);
+  if (r === se.walk) return x2(e, n, s);
+  const o = e * Math.PI * 2, i = Math.sin(o) * s, a = Math.cos(o) * s, l = (w) => Math.abs(w) <= k2, c = n.lean + r.lean * s, h = (n.bend ?? 0) + (r.bend ?? 0), d = c + h, f = (r.shoulder ?? 0) + d, u = (w, x) => l(w) ? x * f + r.arm * i : w, p = r.forearm ?? 0, g = l(n.leftShoulder) ? n.leftElbow - p - r.elbow * Math.max(0, -i) : n.leftElbow, m = l(n.rightShoulder) ? n.rightElbow + p + r.elbow * Math.max(0, i) : n.rightElbow, b = zu(r, o), k = r.crouch ?? 0, y = qu(r, a);
   return {
     ...n,
     lean: c + (r.sway ?? 0) * Math.sin(o) * (1 - (n.turn ?? 0)),
@@ -8702,7 +8866,7 @@ function f2(t, e, n = ht, s = 1) {
 }
 function Ml(t, e, n = 1) {
   const s = vi(t), r = se.walk.swing, o = (i) => Math.sin(i * Math.PI / 180);
-  return p2(e, n) * o(s.swing * n) / o(r * n);
+  return S2(e, n) * o(s.swing * n) / o(r * n);
 }
 const ht = {
   lean: 0,
@@ -8742,7 +8906,7 @@ const ht = {
 function zt(t) {
   return { ...ht, ...t };
 }
-const Wu = {
+const Yu = {
   mouth: 0,
   smile: 0,
   mouthWidth: 1,
@@ -8753,8 +8917,8 @@ const Wu = {
   browTilt: 0,
   lookX: 0,
   lookY: 0
-}, Bt = (t) => ({ ...Wu, ...t }), xt = {
-  neutral: Wu,
+}, Bt = (t) => ({ ...Yu, ...t }), xt = {
+  neutral: Yu,
   happy: Bt({ smile: 0.9, leftBrow: 0.2, rightBrow: 0.2 }),
   joyful: Bt({ mouth: 0.6, smile: 1, mouthWidth: 1.2, leftEye: 0, rightEye: 0, leftBrow: 0.4, rightBrow: 0.4 }),
   sad: Bt({ smile: -0.8, leftEye: 0.8, rightEye: 0.8, browTilt: 0.9, leftBrow: -0.1, rightBrow: -0.1, lookY: 0.6 }),
@@ -8802,15 +8966,15 @@ const we = {
   sideSplit: zt({ leftHip: 90, rightHip: 90, leftAnkle: -45, rightAnkle: -45, leftShoulder: 120, rightShoulder: 120, leftElbow: 10, rightElbow: 10, ...xt.happy }),
   // Front split, in profile: the left leg forward (+x), the right leg back.
   frontSplit: zt({ turn: 1, leftHip: -90, rightHip: -90, leftAnkle: -45, rightAnkle: -45, leftShoulder: -150, rightShoulder: 150, leftElbow: 10, rightElbow: -10, ...xt.happy })
-}, Nu = Object.keys(ht);
+}, ju = Object.keys(ht);
 function yr(t, e, n) {
   const s = { ...t };
-  for (const r of Nu) s[r] = t[r] + (e[r] - t[r]) * n;
+  for (const r of ju) s[r] = t[r] + (e[r] - t[r]) * n;
   return s;
 }
-const xl = 24, ca = 4, l0 = 28, u2 = 40;
-function g2(t, e = ht, n = 1) {
-  const s = Math.sin(t * Math.PI * 2) * n, r = Math.cos(t * Math.PI * 2) * n, o = (h) => Math.abs(h) <= u2, i = e.lean + ca * n + (e.bend ?? 0), a = (h, d) => o(h) ? d * i + 22 * s : h, l = o(e.leftShoulder) ? e.leftElbow - l0 * Math.max(0, -s) : e.leftElbow, c = o(e.rightShoulder) ? e.rightElbow + l0 * Math.max(0, s) : e.rightElbow;
+const xl = 24, ca = 4, g0 = 28, M2 = 40;
+function x2(t, e = ht, n = 1) {
+  const s = Math.sin(t * Math.PI * 2) * n, r = Math.cos(t * Math.PI * 2) * n, o = (h) => Math.abs(h) <= M2, i = e.lean + ca * n + (e.bend ?? 0), a = (h, d) => o(h) ? d * i + 22 * s : h, l = o(e.leftShoulder) ? e.leftElbow - g0 * Math.max(0, -s) : e.leftElbow, c = o(e.rightShoulder) ? e.rightElbow + g0 * Math.max(0, s) : e.rightElbow;
   return {
     ...e,
     // Lean into the walk, and keep the head a little more level than the body.
@@ -8830,27 +8994,27 @@ function g2(t, e = ht, n = 1) {
     rightShoulder: a(e.rightShoulder, 1)
   };
 }
-function p2(t, e = 1) {
+function S2(t, e = 1) {
   return 4 * ((Sl + zo) * t) * Math.sin(xl * e * Math.PI / 180);
 }
-function m2(t) {
+function T2(t) {
   const e = Math.abs(Math.sin(t / 65)), n = 0.55 + 0.45 * Math.sin(t / 310);
   return e * n;
 }
-const Du = 0.12, c0 = 0.46, y2 = 1 - 2 * Du, b2 = 0.1, w2 = 0.21, k2 = 0.19, Sl = 0.24, zo = 0.22, Bu = 0.12, v2 = 0.14, zu = 0.33, h0 = 0.7, d0 = 0.3, M2 = 0.35, x2 = [1.7, 1.05], S2 = [1.3, 0.75], f0 = [1.45, 0.85], T2 = [1.15, 0.75], u0 = 0.06, E2 = 0.7, A2 = 0.65, qu = 0.075, $2 = 0.3, P2 = 0.02, I2 = 0.012, O2 = 12, C2 = 0.25, Xr = 90, _2 = 0.25, R2 = 0.04, Yu = 0.01, xn = (t) => Math.min(1, Math.max(0, t ?? 0));
-function bE(t, e = 1) {
+const Ku = 0.12, p0 = 0.46, E2 = 1 - 2 * Ku, A2 = 0.1, $2 = 0.21, P2 = 0.19, Sl = 0.24, zo = 0.22, Xu = 0.12, I2 = 0.14, Gu = 0.33, m0 = 0.7, y0 = 0.3, O2 = 0.35, C2 = [1.7, 1.05], _2 = [1.3, 0.75], b0 = [1.45, 0.85], R2 = [1.15, 0.75], w0 = 0.06, H2 = 0.7, L2 = 0.65, Uu = 0.075, F2 = 0.3, W2 = 0.02, N2 = 0.012, D2 = 12, B2 = 0.25, Xr = 90, z2 = 0.25, q2 = 0.04, Vu = 0.01, xn = (t) => Math.min(1, Math.max(0, t ?? 0));
+function AE(t, e = 1) {
   return zo * t * e;
 }
-const Tl = -0.12, ju = 0.4, me = (t) => t * Math.PI / 180, H2 = (t, e) => ({ x: e * Math.sin(me(t)), y: Math.cos(me(t)) }), Ku = (t, e) => Math.max(0, t) * (1 - Math.min(1, Math.max(0, e))), Xu = (t, e, n, s) => t - 0.3 * e - n * 0.14 * e - Math.max(0, s - 1) * 0.12 * e;
-function L2(t, e, n, s, r, o, i = () => t.stroke(), a = "dot") {
-  const l = Math.max(1, Math.min(o * 0.6, v2 * n)), c = xn(e.turn), h = (Bu + zu * c) * n, d = s + Tl * n, f = h + e.lookX * 0.08 * n, u = e.lookY * 0.07 * n, p = [
+const Tl = -0.12, Ju = 0.4, me = (t) => t * Math.PI / 180, Y2 = (t, e) => ({ x: e * Math.sin(me(t)), y: Math.cos(me(t)) }), Zu = (t, e) => Math.max(0, t) * (1 - Math.min(1, Math.max(0, e))), Qu = (t, e, n, s) => t - 0.3 * e - n * 0.14 * e - Math.max(0, s - 1) * 0.12 * e;
+function j2(t, e, n, s, r, o, i = () => t.stroke(), a = "dot") {
+  const l = Math.max(1, Math.min(o * 0.6, I2 * n)), c = xn(e.turn), h = (Xu + Gu * c) * n, d = s + Tl * n, f = h + e.lookX * 0.08 * n, u = e.lookY * 0.07 * n, p = [
     // The left eye is on the far side; turning closes it up more than the near one.
-    { x: -0.34 * n * (1 - h0 * c), squeeze: 1 - h0 * c, open: e.leftEye, brow: e.leftBrow, side: -1 },
-    { x: 0.34 * n * (1 - d0 * c), squeeze: 1 - d0 * c, open: e.rightEye, brow: e.rightBrow, side: 1 }
+    { x: -0.34 * n * (1 - m0 * c), squeeze: 1 - m0 * c, open: e.leftEye, brow: e.leftBrow, side: -1 },
+    { x: 0.34 * n * (1 - y0 * c), squeeze: 1 - y0 * c, open: e.rightEye, brow: e.rightBrow, side: 1 }
   ];
   t.fillStyle = r, t.strokeStyle = r, t.lineWidth = l;
   for (const y of p) {
-    const w = Ku(y.open, e.blink);
+    const w = Zu(y.open, e.blink);
     if (w < 0.2) {
       const S = e.smile > 0.5 ? -0.12 * n : 0.06 * n;
       t.beginPath(), t.moveTo(y.x + h - 0.12 * n, d), t.quadraticCurveTo(y.x + h, d + S, y.x + h + 0.12 * n, d), i();
@@ -8867,10 +9031,10 @@ function L2(t, e, n, s, r, o, i = () => t.stroke(), a = "dot") {
       const S = w > 1.2 ? 0.075 * n : 0.1 * n;
       t.beginPath(), t.ellipse(y.x + f, d + u, S, S * 1.1 * Math.min(w, 1), 0, 0, Math.PI * 2), t.fill();
     }
-    const x = Xu(d, n, y.brow, w), E = y.x + h - y.side * 0.13 * n * y.squeeze, M = y.x + h + y.side * 0.13 * n * y.squeeze;
+    const x = Qu(d, n, y.brow, w), E = y.x + h - y.side * 0.13 * n * y.squeeze, M = y.x + h + y.side * 0.13 * n * y.squeeze;
     t.beginPath(), t.moveTo(M, x), t.lineTo(E, x - e.browTilt * 0.1 * n), i();
   }
-  const g = s + ju * n, m = 0.25 * n * Math.max(0.3, e.mouthWidth) * (1 - M2 * c), b = Math.min(1, Math.max(0, e.mouth));
+  const g = s + Ju * n, m = 0.25 * n * Math.max(0.3, e.mouthWidth) * (1 - O2 * c), b = Math.min(1, Math.max(0, e.mouth));
   if (t.beginPath(), b <= 0.05) {
     t.moveTo(h - m, g), t.quadraticCurveTo(h, g + e.smile * 0.25 * n, h + m, g), i();
     return;
@@ -8878,45 +9042,45 @@ function L2(t, e, n, s, r, o, i = () => t.stroke(), a = "dot") {
   const k = 0.3 * n * b;
   e.smile > 0.3 ? (t.moveTo(h - m, g - 0.05 * n), t.lineTo(h + m, g - 0.05 * n), t.quadraticCurveTo(h, g + k * 2, h - m, g - 0.05 * n)) : e.smile < -0.3 ? (t.moveTo(h - m, g + k * 0.6), t.lineTo(h + m, g + k * 0.6), t.quadraticCurveTo(h, g - k * 1.4, h - m, g + k * 0.6)) : t.ellipse(h, g, m * 0.8, k, 0, 0, Math.PI * 2), t.fill();
 }
-const F2 = (t) => Math.min(2, Math.max(0.5, t.headAspect ?? 1));
-function Gu(t, e) {
+const K2 = (t) => Math.min(2, Math.max(0.5, t.headAspect ?? 1));
+function tg(t, e) {
   const n = e.height ?? 300, s = Math.min(3, Math.max(0.3, t.stretch ?? 1)), r = Math.sqrt(s), o = e.armLength ?? 1;
   if (!Number.isFinite(o) || o <= 0) throw new Error("stick figure: armLength must be a positive finite multiplier");
-  const i = (e.headSize ?? 2 * Du) / 2, a = e.headSize === void 0 ? y2 : 1 - 2 * i, l = i * n, c = xn(t.sit), h = t.leftHip + (-Xr - t.leftHip) * c, d = t.leftKnee + (-Xr - t.leftKnee) * c, f = t.rightHip + (Xr - t.rightHip) * c, u = t.rightKnee + (Xr - t.rightKnee) * c, p = e.classic === !0, g = xn(t.turn), m = (V, H, z, K, _) => {
-    const X = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, Math.abs(me(H - z) / 2) + me(K))), nt = Math.max(-1, Math.min(1, E2 + _)), $ = g + (1 - g) * V * nt;
-    return p ? { x: 0, y: 0 } : { x: Math.cos(X) * u0 * $, y: Math.sin(X) * u0 };
+  const i = (e.headSize ?? 2 * Ku) / 2, a = e.headSize === void 0 ? E2 : 1 - 2 * i, l = i * n, c = xn(t.sit), h = t.leftHip + (-Xr - t.leftHip) * c, d = t.leftKnee + (-Xr - t.leftKnee) * c, f = t.rightHip + (Xr - t.rightHip) * c, u = t.rightKnee + (Xr - t.rightKnee) * c, p = e.classic === !0, g = xn(t.turn), m = (V, H, z, K, _) => {
+    const X = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, Math.abs(me(H - z) / 2) + me(K))), nt = Math.max(-1, Math.min(1, H2 + _)), $ = g + (1 - g) * V * nt;
+    return p ? { x: 0, y: 0 } : { x: Math.cos(X) * w0 * $, y: Math.sin(X) * w0 };
   }, b = { left: t.leftAnkle ?? 0, right: t.rightAnkle ?? 0 }, k = { left: t.leftFootOut ?? 0, right: t.rightFootOut ?? 0 };
   let y = 0;
   if (c > 0 || !p) {
     const V = (_, X, nt, $, R) => Sl * Math.cos(me(X)) + zo * Math.cos(me(X - nt)) + Math.max(0, m(_, X, nt, $, R).y), H = Math.max(
       V(-1, h, d, b.left, k.left),
       V(1, f, u, b.right, k.right)
-    ), z = 1 - xn((t.rise ?? 0) / R2), K = (p ? Math.min(1, c / _2) : 1) * z;
-    y = (c0 - H) * K * n * s;
+    ), z = 1 - xn((t.rise ?? 0) / q2), K = (p ? Math.min(1, c / z2) : 1) * z;
+    y = (p0 - H) * K * n * s;
   }
-  const w = -c0 * n * s + y, x = -a * n * s + y, E = p ? 0 : (P2 * xn(t.turn) + I2 * c) * n * s, M = me(t.bend ?? 0), S = { end: p0(w, x, M, 1), bend: M };
+  const w = -p0 * n * s + y, x = -a * n * s + y, E = p ? 0 : (W2 * xn(t.turn) + N2 * c) * n * s, M = me(t.bend ?? 0), S = { end: v0(w, x, M, 1), bend: M };
   let v;
   if (M !== 0) {
     v = [];
-    for (let V = 0; V <= g0; V++) {
-      const H = V / g0, z = p0(w, x, M, H);
+    for (let V = 0; V <= k0; V++) {
+      const H = V / k0, z = v0(w, x, M, H);
       v.push({ x: z.x - E * Math.sin(Math.PI * H), y: z.y });
     }
   } else
     v = E === 0 ? [{ x: 0, y: w }, { x: 0, y: x }] : $s({ x: 0, y: w }, { x: -E, y: (w + x) / 2 }, { x: 0, y: x }, 1, 8);
-  const T = x + (e.shoulderDrop ?? b2) * n * s, A = (e.shoulderWidth ?? 0) * n * Math.cos(g * Math.PI / 2), P = (V, H, z, K, _) => {
-    const X = H2(z, K);
+  const T = x + (e.shoulderDrop ?? A2) * n * s, A = (e.shoulderWidth ?? 0) * n * Math.cos(g * Math.PI / 2), P = (V, H, z, K, _) => {
+    const X = Y2(z, K);
     return { x: V + X.x * _ * n, y: H + X.y * _ * n };
   }, I = (V, H, z) => {
     const K = P(0, w, H, V, Sl * s);
     return { root: { x: 0, y: w }, joint: K, end: P(K.x, K.y, H - z, V, zo * s) };
   }, C = (V, H, z) => {
-    const K = { x: V * A, y: T }, _ = P(K.x, K.y, H, V, w2 * r * o);
-    return { root: K, joint: _, end: P(_.x, _.y, H + z, V, k2 * r * o) };
+    const K = { x: V * A, y: T }, _ = P(K.x, K.y, H, V, $2 * r * o);
+    return { root: K, joint: _, end: P(_.x, _.y, H + z, V, P2 * r * o) };
   }, L = { left: I(-1, h, d), right: I(1, f, u) }, Y = (V, H, z, K, _, X) => {
     const nt = m(V, z, K, _, X);
     return { x: H.end.x + nt.x * n * s, y: H.end.y + nt.y * n * s };
-  }, J = (V, H, z, K, _) => P(H.end.x, H.end.y, z + K + _, V, qu * r), tt = {
+  }, J = (V, H, z, K, _) => P(H.end.x, H.end.y, z + K + _, V, Uu * r), tt = {
     left: C(-1, t.leftShoulder, t.leftElbow),
     right: C(1, t.rightShoulder, t.rightElbow)
   };
@@ -8925,15 +9089,15 @@ function Gu(t, e) {
     facing: (e.facing ?? 1) < 0 ? -1 : 1,
     stretch: s,
     lineWidth: e.lineWidth ?? n * 0.025,
-    rubber: Math.min(1, Math.max(p ? 0 : $2, e.rubber ?? 0)),
+    rubber: Math.min(1, Math.max(p ? 0 : F2, e.rubber ?? 0)),
     r: l,
     // The head keeps its area: taller and narrower when stretched.
-    headRx: l / Math.sqrt(s) / F2(e),
+    headRx: l / Math.sqrt(s) / K2(e),
     headRy: l * Math.sqrt(s),
     hipY: w,
     neckY: x,
     drop: y,
-    lean: p ? t.lean : t.lean + O2 * Math.sin(Math.PI * c),
+    lean: p ? t.lean : t.lean + D2 * Math.sin(Math.PI * c),
     classic: p,
     legs: L,
     toes: {
@@ -8949,14 +9113,14 @@ function Gu(t, e) {
     }
   };
 }
-const g0 = 10;
-function p0(t, e, n, s) {
+const k0 = 10;
+function v0(t, e, n, s) {
   const r = t - e, o = n * s;
   if (Math.abs(n) < 1e-9) return { x: 0, y: t - r * s };
   const i = r / n;
   return { x: i * (1 - Math.cos(o)), y: t - i * Math.sin(o) };
 }
-function W2(t, e) {
+function X2(t, e) {
   if (t.chest.bend === 0) return e;
   const n = br(e, { x: 0, y: t.neckY }, t.chest.bend);
   return { x: n.x + t.chest.end.x, y: n.y + t.chest.end.y - t.neckY };
@@ -8966,18 +9130,18 @@ function br(t, e, n) {
   const s = Math.cos(n), r = Math.sin(n), o = t.x - e.x, i = t.y - e.y;
   return { x: e.x + o * s - i * r, y: e.y + o * r + i * s };
 }
-function Uu(t, e, n = !0) {
-  const s = D2(t, e), r = e.spin ?? 0, o = e.rise ?? 0;
-  return n && (r !== 0 || o !== 0) ? N2(s, t, r, o) : s;
+function eg(t, e, n = !0) {
+  const s = U2(t, e), r = e.spin ?? 0, o = e.rise ?? 0;
+  return n && (r !== 0 || o !== 0) ? G2(s, t, r, o) : s;
 }
-function Vu(t, e, n) {
+function ng(t, e, n) {
   return { pivot: { x: 0, y: t.hipY }, angle: t.facing * me(e), lift: n * t.height };
 }
-function N2(t, e, n, s) {
-  const { pivot: r, angle: o, lift: i } = Vu(e, n, s), a = (f) => {
+function G2(t, e, n, s) {
+  const { pivot: r, angle: o, lift: i } = ng(e, n, s), a = (f) => {
     const u = br(f, r, o);
     return { x: u.x, y: u.y - i };
-  }, l = (f) => ({ left: a(f.left), right: a(f.right) }), c = { left: Math.max(a(t.feet.left).y, a(t.toes.left).y), right: Math.max(a(t.feet.right).y, a(t.toes.right).y) }, h = Math.max(c.left, c.right), d = Yu * e.height;
+  }, l = (f) => ({ left: a(f.left), right: a(f.right) }), c = { left: Math.max(a(t.feet.left).y, a(t.toes.left).y), right: Math.max(a(t.feet.right).y, a(t.toes.right).y) }, h = Math.max(c.left, c.right), d = Vu * e.height;
   return {
     ...t,
     hip: a(t.hip),
@@ -9002,8 +9166,8 @@ function N2(t, e, n, s) {
     head: { ...t.head, center: a(t.head.center), angle: t.head.angle + o }
   };
 }
-function D2(t, e) {
-  const n = me(t.lean), s = me(e.headTilt), r = { x: 0, y: t.hipY }, o = (w) => ({ x: t.facing * w.x, y: w.y }), i = (w) => o(br(w, r, n)), a = (w) => i(W2(t, w)), l = (w) => a(br({ x: w.x, y: w.y + t.neckY }, { x: 0, y: t.neckY }, s)), c = Qs(t.arms.left, t.rubber).map(a), h = Qs(t.arms.right, t.rubber).map(a), d = (w, x) => Math.atan2(x.y - w.y, x.x - w.x), f = { left: a(t.handTips.left), right: a(t.handTips.right) }, u = (w, x) => {
+function U2(t, e) {
+  const n = me(t.lean), s = me(e.headTilt), r = { x: 0, y: t.hipY }, o = (w) => ({ x: t.facing * w.x, y: w.y }), i = (w) => o(br(w, r, n)), a = (w) => i(X2(t, w)), l = (w) => a(br({ x: w.x, y: w.y + t.neckY }, { x: 0, y: t.neckY }, s)), c = Qs(t.arms.left, t.rubber).map(a), h = Qs(t.arms.right, t.rubber).map(a), d = (w, x) => Math.atan2(x.y - w.y, x.x - w.x), f = { left: a(t.handTips.left), right: a(t.handTips.right) }, u = (w, x) => {
     const [E, M] = w.slice(-2), S = t.arms[x], v = d(a(S.end), f[x]) - d(a(S.joint), a(S.end));
     return d(E, M) + v;
   };
@@ -9012,10 +9176,10 @@ function D2(t, e) {
     [e.leftBrow, e.leftEye],
     [e.rightBrow, e.rightEye]
   ]) {
-    const E = Xu(Tl, 1, w, Ku(x, e.blink));
+    const E = Qu(Tl, 1, w, Zu(x, e.blink));
     p = Math.min(p, E, E - e.browTilt * 0.1);
   }
-  const g = { left: o(t.legs.left.end), right: o(t.legs.right.end) }, m = { left: o(t.toes.left), right: o(t.toes.right) }, b = { left: Math.max(g.left.y, m.left.y), right: Math.max(g.right.y, m.right.y) }, k = Math.max(b.left, b.right), y = Yu * t.height;
+  const g = { left: o(t.legs.left.end), right: o(t.legs.right.end) }, m = { left: o(t.toes.left), right: o(t.toes.right) }, b = { left: Math.max(g.left.y, m.left.y), right: Math.max(g.right.y, m.right.y) }, k = Math.max(b.left, b.right), y = Vu * t.height;
   return {
     facing: t.facing,
     height: t.height,
@@ -9048,18 +9212,18 @@ function D2(t, e) {
       angle: t.facing * (n + t.chest.bend + s),
       eyeY: Tl,
       browTopY: p,
-      mouthY: ju,
-      faceX: t.facing * (Bu + zu * xn(e.turn))
+      mouthY: Ju,
+      faceX: t.facing * (Xu + Gu * xn(e.turn))
     }
   };
 }
 function Ce(t, e = {}) {
-  return Uu(Gu(t, e), t);
+  return eg(tg(t, e), t);
 }
 function Gn(t, e, n) {
   return br({ x: t.center.x + e * t.rx, y: t.center.y + n * t.ry }, t.center, t.angle);
 }
-function B2(t, e, n) {
+function V2(t, e, n) {
   const s = (o) => ({ x: o.x + e, y: o.y + n }), r = (o) => ({ left: s(o.left), right: s(o.right) });
   return {
     ...t,
@@ -9085,8 +9249,8 @@ function B2(t, e, n) {
     head: { ...t.head, center: s(t.head.center) }
   };
 }
-function z2(t, e, n = {}, s = 0) {
-  const r = Gu(e, n), o = n.color ?? "#1e293b", i = n.layers ?? {}, a = n.layers ? Uu(r, e, !1) : void 0, l = n.sketch ? bl(t, n.sketch, s) : void 0, c = n.sketch && n.layers ? bl(t, n.sketch, s) : void 0, h = (M) => {
+function J2(t, e, n = {}, s = 0) {
+  const r = tg(e, n), o = n.color ?? "#1e293b", i = n.layers ?? {}, a = n.layers ? eg(r, e, !1) : void 0, l = n.sketch ? bl(t, n.sketch, s) : void 0, c = n.sketch && n.layers ? bl(t, n.sketch, s) : void 0, h = (M) => {
     t.save(), M(), t.restore();
   }, d = (M) => {
     M && a && h(() => M(t, a, s, c));
@@ -9104,15 +9268,15 @@ function z2(t, e, n = {}, s = 0) {
     }
     wi(t, M, v[0] * r.lineWidth, v[1] * r.lineWidth);
   }, m = (M, S) => g(Qs(M, r.rubber), r.rubber > 0, S), b = (M) => {
-    r.classic || g([r.legs[M].end, r.toes[M]], !1, T2);
+    r.classic || g([r.legs[M].end, r.toes[M]], !1, R2);
   }, k = (M) => {
     if (n.hands && !r.classic) return w(M);
     if (r.classic || l) return;
     const S = r.arms[M].end;
-    t.beginPath(), t.arc(S.x, S.y, A2 * r.lineWidth, 0, Math.PI * 2), t.fill();
+    t.beginPath(), t.arc(S.x, S.y, L2 * r.lineWidth, 0, Math.PI * 2), t.fill();
   };
   t.save(), t.strokeStyle = o, t.fillStyle = o, t.lineWidth = r.lineWidth, t.lineCap = "round", t.lineJoin = "round";
-  const y = Vu(r, e.spin ?? 0, e.rise ?? 0);
+  const y = ng(r, e.spin ?? 0, e.rise ?? 0);
   (y.angle !== 0 || y.lift !== 0) && (t.translate(0, -y.lift), t.translate(y.pivot.x, y.pivot.y), t.rotate(y.angle), t.translate(-y.pivot.x, -y.pivot.y));
   function w(M) {
     const S = n.hands ?? {}, v = r.arms[M].end, T = r.handTips[M], A = n.headFill ?? "#ffffff";
@@ -9120,7 +9284,7 @@ function z2(t, e, n = {}, s = 0) {
       side: M,
       // Degrees clockwise from straight up, in the frame the hand is drawn in.
       angle: Math.atan2(T.x - v.x, v.y - T.y) * 180 / Math.PI,
-      size: (S.size ?? qu) * r.height * Math.sqrt(r.stretch),
+      size: (S.size ?? Uu) * r.height * Math.sqrt(r.stretch),
       skin: S.skin ?? (A === "none" ? void 0 : A),
       ink: o,
       lineWidth: r.lineWidth * 0.45,
@@ -9132,15 +9296,15 @@ function z2(t, e, n = {}, s = 0) {
   }
   const x = (M) => {
     h(() => {
-      p(), m(r.arms[M], S2), k(M);
+      p(), m(r.arms[M], _2), k(M);
     });
     const S = i.sleeve;
     S && a && h(() => S(t, a, M, s, c));
-  }, E = xn(e.turn) > C2;
+  }, E = xn(e.turn) > B2;
   d(i.behind), h(() => {
-    f(), m(r.legs.left, f0), b("left"), m(r.legs.right, f0), b("right");
+    f(), m(r.legs.left, b0), b("left"), m(r.legs.right, b0), b("right");
   }), E && x("left"), h(() => {
-    u(), g(r.spine, r.spine.length > 2, x2);
+    u(), g(r.spine, r.spine.length > 2, C2);
   }), h(() => {
     p();
     const { left: M, right: S } = { left: r.arms.left.root, right: r.arms.right.root }, v = n.shoulderLine ?? (r.classic ? "straight" : "round");
@@ -9161,12 +9325,12 @@ function z2(t, e, n = {}, s = 0) {
       t.translate(v.x, v.y);
     } else
       t.stroke();
-    t.translate(0, M), t.scale(r.headRx / r.r, r.headRy / r.r), L2(t, e, r.r, 0, o, r.lineWidth, l ? () => l.stroke() : void 0, n.eyes);
+    t.translate(0, M), t.scale(r.headRx / r.r, r.headRy / r.r), j2(t, e, r.r, 0, o, r.lineWidth, l ? () => l.stroke() : void 0, n.eyes);
   }), d(i.overHead), d(i.front), t.restore(), n.label && (t.save(), t.fillStyle = o, t.font = n.labelFont ?? `700 ${Math.round(r.height * 0.11)}px sans-serif`, t.textAlign = "center", t.textBaseline = "bottom", t.fillText(n.label, 0, -r.height * r.stretch - 0.04 * r.height + r.drop), t.restore());
 }
-function Ju(t, e, n, s) {
+function sg(t, e, n, s) {
   const r = { ...t }, o = t.gait && s?.[t.gait] || t.gait;
-  let i = t.walking > 0 ? yr(r, f2(o, t.walk, r), t.walking) : r, a = Y2(t);
+  let i = t.walking > 0 ? yr(r, v2(o, t.walk, r), t.walking) : r, a = Q2(t);
   const l = t.dancing ?? 0;
   if (n && l > 0) {
     const c = n(t.beat ?? 0);
@@ -9175,24 +9339,24 @@ function Ju(t, e, n, s) {
       a = { left: h(a?.left, c.hands.left), right: h(a?.right, c.hands.right) };
     }
   }
-  return t.talk > 0 && (i = { ...i, mouth: Math.max(i.mouth, t.talk * m2(e)) }), { pose: i, hands: a };
+  return t.talk > 0 && (i = { ...i, mouth: Math.max(i.mouth, t.talk * T2(e)) }), { pose: i, hands: a };
 }
-function q2(t, e, n, s) {
-  return Ju(t, e, n, s).pose;
+function Z2(t, e, n, s) {
+  return sg(t, e, n, s).pose;
 }
-const Zu = (t, e) => (t.facing ?? e.facing ?? 1) < 0 ? -1 : 1, qo = (t, e) => `hand.${t}.${e}`;
-function Y2(t) {
+const rg = (t, e) => (t.facing ?? e.facing ?? 1) < 0 ? -1 : 1, qo = (t, e) => `hand.${t}.${e}`;
+function Q2(t) {
   const e = (r) => {
     if (typeof t[qo(r, "spread")] == "number")
       return Object.fromEntries(Object.keys(Ft).map((o) => [o, t[qo(r, o)]]));
   }, n = e("left"), s = e("right");
   return n || s ? { left: n, right: s } : void 0;
 }
-function j2(t, e) {
+function tk(t, e) {
   return !e || !t.hands ? t : { ...t, hands: { ...t.hands, left: e.left ?? t.hands.left, right: e.right ?? t.hands.right } };
 }
-function Qu(t) {
-  const e = t.style ?? {}, n = e.height ?? 300, s = n * 0.8, r = { ...zt(t.pose ?? {}), walk: 0, walking: 0, gait: "walk", facing: (e.facing ?? 1) < 0 ? -1 : 1, talk: 0, rubber: e.rubber ?? 0, beat: 0, dancing: 0 }, o = {};
+function og(t) {
+  const e = t.style ?? {}, n = e.height ?? 300, s = n * 0.8, r = { ...zt(t.pose ?? {}), walk: 0, walking: 0, gait: "walk", facing: (e.facing ?? 1) < 0 ? -1 : 1, talk: 0, rubber: e.rubber ?? 0, beat: 0, dancing: 0, draw: 1 }, o = {};
   if (e.hands)
     for (const i of ["left", "right"]) {
       const a = e.hands[i] ?? Ft;
@@ -9205,20 +9369,22 @@ function Qu(t) {
     width: s,
     height: n,
     props: { ...r, ...o },
-    about: K2(Object.keys(o), t.cast),
+    about: ek(Object.keys(o), t.cast),
     figureStyle: e,
     figureDance: t.dance,
     figureGaits: t.cast?.gaits,
     draw(i, a, l) {
-      const c = a.props, h = Ju(c, l, t.dance, t.cast?.gaits);
-      i.translate(s / 2, n), z2(i, h.pose, j2({ ...e, rubber: c.rubber, facing: Zu(c, e) }, h.hands), l);
+      const c = a.props, h = sg(c, l, t.dance, t.cast?.gaits);
+      i.translate(s / 2, n);
+      const d = tk({ ...e, rubber: c.rubber, facing: rg(c, e) }, h.hands);
+      Yw(i, Number(c.draw ?? 1), (f) => J2(f, h.pose, d, l));
     }
   };
 }
-function K2(t, e) {
-  const n = { ...Su, ...Tu };
+function ek(t, e) {
+  const n = { ...Iu, ...Ou };
   for (const s of t) {
-    const [, r, ...o] = s.split("."), i = Eu[o.join(".")];
+    const [, r, ...o] = s.split("."), i = Cu[o.join(".")];
     i && (n[s] = { ...i, description: `${r === "left" ? "Left" : "Right"} hand: ${i.description.toLowerCase()}` });
   }
   return {
@@ -9227,19 +9393,19 @@ function K2(t, e) {
     props: n,
     // Read when asked: the list is registered by the acting module (see figure-actions).
     get actions() {
-      return Ow(e);
+      return Fw(e);
     }
   };
 }
-function tg(t, e, n) {
+function ig(t, e, n) {
   const s = t.figureStyle;
   if (!s) throw new Error("stickFigureAt: the target was not made by stickFigureTarget");
   const r = { ...t.props };
   let o = 0, i = 0;
   for (const [c, h] of e.state?.values.get(n) ?? [])
     c === "gait" && typeof h == "string" && (r.gait = h), typeof h == "number" && (c === "x" || c === "motionPathX" ? o = h : c === "y" || c === "motionPathY" ? i = h : c in r && (r[c] = h));
-  const a = q2(r, e.time, t.figureDance, t.figureGaits), l = Ce(a, { ...s, rubber: r.rubber, facing: Zu(r, s) });
-  return { pose: a, joints: B2(l, t.x + o + t.width / 2, t.y + i + t.height) };
+  const a = Z2(r, e.time, t.figureDance, t.figureGaits), l = Ce(a, { ...s, rubber: r.rubber, facing: rg(r, s) });
+  return { pose: a, joints: V2(l, t.x + o + t.width / 2, t.y + i + t.height) };
 }
 function vc(t) {
   const e = [];
@@ -9248,9 +9414,9 @@ function vc(t) {
     e.push(n.expression ? Mn(o, n.expression) : o);
   }), e;
 }
-function wE(t, e) {
+function $E(t, e) {
   const n = vc(e);
-  return Nu.filter((s) => n.some((r) => r[s] !== ht[s])).map((s) => ({
+  return ju.filter((s) => n.some((r) => r[s] !== ht[s])).map((s) => ({
     id: `${t}-${s}`,
     target: t,
     property: s,
@@ -9269,18 +9435,18 @@ const ha = 0.5, El = {
   /** Lotus in bloom: fingers fanned, each a little more curled than the last */
   alapadma: Nt({ "thumb.curl": 0.1, "thumb.across": 0, "index.curl": 0.05, "middle.curl": 0.15, "ring.curl": 0.25, "pinky.curl": 0.35, spread: 1, turn: 2 }),
   /** Fist */
-  mushti: Et.fist,
+  mushti: At.fist,
   /** Fist, thumb up */
-  shikhara: Et.thumbsUp,
+  shikhara: At.thumbsUp,
   /** Swan's beak: thumb and index touch, the others fanned */
   hamsasya: Nt({ "thumb.curl": 0.15, "thumb.across": 0.6, "index.curl": 0.6, "middle.curl": 0, "ring.curl": 0, "pinky.curl": 0, spread: 0.7, turn: 2 }),
   /** Bracelet: thumb, index and middle meet, ring and little finger out */
   katakamukha: Nt({ "thumb.curl": 0.2, "thumb.across": 0.6, "index.curl": 0.65, "middle.curl": 0.7, "ring.curl": 0, "pinky.curl": 0, spread: 0.4, turn: 2 })
 };
 function Yo(t) {
-  return typeof t != "string" ? t : t in El ? El[t] : Et[t];
+  return typeof t != "string" ? t : t in El ? El[t] : At[t];
 }
-function eg(t, e, n) {
+function ag(t, e, n) {
   const s = [];
   for (const r of t.keys) {
     const o = s[s.length - 1], i = !o || r.reset ? { pose: e, ...n } : o;
@@ -9295,8 +9461,8 @@ function eg(t, e, n) {
   return s;
 }
 const Mc = (t, e) => (t % e + e) % e;
-function X2(t, e, n, s) {
-  const r = eg(t, n, s);
+function nk(t, e, n, s) {
+  const r = ag(t, n, s);
   if (r.length === 0) return { pose: n, hands: s };
   const o = Mc(e, t.beats);
   let i = r.length - 1;
@@ -9307,7 +9473,7 @@ function X2(t, e, n, s) {
     hands: { left: mr(a.left, l.left, f), right: mr(a.right, l.right, f) }
   };
 }
-const G2 = [
+const sk = [
   ["leftShoulder", "rightShoulder"],
   ["leftElbow", "rightElbow"],
   ["leftWrist", "rightWrist"],
@@ -9317,19 +9483,19 @@ const G2 = [
   ["leftFootOut", "rightFootOut"],
   ["leftEye", "rightEye"],
   ["leftBrow", "rightBrow"]
-], U2 = ["lean", "headTilt", "lookX", "spin"], V2 = /* @__PURE__ */ new Set(["leftShoulder", "rightShoulder", "leftElbow", "rightElbow", "leftWrist", "rightWrist", "leftHip", "rightHip", "leftKnee", "rightKnee"]);
-function J2(t) {
+], rk = ["lean", "headTilt", "lookX", "spin"], ok = /* @__PURE__ */ new Set(["leftShoulder", "rightShoulder", "leftElbow", "rightElbow", "leftWrist", "rightWrist", "leftHip", "rightHip", "leftKnee", "rightKnee"]);
+function ik(t) {
   const e = { ...t }, n = (t.turn ?? 0) >= 0.5;
-  for (const [s, r] of G2) {
-    const o = n && V2.has(s) ? -1 : 1;
+  for (const [s, r] of sk) {
+    const o = n && ok.has(s) ? -1 : 1;
     e[s] = o * t[r], e[r] = o * t[s];
   }
-  if (!n) for (const s of U2) e[s] = -t[s];
+  if (!n) for (const s of rk) e[s] = -t[s];
   return e;
 }
-const Z2 = (t) => Math.min(1, Math.max(-1, (0.5 - t) * 4));
-function Q2(t, e, n) {
-  const s = Mc(n, 1), r = (1 + Math.cos(2 * Math.PI * s)) / 2, o = e.bounce * (e.accent === "up" ? 1 - r : r), i = Math.min(1, Math.max(0, t.turn ?? 0)), a = Z2(i);
+const ak = (t) => Math.min(1, Math.max(-1, (0.5 - t) * 4));
+function lk(t, e, n) {
+  const s = Mc(n, 1), r = (1 + Math.cos(2 * Math.PI * s)) / 2, o = e.bounce * (e.accent === "up" ? 1 - r : r), i = Math.min(1, Math.max(0, t.turn ?? 0)), a = ak(i);
   return {
     ...t,
     leftHip: t.leftHip + a * o / 2,
@@ -9343,7 +9509,7 @@ function Al(t) {
   const e = { ...ht, ...t.stance };
   return t.expression ? Mn(e, t.expression) : e;
 }
-function ng(t) {
+function lg(t) {
   return {
     left: t.hands?.left ? Yo(t.hands.left) : Ft,
     right: t.hands?.right ? Yo(t.hands.right) : Ft
@@ -9352,8 +9518,8 @@ function ng(t) {
 function da(t, e, n) {
   const s = t.moves[e.move];
   if (!s) throw new Error(`dance: "${t.label}" has no move "${e.move}"`);
-  const r = X2(s, n, Al(t), ng(t));
-  return e.mirror ? { pose: J2(r.pose), hands: { left: r.hands?.right, right: r.hands?.left } } : r;
+  const r = nk(s, n, Al(t), lg(t));
+  return e.mirror ? { pose: ik(r.pose), hands: { left: r.hands?.right, right: r.hands?.left } } : r;
 }
 function xc(t, e, n = {}) {
   const s = typeof t == "string" ? Bn[t] : t;
@@ -9373,69 +9539,69 @@ function xc(t, e, n = {}) {
       };
     }
   }
-  return { ...r, pose: Q2(r.pose, s.groove, e) };
+  return { ...r, pose: lk(r.pose, s.groove, e) };
 }
-function kE(t, e, n = {}) {
+function PE(t, e, n = {}) {
   return xc(t, e, n).pose;
 }
 function Sc(t) {
   return (typeof t == "string" ? Bn[t] : t).routine.reduce((n, s) => n + s.beats, 0);
 }
-const tk = { leftToe: "rightToe", rightToe: "leftToe", leftHeel: "rightHeel", rightHeel: "leftHeel" };
-function m0(t, e, n, s, r, o, i) {
+const ck = { leftToe: "rightToe", rightToe: "leftToe", leftHeel: "rightHeel", rightHeel: "leftHeel" };
+function M0(t, e, n, s, r, o, i) {
   for (let a = 0; a * t.beats < n; a++)
     for (const l of t.keys) {
       const c = a * t.beats + l.beat, h = e + c;
       if (!(c >= n || h < o || h >= i))
-        for (const d of l.taps ?? []) r.push({ beat: h, tap: s ? tk[d] : d });
+        for (const d of l.taps ?? []) r.push({ beat: h, tap: s ? ck[d] : d });
     }
 }
-function vE(t, e, n, s = {}) {
+function IE(t, e, n, s = {}) {
   const r = typeof t == "string" ? Bn[t] : t, o = [];
   if (n <= e) return o;
   if (s.move) {
     const i = r.moves[s.move], a = Math.floor(e / i.beats) * i.beats;
-    m0(i, a, Math.ceil((n - a) / i.beats) * i.beats, s.mirror, o, e, n);
+    M0(i, a, Math.ceil((n - a) / i.beats) * i.beats, s.mirror, o, e, n);
   } else {
     const i = Sc(r);
     for (let a = Math.floor(e / i) * i; a < n; a += i) {
       let l = a;
       for (const c of r.routine)
-        m0(r.moves[c.move], l, c.beats, c.mirror, o, e, n), l += c.beats;
+        M0(r.moves[c.move], l, c.beats, c.mirror, o, e, n), l += c.beats;
     }
   }
   return o.sort((i, a) => i.beat - a.beat);
 }
-function y0(t, e) {
+function x0(t, e) {
   const n = t.moves[e.move];
   if (!n?.travel) return 0;
   const s = n.travel / n.beats;
-  return e.mirror ? (eg(n, Al(t), ng(t))[0]?.pose.turn ?? Al(t).turn ?? 0) >= 0.5 ? s : -s : s;
+  return e.mirror ? (ag(n, Al(t), lg(t))[0]?.pose.turn ?? Al(t).turn ?? 0) >= 0.5 ? s : -s : s;
 }
-function sg(t, e) {
+function cg(t, e) {
   return e.move ? [{ move: e.move, beats: t.moves[e.move].beats, mirror: e.mirror }] : t.routine;
 }
 function fa(t, e, n = {}) {
-  const s = typeof t == "string" ? Bn[t] : t, r = sg(s, n), o = r.reduce((h, d) => h + d.beats, 0), i = r.reduce((h, d) => h + y0(s, d) * d.beats, 0), a = Math.floor(e / o);
+  const s = typeof t == "string" ? Bn[t] : t, r = cg(s, n), o = r.reduce((h, d) => h + d.beats, 0), i = r.reduce((h, d) => h + x0(s, d) * d.beats, 0), a = Math.floor(e / o);
   let l = a * i, c = e - a * o;
   for (const h of r) {
     const d = Math.min(h.beats, c);
-    if (l += y0(s, h) * d, c -= d, c <= 0) break;
+    if (l += x0(s, h) * d, c -= d, c <= 0) break;
   }
   return l;
 }
-function ek(t, e, n) {
-  const s = sg(t, n), r = [0];
+function hk(t, e, n) {
+  const s = cg(t, n), r = [0];
   let o = 0;
   for (let i = 0; o < e; i = (i + 1) % s.length)
     o += s[i].beats, r.push(Math.min(o, e));
   return r;
 }
-const nk = 8;
-function sk(t, e, n) {
-  const s = typeof e == "string" ? Bn[e] : e, r = n.bpm ?? s.bpm, o = n.beats ?? (n.move ? s.moves[n.move].beats : Sc(s)), i = ek(s, o, n);
+const dk = 8;
+function fk(t, e, n) {
+  const s = typeof e == "string" ? Bn[e] : e, r = n.bpm ?? s.bpm, o = n.beats ?? (n.move ? s.moves[n.move].beats : Sc(s)), i = hk(s, o, n);
   if (i.every((b) => fa(s, b, n) === 0)) return;
-  const a = Math.min(n.fade ?? 1, o / 2), l = Yt("ease-in-out"), c = (b) => a <= 0 ? 1 : Math.min(l(Math.min(1, b / a)), l(Math.min(1, (o - b) / a))), h = Math.ceil(a * nk), d = a <= 0 ? [] : Array.from({ length: h + 1 }, (b, k) => [k / h * a, o - k / h * a]).flat(), f = [.../* @__PURE__ */ new Set([...i, ...d])].sort((b, k) => b - k);
+  const a = Math.min(n.fade ?? 1, o / 2), l = Yt("ease-in-out"), c = (b) => a <= 0 ? 1 : Math.min(l(Math.min(1, b / a)), l(Math.min(1, (o - b) / a))), h = Math.ceil(a * dk), d = a <= 0 ? [] : Array.from({ length: h + 1 }, (b, k) => [k / h * a, o - k / h * a]).flat(), f = [.../* @__PURE__ */ new Set([...i, ...d])].sort((b, k) => b - k);
   let u = 0;
   const p = f.map((b, k) => {
     if (k > 0) {
@@ -9454,13 +9620,13 @@ function sk(t, e, n) {
     keyframes: p.map((b) => ({ time: g + b.beat * 6e4 / r, value: m + n.height * b.travel, easing: "linear" }))
   };
 }
-function ME(t, e, n = 0) {
+function OE(t, e, n = 0) {
   return (t - n) * e / 6e4;
 }
-function xE(t, e = {}) {
+function CE(t, e = {}) {
   return (n) => xc(t, n, e);
 }
-function SE(t, e) {
+function _E(t, e) {
   const n = e.start ?? 0, s = 6e4 / e.bpm, r = n + e.beats * s, o = Math.min((e.fade ?? 1) * s, (r - n) / 2);
   return [
     {
@@ -9485,7 +9651,7 @@ function SE(t, e) {
     }
   ];
 }
-function TE(t, e, n = {}) {
+function RE(t, e, n = {}) {
   const s = typeof e == "string" ? Bn[e] : e, r = n.bpm ?? s.bpm, o = n.beats ?? (n.move ? s.moves[n.move].beats : Sc(s)), i = n.samplesPerBeat ?? 4, a = n.start ?? 0, l = Math.round(o * i), c = Array.from({ length: l + 1 }, (g, m) => {
     const b = m / i;
     return { time: a + b * 6e4 / r, frame: xc(s, b, n) };
@@ -9494,7 +9660,7 @@ function TE(t, e, n = {}) {
     target: t,
     property: g,
     keyframes: c.map((b) => ({ time: b.time, value: m(b.frame) }))
-  }), f = Object.keys(ht).filter((g) => c.some((m) => m.frame.pose[g] !== c[0].frame.pose[g]) || c[0].frame.pose[g] !== ht[g]).map((g) => h(g, (m) => m.pose[g])), u = n.height === void 0 ? void 0 : sk(t, s, { ...n, bpm: r, beats: o, start: a, height: n.height, fade: 0 });
+  }), f = Object.keys(ht).filter((g) => c.some((m) => m.frame.pose[g] !== c[0].frame.pose[g]) || c[0].frame.pose[g] !== ht[g]).map((g) => h(g, (m) => m.pose[g])), u = n.height === void 0 ? void 0 : fk(t, s, { ...n, bpm: r, beats: o, start: a, height: n.height, fade: 0 });
   if (u && f.push(u), n.hands === !1) return f;
   const p = [];
   for (const g of ["left", "right"])
@@ -9504,7 +9670,7 @@ function TE(t, e, n = {}) {
     }
   return [...f, ...p];
 }
-const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic", rk = {
+const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic", uk = {
   label: "Disco",
   bpm: 120,
   stance: { leftHip: 10, rightHip: 10, leftKnee: 6, rightKnee: 6 },
@@ -9552,7 +9718,7 @@ const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic",
     { move: "point", beats: 8, mirror: !0 },
     { move: "bump", beats: 8 }
   ]
-}, ok = {
+}, gk = {
   label: "Hip hop",
   bpm: 95,
   stance: { leftHip: 14, rightHip: 14, leftKnee: 20, rightKnee: 20, leftShoulder: 22, rightShoulder: 22, leftElbow: -30, rightElbow: -30, leftFootOut: 0.15, rightFootOut: 0.15 },
@@ -9604,7 +9770,7 @@ const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic",
     { move: "armWave", beats: 8 },
     { move: "bounce", beats: 4 }
   ]
-}, ik = {
+}, pk = {
   label: "Breaking (toprock)",
   bpm: 110,
   stance: { leftHip: 14, rightHip: 14, leftKnee: 14, rightKnee: 14, leftShoulder: 35, rightShoulder: 35, leftElbow: -90, rightElbow: -90 },
@@ -9646,7 +9812,7 @@ const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic",
     { move: "kick", beats: 4, mirror: !0 },
     { move: "freeze", beats: 4 }
   ]
-}, ak = {
+}, mk = {
   label: "Jazz",
   bpm: 130,
   stance: { leftHip: 10, rightHip: 10 },
@@ -9662,7 +9828,7 @@ const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic",
         beat: t,
         // The hands shimmer: the wrists flick a little each quarter beat.
         pose: { leftShoulder: 128, rightShoulder: 128, leftElbow: 8, rightElbow: 8, leftWrist: e % 2 ? 4 : 26, rightWrist: e % 2 ? 26 : 4, leftHip: 16, rightHip: 16, leftKnee: t < 1 ? 26 : 8, rightKnee: t < 1 ? 26 : 8 },
-        hands: e === 0 ? { left: { ...Et.spread, turn: 2 }, right: { ...Et.spread, turn: 2 } } : void 0
+        hands: e === 0 ? { left: { ...At.spread, turn: 2 }, right: { ...At.spread, turn: 2 } } : void 0
       }))
     },
     kickBallChange: {
@@ -9707,7 +9873,7 @@ const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic",
     { move: "jazzHands", beats: 4 },
     { move: "splitDrop", beats: 8 }
   ]
-}, lk = {
+}, yk = {
   label: "K-pop",
   bpm: 125,
   stance: { leftHip: 9, rightHip: 9, leftKnee: 4, rightKnee: 4 },
@@ -9754,7 +9920,7 @@ const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic",
     { move: "pointCombo", beats: 8, mirror: !0 },
     { move: "isolations", beats: 4 }
   ]
-}, ck = {
+}, bk = {
   label: "Bollywood",
   bpm: 120,
   stance: { leftHip: 10, rightHip: 10 },
@@ -9765,17 +9931,17 @@ const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic",
       label: "Screw the bulb, pat the dog",
       beats: 2,
       keys: [
-        { beat: 0, reset: !0, pose: { rightShoulder: 160, rightElbow: 12, rightWrist: -15, leftShoulder: 40, leftElbow: -12, leftWrist: -45, lean: -4, rightHip: 16, lookX: 0.5, lookY: -0.6 }, hands: { right: { ...Et.cupped, roll: -30 }, left: { ...Et.flat, turn: 0 } } },
-        { beat: 0.5, pose: { rightWrist: 25, rightElbow: 22, leftWrist: 10, lean: 4, rightHip: 6, leftHip: 16 }, hands: { right: { ...Et.cupped, roll: 30 } } },
-        { beat: 1, pose: { rightWrist: -15, rightElbow: 12, leftWrist: -45, lean: -4, rightHip: 16, leftHip: 6 }, hands: { right: { ...Et.cupped, roll: -30 } } },
-        { beat: 1.5, pose: { rightWrist: 25, rightElbow: 22, leftWrist: 10, lean: 4, rightHip: 6, leftHip: 16 }, hands: { right: { ...Et.cupped, roll: 30 } } }
+        { beat: 0, reset: !0, pose: { rightShoulder: 160, rightElbow: 12, rightWrist: -15, leftShoulder: 40, leftElbow: -12, leftWrist: -45, lean: -4, rightHip: 16, lookX: 0.5, lookY: -0.6 }, hands: { right: { ...At.cupped, roll: -30 }, left: { ...At.flat, turn: 0 } } },
+        { beat: 0.5, pose: { rightWrist: 25, rightElbow: 22, leftWrist: 10, lean: 4, rightHip: 6, leftHip: 16 }, hands: { right: { ...At.cupped, roll: 30 } } },
+        { beat: 1, pose: { rightWrist: -15, rightElbow: 12, leftWrist: -45, lean: -4, rightHip: 16, leftHip: 6 }, hands: { right: { ...At.cupped, roll: -30 } } },
+        { beat: 1.5, pose: { rightWrist: 25, rightElbow: 22, leftWrist: 10, lean: 4, rightHip: 6, leftHip: 16 }, hands: { right: { ...At.cupped, roll: 30 } } }
       ]
     },
     thumka: {
       label: "Thumka",
       beats: 2,
       keys: [
-        { beat: 0, reset: !0, pose: { lean: -11, rightHip: 22, leftHip: 2, leftKnee: 14, rightShoulder: 45, rightElbow: -105, leftShoulder: 128, leftElbow: 18, leftWrist: 35, headTilt: 10, lookX: -0.5 }, hands: { right: "fist", left: { ...Et.open, turn: 2 } }, easing: te },
+        { beat: 0, reset: !0, pose: { lean: -11, rightHip: 22, leftHip: 2, leftKnee: 14, rightShoulder: 45, rightElbow: -105, leftShoulder: 128, leftElbow: 18, leftWrist: 35, headTilt: 10, lookX: -0.5 }, hands: { right: "fist", left: { ...At.open, turn: 2 } }, easing: te },
         { beat: 0.5, pose: { lean: -4, rightHip: 12, headTilt: 6 } },
         { beat: 1, pose: { lean: -11, rightHip: 22, headTilt: 10 }, easing: te },
         { beat: 1.5, pose: { lean: -4, rightHip: 12, headTilt: 6 } }
@@ -9799,7 +9965,7 @@ const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic",
     { move: "thumka", beats: 4, mirror: !0 },
     { move: "lightBulb", beats: 8, mirror: !0 }
   ]
-}, hk = {
+}, wk = {
   label: "Bhangra",
   bpm: 100,
   stance: { leftShoulder: 150, rightShoulder: 150, leftElbow: 18, rightElbow: 18, leftHip: 10, rightHip: 10 },
@@ -9834,11 +10000,11 @@ const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic",
     { move: "basic", beats: 8 },
     { move: "dhamaal", beats: 4 }
   ]
-}, dk = { leftHip: 42, rightHip: 42, leftKnee: 82, rightKnee: 82, leftFootOut: 0.3, rightFootOut: 0.3 }, fk = {
+}, kk = { leftHip: 42, rightHip: 42, leftKnee: 82, rightKnee: 82, leftFootOut: 0.3, rightFootOut: 0.3 }, vk = {
   label: "Bharatanatyam",
   bpm: 80,
   // Natyarambhe: arms out at shoulder height, hands raised in pataka.
-  stance: { ...dk, leftShoulder: 90, rightShoulder: 90, leftElbow: 0, rightElbow: 0, leftWrist: 75, rightWrist: 75 },
+  stance: { ...kk, leftShoulder: 90, rightShoulder: 90, leftElbow: 0, rightElbow: 0, leftWrist: 75, rightWrist: 75 },
   expression: { smile: 0.5, leftEye: 1.2, rightEye: 1.2, leftBrow: 0.3, rightBrow: 0.3 },
   hands: { left: "pataka", right: "pataka" },
   groove: { bounce: 0 },
@@ -9880,12 +10046,12 @@ const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic",
     { move: "alapadma", beats: 8 },
     { move: "tatta", beats: 4 }
   ]
-}, uk = {
+}, Mk = {
   label: "Charleston",
   bpm: 150,
   stance: { leftHip: 10, rightHip: 10, leftKnee: 10, rightKnee: 10, leftShoulder: 30, rightShoulder: 30, leftElbow: 20, rightElbow: 20 },
   expression: { mouth: 0.4, smile: 1, leftBrow: 0.5, rightBrow: 0.5 },
-  hands: { left: { ...Et.spread, turn: 2 }, right: { ...Et.spread, turn: 2 } },
+  hands: { left: { ...At.spread, turn: 2 }, right: { ...At.spread, turn: 2 } },
   groove: { bounce: 8, accent: "down" },
   moves: {
     basic: {
@@ -9930,7 +10096,7 @@ const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic",
     { move: "basic", beats: 8, mirror: !0 },
     { move: "twist", beats: 4 }
   ]
-}, gk = {
+}, xk = {
   label: "Tap",
   bpm: 120,
   // Three-quarters to side-on, so shuffles read as brushes forward and back. Side-on,
@@ -10016,7 +10182,7 @@ const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic",
         { beat: 0.75, pose: { rightAnkle: 0, rise: 0 }, taps: ["rightHeel"] },
         { beat: 0.875, pose: { leftAnkle: 0 }, taps: ["leftHeel"] },
         // Arms flare on the finish: one up in front, one up behind.
-        { beat: 1, pose: { rightShoulder: 135, leftShoulder: 125, leftElbow: 0, rightElbow: 0, leftWrist: 0, rightWrist: 30, rightKnee: 8, leftKnee: -8, rightHip: 4, leftHip: -4 }, hands: { left: { ...Et.spread, turn: 2 }, right: { ...Et.spread, turn: 2 } } },
+        { beat: 1, pose: { rightShoulder: 135, leftShoulder: 125, leftElbow: 0, rightElbow: 0, leftWrist: 0, rightWrist: 30, rightKnee: 8, leftKnee: -8, rightHip: 4, leftHip: -4 }, hands: { left: { ...At.spread, turn: 2 }, right: { ...At.spread, turn: 2 } } },
         { beat: 1.75, reset: !0 }
       ]
     }
@@ -10028,7 +10194,7 @@ const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic",
     { move: "heelToe", beats: 8 },
     { move: "crampRoll", beats: 4 }
   ]
-}, pk = {
+}, Sk = {
   label: "Popping (glides, moonwalk)",
   bpm: 100,
   stance: { leftHip: 9, rightHip: 9, leftShoulder: 16, rightShoulder: 16, leftElbow: -24, rightElbow: -24 },
@@ -10102,17 +10268,17 @@ const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic",
     { move: "toeStand", beats: 4 }
   ]
 }, Bn = {
-  disco: rk,
-  hipHop: ok,
-  breaking: ik,
-  jazz: ak,
-  kpop: lk,
-  bollywood: ck,
-  bhangra: hk,
-  bharatanatyam: fk,
-  charleston: uk,
-  tap: gk,
-  popping: pk
+  disco: uk,
+  hipHop: gk,
+  breaking: pk,
+  jazz: mk,
+  kpop: yk,
+  bollywood: bk,
+  bhangra: wk,
+  bharatanatyam: vk,
+  charleston: Mk,
+  tap: xk,
+  popping: Sk
 }, $l = {
   standard: {},
   slim: { headSize: 0.24, shoulderWidth: 0.05, hipWidth: 0.02 },
@@ -10124,7 +10290,7 @@ const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic",
   kid: { headSize: 0.42 },
   child: { headSize: 0.4, legLength: 0.88, armLength: 0.9, shoulderWidth: 0.05, hipWidth: 0.02 },
   toddler: { headSize: 0.46, legLength: 0.78, armLength: 0.82, shoulderWidth: 0.05, hipWidth: 0.025 }
-}, ua = 0.215, ga = 0.205, mk = 0.065, b0 = 0.035, yk = 0.165, bk = 0.155, wk = 12, kk = 0.3, vk = 0.7, Mk = 0.35, xk = (t) => t * Math.PI / 180, lt = {
+}, ua = 0.215, ga = 0.205, Tk = 0.065, S0 = 0.035, Ek = 0.165, Ak = 0.155, $k = 12, Pk = 0.3, Ik = 0.7, Ok = 0.35, Ck = (t) => t * Math.PI / 180, lt = {
   turn: 0,
   lean: 0,
   bend: 0,
@@ -10182,16 +10348,16 @@ const ir = { type: "back", mode: "out", overshoot: 1.1 }, te = "ease-out-cubic",
 function kt(t = {}) {
   return { ...lt, ...t };
 }
-const Sk = /* @__PURE__ */ new Set(["turn", "side", "head.turn", "head.tilt", "roll", "lookX", "hair.swing"]);
-function Tk(t) {
+const _k = /* @__PURE__ */ new Set(["turn", "side", "head.turn", "head.tilt", "roll", "lookX", "hair.swing"]);
+function Rk(t) {
   const e = {};
   for (const [n, s] of Object.entries(t)) {
     const r = n.replace(/(^|\.)(left|right)(\.|$)/, (o, i, a, l) => `${i}${a === "left" ? "right" : "left"}${l}`);
-    e[r] = Sk.has(n) ? -s : s;
+    e[r] = _k.has(n) ? -s : s;
   }
   return e;
 }
-function At(t, e) {
+function $t(t, e) {
   const n = {};
   for (const s of ["left", "right"]) for (const [r, o] of Object.entries(e)) n[`${t}.${s}.${r}`] = o;
   return n;
@@ -10199,12 +10365,12 @@ function At(t, e) {
 const Re = {
   rest: lt,
   wave: kt({ "arm.right.spread": 115, "arm.right.bend": 55, "arm.right.elbow": 0, "head.tilt": -6, smile: 0.9 }),
-  cheer: kt({ ...At("arm", { spread: 140, bend: 20, elbow: 0 }), mouth: 0.6, smile: 1, "eye.left": 0, "eye.right": 0 }),
+  cheer: kt({ ...$t("arm", { spread: 140, bend: 20, elbow: 0 }), mouth: 0.6, smile: 1, "eye.left": 0, "eye.right": 0 }),
   point: kt({ "arm.right.spread": 88, "arm.right.elbow": 0, "arm.right.bend": 0, "head.turn": -20, smile: 0.4 }),
-  handsOnHips: kt({ ...At("arm", { spread: 50, bend: -105, elbow: 0 }), ...At("leg", { spread: 9 }), smile: 0.8 }),
+  handsOnHips: kt({ ...$t("arm", { spread: 50, bend: -105, elbow: 0 }), ...$t("leg", { spread: 9 }), smile: 0.8 }),
   think: kt({ "arm.right.spread": 22, "arm.right.bend": -150, "arm.right.elbow": 0, "head.tilt": 10, lookX: -0.5, lookY: -0.8, smile: 0 }),
-  shrug: kt({ ...At("arm", { spread: 35, bend: 75, elbow: 0 }), "head.tilt": -10, smile: -0.2 }),
-  sit: kt({ ...At("leg", { swing: 90, knee: 90, spread: 4 }), ...At("arm", { swing: 25, elbow: 45, spread: 8 }) }),
+  shrug: kt({ ...$t("arm", { spread: 35, bend: 75, elbow: 0 }), "head.tilt": -10, smile: -0.2 }),
+  sit: kt({ ...$t("leg", { swing: 90, knee: 90, spread: 4 }), ...$t("arm", { swing: 25, elbow: 45, spread: 8 }) }),
   kneel: kt({
     "leg.left.swing": 90,
     "leg.left.knee": 90,
@@ -10213,43 +10379,43 @@ const Re = {
     "leg.right.swing": -18,
     "leg.right.knee": 108,
     "leg.right.ankle": 16,
-    ...At("arm", { swing: 20, elbow: 30 })
+    ...$t("arm", { swing: 20, elbow: 30 })
   }),
-  crouch: kt({ ...At("leg", { swing: 75, knee: 140, spread: 6 }), lean: 25, ...At("arm", { swing: 50, elbow: 40 }), "head.nod": -15 }),
+  crouch: kt({ ...$t("leg", { swing: 75, knee: 140, spread: 6 }), lean: 25, ...$t("arm", { swing: 50, elbow: 40 }), "head.nod": -15 }),
   // On hands and knees: the back nearly level, arms straight down, the toes
   // pointed back along the ground.
-  crawl: kt({ lean: 82, "head.nod": -35, ...At("arm", { swing: 80, elbow: 0, spread: 4 }), ...At("leg", { knee: 92, ankle: -88 }) }),
-  lieDown: kt({ roll: 90, ...At("arm", { spread: 8 }), "head.nod": 0 }),
+  crawl: kt({ lean: 82, "head.nod": -35, ...$t("arm", { swing: 80, elbow: 0, spread: 4 }), ...$t("leg", { knee: 92, ankle: -88 }) }),
+  lieDown: kt({ roll: 90, ...$t("arm", { spread: 8 }), "head.nod": 0 }),
   // Everyday actions (the motion and everyday-life reference sheets). Hands that hold
   // something are where its grip goes: see `holding` and `handGrip`.
-  sleep: kt({ roll: 90, ...At("arm", { spread: 8, swing: 20, elbow: 40 }), "leg.left.knee": 20, "leg.left.swing": 15, blink: 1, smile: 0.2 }),
+  sleep: kt({ roll: 90, ...$t("arm", { spread: 8, swing: 20, elbow: 40 }), "leg.left.knee": 20, "leg.left.swing": 15, blink: 1, smile: 0.2 }),
   stretch: kt({ side: -16, "arm.left.spread": 165, "arm.left.bend": 35, "arm.left.elbow": 0, "arm.right.spread": 40, "arm.right.bend": -110, "arm.right.elbow": 0, "head.tilt": -10, "eye.left": 0, "eye.right": 0, smile: 0.4 }),
-  sitFloor: kt({ ...At("leg", { swing: 80, spread: 22, rotate: 75, knee: 145 }), ...At("arm", { swing: 25, spread: 18, elbow: 30 }), lean: 5, smile: 0.5 }),
-  carry: kt({ ...At("arm", { spread: 16, elbow: 4 }), lean: -3, smile: 0.4 }),
+  sitFloor: kt({ ...$t("leg", { swing: 80, spread: 22, rotate: 75, knee: 145 }), ...$t("arm", { swing: 25, spread: 18, elbow: 30 }), lean: 5, smile: 0.5 }),
+  carry: kt({ ...$t("arm", { spread: 16, elbow: 4 }), lean: -3, smile: 0.4 }),
   cane: kt({ "arm.right.swing": 16, "arm.right.spread": 10, "arm.right.elbow": 0, "arm.right.bend": 0, "arm.left.swing": 2, side: -3, lean: 4, "leg.right.swing": 4, smile: 0.3 }),
-  lift: kt({ ...At("arm", { swing: 28, spread: 24, elbow: 85, bend: -45 }), ...At("leg", { swing: 12, knee: 22, spread: 6 }), lean: -4, smile: 0.2 }),
-  push: kt({ lean: 28, ...At("arm", { swing: 82, spread: 12, elbow: 18 }), "leg.left.swing": 28, "leg.left.knee": 30, "leg.right.swing": -28, "leg.right.knee": 6, "head.nod": -20, browTilt: -0.6, smile: -0.2 }),
-  pull: kt({ lean: -22, ...At("arm", { swing: 70, spread: 6, elbow: 0 }), "leg.left.swing": 32, "leg.left.knee": 8, "leg.right.swing": -8, "leg.right.knee": 34, "head.nod": 12, browTilt: -0.6, smile: -0.2 }),
+  lift: kt({ ...$t("arm", { swing: 28, spread: 24, elbow: 85, bend: -45 }), ...$t("leg", { swing: 12, knee: 22, spread: 6 }), lean: -4, smile: 0.2 }),
+  push: kt({ lean: 28, ...$t("arm", { swing: 82, spread: 12, elbow: 18 }), "leg.left.swing": 28, "leg.left.knee": 30, "leg.right.swing": -28, "leg.right.knee": 6, "head.nod": -20, browTilt: -0.6, smile: -0.2 }),
+  pull: kt({ lean: -22, ...$t("arm", { swing: 70, spread: 6, elbow: 0 }), "leg.left.swing": 32, "leg.left.knee": 8, "leg.right.swing": -8, "leg.right.knee": 34, "head.nod": 12, browTilt: -0.6, smile: -0.2 }),
   drink: kt({ "arm.right.swing": 85, "arm.right.spread": 8, "arm.right.elbow": 120, "arm.right.bend": 0, "head.nod": -14, "eye.left": 0.5, "eye.right": 0.5, smile: 0 }),
   phone: kt({ "arm.right.swing": 80, "arm.right.spread": 8, "arm.right.elbow": 80, "arm.right.bend": -10, "head.nod": 18, lookY: 0.7, lookX: -0.3, smile: 0.4 }),
-  read: kt({ ...At("arm", { swing: 32, spread: 10, elbow: 82, bend: -28 }), "head.nod": 22, lookY: 0.8, smile: 0.2 }),
-  type: kt({ ...At("leg", { swing: 90, knee: 90, spread: 4 }), ...At("arm", { swing: 40, spread: 10, elbow: 55, bend: -20 }), lean: 8, "head.nod": 10, lookY: 0.5, smile: 0 })
-}, Ek = ["round", "flat", "pointed", "big"], Ak = {
+  read: kt({ ...$t("arm", { swing: 32, spread: 10, elbow: 82, bend: -28 }), "head.nod": 22, lookY: 0.8, smile: 0.2 }),
+  type: kt({ ...$t("leg", { swing: 90, knee: 90, spread: 4 }), ...$t("arm", { swing: 40, spread: 10, elbow: 55, bend: -20 }), lean: 8, "head.nod": 10, lookY: 0.5, smile: 0 })
+}, Hk = ["round", "flat", "pointed", "big"], Lk = {
   round: { length: 1, width: [0.95, 0.7] },
   flat: { length: 1.12, width: [0.85, 0.85] },
   pointed: { length: 1.25, width: [1, 0.3] },
   big: { length: 1.5, width: [1.25, 1.1] }
 };
-function rg(t = {}) {
-  const e = t.headSize ?? 0.3, n = t.shoulderWidth ?? 0.06, s = t.hipWidth ?? 0.022, r = t.legLength ?? 1, o = t.armLength ?? 1, i = Ak[t.feet ?? "round"], a = Math.max(0.12, 1 - e - b0 - (ua + ga) * r), l = (d) => ({
+function hg(t = {}) {
+  const e = t.headSize ?? 0.3, n = t.shoulderWidth ?? 0.06, s = t.hipWidth ?? 0.022, r = t.legLength ?? 1, o = t.armLength ?? 1, i = Lk[t.feet ?? "round"], a = Math.max(0.12, 1 - e - S0 - (ua + ga) * r), l = (d) => ({
     id: `arm.${d}`,
     parent: "spine",
     offset: [(d === "left" ? 1 : -1) * n, -0.035, 0],
     rest: [0, -1, 0],
     side: d === "left" ? 1 : -1,
     bones: [
-      { length: yk * o, width: [1.25, 0.9] },
-      { length: bk * o, width: [0.9, 0.75] }
+      { length: Ek * o, width: [1.25, 0.9] },
+      { length: Ak * o, width: [0.9, 0.75] }
     ]
   }), c = (d) => ({
     id: `leg.${d}`,
@@ -10260,7 +10426,7 @@ function rg(t = {}) {
     bones: [
       { length: ua * r, width: [1.45, 1.05] },
       { length: ga * r, width: [1.05, 0.85] },
-      { length: mk * Math.sqrt(r) * i.length, width: i.width }
+      { length: Tk * Math.sqrt(r) * i.length, width: i.width }
     ]
   }), h = (d, f) => d[f] ?? lt[f] ?? 0;
   return {
@@ -10279,7 +10445,7 @@ function rg(t = {}) {
           { length: a / 2, width: [1.4, 1.1] }
         ]
       },
-      { id: "neck", parent: "spine", rest: [0, 1, 0], bones: [{ length: b0, width: [1, 0.9] }] },
+      { id: "neck", parent: "spine", rest: [0, 1, 0], bones: [{ length: S0, width: [1, 0.9] }] },
       l("left"),
       l("right")
     ],
@@ -10301,23 +10467,23 @@ function rg(t = {}) {
       if (f.id === "spine") {
         const k = -h(d, "lean") / 2, y = h(d, "side") / 2, w = -h(d, "bend");
         return [
-          { swing: k + w * kk, spread: y },
-          { swing: k + w * vk, spread: y }
+          { swing: k + w * Pk, spread: y },
+          { swing: k + w * Ik, spread: y }
         ];
       }
-      if (f.id === "neck") return [{ swing: -h(d, "bend") * Mk, spread: 0 }];
+      if (f.id === "neck") return [{ swing: -h(d, "bend") * Ok, spread: 0 }];
       const [u, p] = f.id.split("."), g = (k) => h(d, `${u}.${p}.${k}`);
       if (u === "arm")
         return [
           { swing: g("swing"), spread: g("spread") },
           { swing: g("elbow"), spread: g("bend") }
         ];
-      const m = (f.side ?? 1) * g("rotate"), b = 1 - Math.cos(xk(g("rotate")));
+      const m = (f.side ?? 1) * g("rotate"), b = 1 - Math.cos(Ck(g("rotate")));
       return [
         { swing: g("swing"), spread: g("spread"), yaw: m },
         { swing: -g("knee"), spread: 0, yaw: m },
         // The foot points forward, square to the shin, turned out a little (more with `toeOut`).
-        { swing: 90 + g("ankle") - b * (g("swing") - g("knee")), spread: 0, yaw: (wk + g("toeOut")) * (f.side ?? 1) }
+        { swing: 90 + g("ankle") - b * (g("swing") - g("knee")), spread: 0, yaw: ($k + g("toeOut")) * (f.side ?? 1) }
       ];
     },
     withAngles(d, f, u) {
@@ -10364,7 +10530,7 @@ function rg(t = {}) {
     }
   };
 }
-function EE(t) {
+function HE(t) {
   const e = t.split(".");
   if (e[0] === "hand" && e.length >= 3) {
     const s = `${e[1] === "left" ? "Left" : "Right"} hand`, r = { spread: "finger spread", turn: "wrist turn", bend: "wrist bend", tilt: "wrist tilt", roll: "roll" }, o = e.slice(2).join(".");
@@ -10419,15 +10585,15 @@ function EE(t) {
     "held.both": "Both hands · holding"
   }[t] ?? t;
 }
-const $k = {
+const Fk = {
   leftEye: "eye.left",
   rightEye: "eye.right",
   leftBrow: "brow.left",
   rightBrow: "brow.right"
-}, Pk = { blush: 0, tears: 0, sweat: 0, pupil: 1, lid: 0, bulge: 0 }, zn = Object.fromEntries(
+}, Wk = { blush: 0, tears: 0, sweat: 0, pupil: 1, lid: 0, bulge: 0 }, zn = Object.fromEntries(
   Object.entries(xt).map(([t, e]) => [
     t,
-    { ...Object.fromEntries(Object.entries(e).map(([n, s]) => [$k[n] ?? n, s])), ...Pk }
+    { ...Object.fromEntries(Object.entries(e).map(([n, s]) => [Fk[n] ?? n, s])), ...Wk }
   ])
 );
 zn.crying.tears = 1;
@@ -10435,7 +10601,7 @@ zn.scared.sweat = 0.8;
 zn.scared.bulge = 0.4;
 zn.sleepy.lid = 0.5;
 zn.worried.sweat = 0.6;
-const ge = (t) => ({ ...zn.neutral, ...t }), og = {
+const ge = (t) => ({ ...zn.neutral, ...t }), dg = {
   ...zn,
   laughing: ge({ mouth: 0.75, smile: 1, mouthWidth: 1.25, "eye.left": 0, "eye.right": 0, "brow.left": 0.5, "brow.right": 0.5 }),
   afraid: ge({ mouth: 0.4, smile: -0.6, mouthWidth: 0.9, "eye.left": 1.3, "eye.right": 1.3, "brow.left": 0.6, "brow.right": 0.6, browTilt: 1, sweat: 1, pupil: 0.8, bulge: 0.5 }),
@@ -10450,7 +10616,7 @@ const ge = (t) => ({ ...zn.neutral, ...t }), og = {
   relieved: ge({ smile: 0.7, "eye.left": 0, "eye.right": 0, "brow.left": 0.4, "brow.right": 0.4, browTilt: 0.4 }),
   excited: ge({ mouth: 0.6, smile: 1, mouthWidth: 1.1, "eye.left": 1.4, "eye.right": 1.4, "brow.left": 0.9, "brow.right": 0.9, blush: 0.4, pupil: 1.3 })
 }, pe = (t) => t * Math.PI / 180;
-function ig([t, e, n], s) {
+function fg([t, e, n], s) {
   const r = Math.cos(s), o = Math.sin(s);
   return [t, e * r + n * o, -e * o + n * r];
 }
@@ -10470,15 +10636,15 @@ const Ve = (t, e) => [t[0] + e[0], t[1] + e[1], t[2] + e[2]], vo = (t, e) => t[0
   t * s[0][0] + e * s[1][0] + n * s[2][0],
   t * s[0][1] + e * s[1][1] + n * s[2][1],
   t * s[0][2] + e * s[1][2] + n * s[2][2]
-], w0 = (t, e) => [vo(t, e[0]), vo(t, e[1]), vo(t, e[2])];
-function Ik(t, e, n) {
+], T0 = (t, e) => [vo(t, e[0]), vo(t, e[1]), vo(t, e[2])];
+function Nk(t, e, n) {
   const s = Math.hypot(e, n);
   if (s < 1e-12) return t;
   const r = [-e / s, 0, n / s], o = Math.cos(s), i = Math.sin(s), a = [r[1] * t[2] - r[2] * t[1], r[2] * t[0] - r[0] * t[2], r[0] * t[1] - r[1] * t[0]], l = vo(r, t) * (1 - o);
   return [t[0] * o + a[0] * i + r[0] * l, t[1] * o + a[1] * i + r[1] * l, t[2] * o + a[2] * i + r[2] * l];
 }
-const ag = (t, e, n) => Tc.map((s) => ar(Ik(s, e, n), t));
-function k0(t, e = { swing: 0, spread: 0 }) {
+const ug = (t, e, n) => Tc.map((s) => ar(Nk(s, e, n), t));
+function E0(t, e = { swing: 0, spread: 0 }) {
   const n = Math.hypot(t[0], t[2]);
   if (n < 1e-12) return t[1] <= 0 ? { swing: 0, spread: 0 } : { swing: Math.PI, spread: 0 };
   const s = Math.atan2(n, -t[1]), r = { swing: s * t[2] / n, spread: s * t[0] / n }, o = s - 2 * Math.PI, i = { swing: o * t[2] / n, spread: o * t[0] / n }, a = (l) => Math.hypot(l.swing - e.swing, l.spread - e.spread);
@@ -10497,12 +10663,12 @@ function Hr(t, e, n) {
     let T = y;
     g.bones.forEach((A, P) => {
       const I = M[P] ?? { swing: 0, spread: 0 };
-      T = ag(T, pe(I.swing), pe(I.spread) * x), v.push(T);
+      T = ug(T, pe(I.swing), pe(I.spread) * x), v.push(T);
       const C = ee(ar(g.rest, T), pe(I.yaw ?? 0));
       S.push(Ve(S[P], jo(C, A.length * s * E)));
     }), i[g.id] = { joints3: S, frames: v };
   }
-  const a = i[t.head.on], l = t.headPose?.(e) ?? { yaw: 0, nod: 0, tilt: 0, sx: 1, sy: 1 }, c = a.frames[a.frames.length - 1], h = t.head.size / 2 * s, d = h * l.sx, f = h * l.sy, u = (g) => ar(ee(ig(Rr(g, -pe(l.tilt)), -pe(l.nod)), pe(l.yaw)), c), p = Ve(a.joints3[a.joints3.length - 1], u([0, f, 0]));
+  const a = i[t.head.on], l = t.headPose?.(e) ?? { yaw: 0, nod: 0, tilt: 0, sx: 1, sy: 1 }, c = a.frames[a.frames.length - 1], h = t.head.size / 2 * s, d = h * l.sx, f = h * l.sy, u = (g) => ar(ee(fg(Rr(g, -pe(l.tilt)), -pe(l.nod)), pe(l.yaw)), c), p = Ve(a.joints3[a.joints3.length - 1], u([0, f, 0]));
   return { height: s, root: o, chains: i, head: { center: p, rx: d, ry: f, toBody: u } };
 }
 function Ec(t, e, n) {
@@ -10622,7 +10788,7 @@ function fn(t, [e, n, s]) {
   ], l = Math.hypot(e, n, s) || 1, c = (r[2] * e + o[2] * n + i[2] * s) / l;
   return { point: { x: t.center.x + a[0], y: t.center.y - a[1] }, depth: t.depth + a[2], facing: c };
 }
-const Ur = (t) => t * 180 / Math.PI, v0 = (t) => t * Math.PI / 180, gn = (t, e) => [t[0] - e[0], t[1] - e[1], t[2] - e[2]], pa = (t, e) => t[0] * e[0] + t[1] * e[1] + t[2] * e[2], Ok = (t, e) => [t[1] * e[2] - t[2] * e[1], t[2] * e[0] - t[0] * e[2], t[0] * e[1] - t[1] * e[0]], cs = (t) => Math.hypot(t[0], t[1], t[2]), M0 = (t) => {
+const Ur = (t) => t * 180 / Math.PI, A0 = (t) => t * Math.PI / 180, gn = (t, e) => [t[0] - e[0], t[1] - e[1], t[2] - e[2]], pa = (t, e) => t[0] * e[0] + t[1] * e[1] + t[2] * e[2], Dk = (t, e) => [t[1] * e[2] - t[2] * e[1], t[2] * e[0] - t[0] * e[2], t[0] * e[1] - t[1] * e[0]], cs = (t) => Math.hypot(t[0], t[1], t[2]), $0 = (t) => {
   const e = cs(t) || 1;
   return [t[0] / e, t[1] / e, t[2] / e];
 };
@@ -10633,11 +10799,11 @@ function wr(t, e, n, s, r) {
   if (!t.withAngles) throw new Error(`reach: the ${t.id} plan cannot set angles`);
   const i = Ec(t, { ...e, turn: 0, roll: 0, lift: 0 }, { height: r.height, contact: "none" }), a = i.chains[n];
   if (cs(gn(s, a.joints3[2])) < r.height * 1e-12) return e;
-  const l = a.joints3[0], c = cs(gn(a.joints3[1], a.joints3[0])), h = cs(gn(a.joints3[2], a.joints3[1])), d = o.parent ? i.chains[o.parent].frames[Math.max(0, (o.at ?? i.chains[o.parent].joints3.length - 1) - 1)] : Tc, f = gn(s, l), u = t.angles(e, o), p = (L) => (u[L]?.yaw ?? 0) * Math.PI / 180, g = Math.min(c + h - 1e-6, Math.max(Math.abs(c - h) + 1e-6, cs(f))), m = M0(f), b = o.parent !== null, k = ee(ar(o.pole ?? (b ? [0, -0.35, -1] : [0, 0, 1]), d), p(0));
+  const l = a.joints3[0], c = cs(gn(a.joints3[1], a.joints3[0])), h = cs(gn(a.joints3[2], a.joints3[1])), d = o.parent ? i.chains[o.parent].frames[Math.max(0, (o.at ?? i.chains[o.parent].joints3.length - 1) - 1)] : Tc, f = gn(s, l), u = t.angles(e, o), p = (L) => (u[L]?.yaw ?? 0) * Math.PI / 180, g = Math.min(c + h - 1e-6, Math.max(Math.abs(c - h) + 1e-6, cs(f))), m = $0(f), b = o.parent !== null, k = ee(ar(o.pole ?? (b ? [0, -0.35, -1] : [0, 0, 1]), d), p(0));
   let y = gn(k, [m[0] * pa(k, m), m[1] * pa(k, m), m[2] * pa(k, m)]);
-  cs(y) < 1e-6 && (y = ee([1, 0, 0], p(0))), y = M0(y);
-  const w = (c * c + g * g - h * h) / (2 * c * g), x = Math.sqrt(Math.max(0, 1 - w * w)), E = [l[0] + m[0] * g, l[1] + m[1] * g, l[2] + m[2] * g], M = o.side ?? 1, S = (L) => ({ swing: v0(u[L]?.swing ?? 0), spread: v0(u[L]?.spread ?? 0) * M }), v = (L) => {
-    const Y = Ok(m, y), J = [
+  cs(y) < 1e-6 && (y = ee([1, 0, 0], p(0))), y = $0(y);
+  const w = (c * c + g * g - h * h) / (2 * c * g), x = Math.sqrt(Math.max(0, 1 - w * w)), E = [l[0] + m[0] * g, l[1] + m[1] * g, l[2] + m[2] * g], M = o.side ?? 1, S = (L) => ({ swing: A0(u[L]?.swing ?? 0), spread: A0(u[L]?.spread ?? 0) * M }), v = (L) => {
+    const Y = Dk(m, y), J = [
       y[0] * Math.cos(L) + Y[0] * Math.sin(L),
       y[1] * Math.cos(L) + Y[1] * Math.sin(L),
       y[2] * Math.cos(L) + Y[2] * Math.sin(L)
@@ -10645,7 +10811,7 @@ function wr(t, e, n, s, r) {
       l[0] + c * (w * m[0] + x * J[0]),
       l[1] + c * (w * m[1] + x * J[1]),
       l[2] + c * (w * m[2] + x * J[2])
-    ], V = k0(w0(ee(gn(tt, l), -p(0)), d), S(0)), H = ag(d, V.swing, V.spread), z = k0(w0(ee(gn(E, tt), -p(1)), H), S(1));
+    ], V = E0(T0(ee(gn(tt, l), -p(0)), d), S(0)), H = ug(d, V.swing, V.spread), z = E0(T0(ee(gn(E, tt), -p(1)), H), S(1));
     return { upper: V, lower: z };
   };
   let T = 0, A = v(T);
@@ -10663,11 +10829,11 @@ function wr(t, e, n, s, r) {
   ];
   return t.withAngles(e, o, C);
 }
-const gs = (t, e) => (t % e + e) % e, x0 = (t) => t * t * (3 - 2 * t), Ck = (t) => Object.fromEntries(
-  ["left", "right"].flatMap((e) => Object.entries(Et[t]).map(([n, s]) => [`hand.${e}.${n}`, s]))
+const gs = (t, e) => (t % e + e) % e, P0 = (t) => t * t * (3 - 2 * t), Bk = (t) => Object.fromEntries(
+  ["left", "right"].flatMap((e) => Object.entries(At[t]).map(([n, s]) => [`hand.${e}.${n}`, s]))
 );
 function ma(t, e = !1) {
-  const n = rg(), s = wr(n, lt, "arm.left", [0.015, 0.68, 0.2], { height: 1 }), r = wr(n, s, "arm.right", [-0.015, 0.68, 0.2], { height: 1 });
+  const n = hg(), s = wr(n, lt, "arm.left", [0.015, 0.68, 0.2], { height: 1 }), r = wr(n, s, "arm.right", [-0.015, 0.68, 0.2], { height: 1 });
   return Array.from({ length: 32 }, (o, i) => {
     const a = i / 4, l = Math.floor(a), c = a - l, h = l % 2 === 0, d = Math.sin(Math.PI * c), f = Math.max(0, ...t.map((p) => 1 - Math.min(gs(a - p, 8), gs(p - a, 8)) / 0.5)), u = {
       side: (h ? 1 : -1) * 5 * Math.sin(Math.PI * c),
@@ -10689,7 +10855,7 @@ function ma(t, e = !1) {
       "arm.left.bend": -35 * f,
       "arm.right.bend": -35 * f,
       smile: 0.9,
-      ...Ck(e ? "hold" : "spread")
+      ...Bk(e ? "hold" : "spread")
     };
     if (!e)
       for (const p of Object.keys(r)) p.startsWith("arm.") && (u[p] += (r[p] - u[p]) * f);
@@ -10701,28 +10867,28 @@ const Ps = {
   garbaThreeClap: { label: "Garba · three clap", bpm: 120, beats: 8, strikes: [1, 2, 3, 5, 6, 7], keys: ma([1, 2, 3, 5, 6, 7]) },
   dandiya: { label: "Dandiya · partner strikes", bpm: 120, beats: 8, strikes: [1, 3, 5, 7], keys: ma([1, 3, 5, 7], !0) }
 };
-function lg(t) {
+function gg(t) {
   const e = typeof t == "string" && Object.hasOwn(Ps, t) ? Ps[t] : typeof t == "string" ? void 0 : t;
   if (!e || !Number.isFinite(e.beats) || e.beats <= 0 || !Array.isArray(e.keys) || !e.keys.length || !Array.isArray(e.strikes) || !e.keys.every((n, s) => Number.isFinite(n.beat) && n.beat >= 0 && n.beat < e.beats && (s === 0 || n.beat > e.keys[s - 1].beat) && n.pose && Object.values(n.pose).every(Number.isFinite)) || !e.strikes.every((n) => Number.isFinite(n) && n >= 0 && n < e.beats)) throw new Error("humanDanceFrame: a dance with positive finite beats, ordered pose keys and strike beats within its loop is required");
   return e;
 }
 function Xo(t, e, n = lt) {
-  const s = lg(t);
+  const s = gg(t);
   if (!Number.isFinite(e)) throw new Error("humanDanceFrame: beat must be finite");
   const r = gs(e, s.beats);
   let o = s.keys.length - 1;
   for (let m = 0; m < s.keys.length; m++) s.keys[m].beat <= r && (o = m);
-  const i = s.keys[o], a = s.keys[(o + 1) % s.keys.length], l = i.beat > r ? i.beat - s.beats : i.beat, c = a.beat <= i.beat ? a.beat + s.beats : a.beat, h = x0((r - l) / (c - i.beat)), d = { ...lt, ...n };
+  const i = s.keys[o], a = s.keys[(o + 1) % s.keys.length], l = i.beat > r ? i.beat - s.beats : i.beat, c = a.beat <= i.beat ? a.beat + s.beats : a.beat, h = P0((r - l) / (c - i.beat)), d = { ...lt, ...n };
   for (const m of new Set(s.keys.flatMap((b) => Object.keys(b.pose)))) {
     if (m === "turn" || m === "roll") continue;
     const b = m.match(/^hand\.(?:left|right)\.(.+)$/)?.[1], k = n[m] ?? lt[m] ?? (b ? Ft[b] : void 0) ?? 0, y = i.pose[m] ?? k;
     d[m] = y + ((a.pose[m] ?? k) - y) * h;
   }
-  const f = Math.floor(e), u = e - f, p = u <= 0.6 ? 1 : 1 - x0((u - 0.6) / 0.4), g = Math.max(0, ...s.strikes.map((m) => 1 - Math.min(gs(r - m, s.beats), gs(m - r, s.beats)) / 0.25));
+  const f = Math.floor(e), u = e - f, p = u <= 0.6 ? 1 : 1 - P0((u - 0.6) / 0.4), g = Math.max(0, ...s.strikes.map((m) => 1 - Math.min(gs(r - m, s.beats), gs(m - r, s.beats)) / 0.25));
   return { pose: d, contact: { side: gs(f, 2) === 0 ? "left" : "right", start: f, weight: p }, strike: g };
 }
-function AE(t, e) {
-  const n = lg(e.style), s = e.bpm ?? n.bpm, r = e.beats ?? n.beats, o = e.samplesPerBeat ?? 16;
+function LE(t, e) {
+  const n = gg(e.style), s = e.bpm ?? n.bpm, r = e.beats ?? n.beats, o = e.samplesPerBeat ?? 16;
   if (![s, r, o].every((l) => Number.isFinite(l) && l > 0)) throw new Error("humanDanceTracks: bpm, beats and samplesPerBeat must be positive and finite");
   if (!Number.isFinite(e.start ?? 0)) throw new Error("humanDanceTracks: start must be finite");
   const i = Math.max(1, Math.ceil(r * o)), a = Array.from({ length: i + 1 }, (l, c) => ({ time: (e.start ?? 0) + r * c / i * 6e4 / s, pose: Xo(n, r * c / i, e.pose).pose }));
@@ -10739,22 +10905,22 @@ const Il = {
   rectangle: { height: 165, bust: 86, underbust: 76, waist: 76, hip: 89 },
   invertedTriangle: { height: 165, bust: 98, underbust: 86, waist: 78, hip: 90 },
   round: { height: 165, bust: 104, underbust: 92, waist: 98, hip: 104 }
-}, S0 = 0.72, T0 = 0.72, Ol = 0.68, _k = 0.33, ya = 0.2, E0 = 1.04, ba = 0.024, cg = 0.54, zs = 0.66, hg = 0.86, Vr = 0.18, Rk = 0.6, Hk = 0.02;
-function A0(t, e, n) {
-  const s = Math.round((e - t) / Hk);
+}, I0 = 0.72, O0 = 0.72, Ol = 0.68, zk = 0.33, ya = 0.2, C0 = 1.04, ba = 0.024, pg = 0.54, zs = 0.66, mg = 0.86, Vr = 0.18, qk = 0.6, Yk = 0.02;
+function _0(t, e, n) {
+  const s = Math.round((e - t) / Yk);
   return Array.from({ length: s + 1 }, (r, o) => {
     const i = t + (e - t) * o / s;
     return { at: i, width: n(i) };
   });
 }
-function Lk(t) {
+function jk(t) {
   if (t <= zs) {
-    const e = (zs - t) / (zs - cg);
+    const e = (zs - t) / (zs - pg);
     return Math.sqrt(Math.max(0, 1 - e * e));
   }
-  return (1 - (t - zs) / (hg - zs)) ** 1.6;
+  return (1 - (t - zs) / (mg - zs)) ** 1.6;
 }
-function Fk(t, e, n, s) {
+function Kk(t, e, n, s) {
   if (t <= Vr) return e + (n - e) * Math.sin(t / Vr * Math.PI / 2);
   const r = (t - Vr) / (0.4 - Vr);
   return n + (s - n) * (1 - Math.cos(r * Math.PI)) / 2;
@@ -10762,7 +10928,7 @@ function Fk(t, e, n, s) {
 function Mo(t, e) {
   return t / (Math.PI * Math.sqrt(2 * (1 + e * e)));
 }
-function dg(t) {
+function yg(t) {
   if (typeof t == "string") {
     if (!Object.prototype.hasOwnProperty.call(Il, t)) throw new Error(`body shape: unknown shape '${t}'`);
     t = Il[t];
@@ -10775,28 +10941,28 @@ function dg(t) {
     if (a / e < 0.25 || a / e > 1) throw new Error(`body shape: ${i} must be 0.25..1 of the height`);
   return { height: e, bust: n, underbust: o, waist: s, hip: r };
 }
-function Wk(t, e) {
-  const n = dg(t), s = (f) => f / n.height, r = Mo(s(n.hip), Ol), o = Mo(s(n.waist), T0), i = Mo(s(n.underbust), S0), a = r * Ol, l = o * T0, c = i * S0, h = s(n.bust - n.underbust) * _k, d = Math.min(0.25, Math.max(0, n.waist / n.hip - 0.8));
+function Xk(t, e) {
+  const n = yg(t), s = (f) => f / n.height, r = Mo(s(n.hip), Ol), o = Mo(s(n.waist), O0), i = Mo(s(n.underbust), I0), a = r * Ol, l = o * O0, c = i * I0, h = s(n.bust - n.underbust) * zk, d = Math.min(0.25, Math.max(0, n.waist / n.hip - 0.8));
   return {
     torso: [
       { at: 0, width: r },
       { at: 0.2, width: r * 0.97 },
       { at: 0.42, width: o },
       { at: 0.6, width: i },
-      { at: 0.72, width: Math.min(e, i * E0) },
-      { at: 0.86, width: Math.max(e, i * E0) },
+      { at: 0.72, width: Math.min(e, i * C0) },
+      { at: 0.86, width: Math.max(e, i * C0) },
       { at: 1, width: ba }
     ],
     torsoFront: [
       { at: 0, width: a * (1 - ya) * 0.8 },
       { at: 0.14, width: a * (1 - ya) },
       { at: 0.42, width: l * (1.05 + d) },
-      ...A0(cg, hg, (f) => c + h * Lk(f)),
+      ..._0(pg, mg, (f) => c + h * jk(f)),
       { at: 0.92, width: c * 0.9 },
       { at: 1, width: ba }
     ],
     torsoBack: [
-      ...A0(0, 0.4, (f) => Fk(f, a * Rk, a * (1 + ya), l * 0.95)),
+      ..._0(0, 0.4, (f) => Kk(f, a * qk, a * (1 + ya), l * 0.95)),
       { at: 0.6, width: c },
       { at: 0.8, width: c * 1.02 },
       { at: 0.9, width: c * 0.9 },
@@ -10805,12 +10971,12 @@ function Wk(t, e) {
     hipHalfWidth: r
   };
 }
-function fg(t) {
+function bg(t) {
   return t * 0.4;
 }
-function Nk(t) {
-  const e = dg(t), n = Mo(e.hip / e.height, Ol);
-  return Math.max(0.02, n - Math.max(0.042, fg(n)));
+function Gk(t) {
+  const e = yg(t), n = Mo(e.hip / e.height, Ol);
+  return Math.max(0.02, n - Math.max(0.042, bg(n)));
 }
 function ps(t, e, n, s) {
   if (!Number.isFinite(t) || t < n || t > s) throw new Error(`organic body: ${e} must be ${n}..${s}`);
@@ -10823,18 +10989,18 @@ function Un(t, e) {
     return { at: n.at, width: n.width };
   });
 }
-function Dk(t, e) {
+function Uk(t, e) {
   const n = Math.max(0.095, e.shoulderWidth + 0.025), s = Math.max(0.085, e.hipWidth + 0.032), r = t.shading ?? {}, o = r.light ?? [-0.8, -0.6];
   if (o.length !== 2 || !o.every(Number.isFinite) || Math.hypot(...o) === 0) throw new Error("organic body: light must be a finite nonzero 2D vector");
   if (r.mode !== void 0 && r.mode !== "none" && r.mode !== "cel") throw new Error("organic body: unknown shading mode");
-  const i = t.measurements !== void 0 ? Wk(t.measurements, n) : void 0, a = Un(t.torso ?? i?.torso ?? [
+  const i = t.measurements !== void 0 ? Xk(t.measurements, n) : void 0, a = Un(t.torso ?? i?.torso ?? [
     { at: 0, width: s },
     { at: 0.2, width: s },
     { at: 0.42, width: s * 0.72 },
     { at: 0.68, width: n * 0.9 },
     { at: 0.86, width: n },
     { at: 1, width: 0.024 }
-  ], "torso"), l = ps(t.depth ?? 0.55, "depth", 0.2, 1), c = (d) => d.map((f) => ({ at: f.at, width: Math.max(1e-3, f.width * l) })), h = i ? Math.max(1, fg(i.hipHalfWidth) / 0.042) : 1;
+  ], "torso"), l = ps(t.depth ?? 0.55, "depth", 0.2, 1), c = (d) => d.map((f) => ({ at: f.at, width: Math.max(1e-3, f.width * l) })), h = i ? Math.max(1, bg(i.hipHalfWidth) / 0.042) : 1;
   return {
     torso: a,
     torsoFront: Un(t.torsoFront ?? i?.torsoFront ?? c(a), "torsoFront"),
@@ -10872,7 +11038,7 @@ function xo(t, e) {
   const r = t[s - 1], o = t[s], i = (n - r.at) / (o.at - r.at);
   return r.width + (o.width - r.width) * i * i * (3 - 2 * i);
 }
-const $0 = 8, Bk = (t, e, n) => ({ x: t.x + (e.x - t.x) * n, y: t.y + (e.y - t.y) * n }), yn = (t, e) => {
+const R0 = 8, Vk = (t, e, n) => ({ x: t.x + (e.x - t.x) * n, y: t.y + (e.y - t.y) * n }), yn = (t, e) => {
   const n = Math.hypot(e.x - t.x, e.y - t.y) || 1;
   return { x: (e.x - t.x) / n, y: (e.y - t.y) / n };
 }, lr = (t, e, n) => ({ x: t.x + e.x * n, y: t.y + e.y * n });
@@ -10912,8 +11078,8 @@ function Zr(t, e, n = 1) {
   for (const l of s) i(l.left, l.at);
   const a = (l, c, h) => {
     const d = { x: -c.y, y: c.x }, { left: f, right: u } = e(l.at), p = lr(l.center, d, (f - u) / 2), g = (f + u) / 2;
-    for (let m = 1; m < $0; m++) {
-      const b = m * Math.PI / $0, k = (h ? 1 : -1) * Math.cos(b), y = (h ? 1 : -n) * Math.sin(b);
+    for (let m = 1; m < R0; m++) {
+      const b = m * Math.PI / R0, k = (h ? 1 : -1) * Math.cos(b), y = (h ? 1 : -n) * Math.sin(b);
       i({
         x: p.x + g * (d.x * k + c.x * y),
         y: p.y + g * (d.y * k + c.y * y)
@@ -10924,18 +11090,18 @@ function Zr(t, e, n = 1) {
   for (const l of [...s].reverse()) i(l.right, l.at);
   return a(s[0], yn(t[0], t[Math.min(1, t.length - 1)]), !1), { outline: r, samples: s, positions: o };
 }
-function zk(t, e, n, s) {
+function Jk(t, e, n, s) {
   const r = Math.sqrt(Math.max(0, 1 - n * n));
   return (o) => {
     const i = xo(t.torso, o) * e * n, a = Math.hypot(i, xo(t.torsoFront, o) * e * r), l = Math.hypot(i, xo(t.torsoBack, o) * e * r);
     return s ? { left: a, right: l } : { left: l, right: a };
   };
 }
-function qk(t, e, n) {
+function Zk(t, e, n) {
   const s = {}, r = e.height, o = e.chains.spine;
   if (o?.length >= 2) {
-    const i = e.points["shoulder.left"], a = e.points["shoulder.right"], l = n.chains.find((u) => u.id === "arm.left")?.offset?.[0] ?? 0.07, c = Math.max(1e-6, Math.abs(l) * r * 2), h = i && a ? Math.min(1, Math.hypot(i.x - a.x, i.y - a.y) / c) : Math.abs(Math.cos(e.turn * Math.PI / 2)), d = Math.sin(e.turn * Math.PI / 2) >= 0, f = [Bk(o[0], o[1], -0.16), ...o.slice(1)];
-    s.spine = Zr(Jr(f), zk(t, r, h, d), 0.25);
+    const i = e.points["shoulder.left"], a = e.points["shoulder.right"], l = n.chains.find((u) => u.id === "arm.left")?.offset?.[0] ?? 0.07, c = Math.max(1e-6, Math.abs(l) * r * 2), h = i && a ? Math.min(1, Math.hypot(i.x - a.x, i.y - a.y) / c) : Math.abs(Math.cos(e.turn * Math.PI / 2)), d = Math.sin(e.turn * Math.PI / 2) >= 0, f = [Vk(o[0], o[1], -0.16), ...o.slice(1)];
+    s.spine = Zr(Jr(f), Jk(t, r, h, d), 0.25);
   }
   e.chains.neck?.length >= 2 && (s.neck = Zr(Jr(e.chains.neck), wa(t.neck, r)));
   for (const i of ["left", "right"])
@@ -10945,7 +11111,7 @@ function qk(t, e, n) {
     }
   return s;
 }
-function ug(t, e) {
+function wg(t, e) {
   let n = !1;
   for (let s = 0, r = e.length - 1; s < e.length; r = s++) {
     const o = e[s], i = e[r];
@@ -10967,22 +11133,22 @@ function ka(t, e, n, s = 0) {
   }
   return i;
 }
-function P0(t, e) {
+function H0(t, e) {
   t.beginPath(), t.moveTo(e[0].x, e[0].y);
   for (const n of e.slice(1)) t.lineTo(n.x, n.y);
   t.closePath();
 }
-function Yk(t, e, n) {
+function Qk(t, e, n) {
   const s = n.shading;
   if (s.mode === "none" || n.fill === "none") return;
   const r = Math.hypot(...s.light), o = { x: s.light[0] / r, y: s.light[1] / r }, i = t.globalAlpha;
-  t.save(), P0(t, e.outline), t.clip();
+  t.save(), H0(t, e.outline), t.clip();
   for (const a of ["left", "right"]) {
     const l = e.samples.map((h) => h[a]), c = e.samples.map((h) => {
       const d = h[a], f = h.center, u = d.x - f.x, p = d.y - f.y, g = (u * o.x + p * o.y) / (Math.hypot(u, p) || 1), m = Math.max(0, -g) * 0.44;
       return { x: d.x + (f.x - d.x) * m, y: d.y + (f.y - d.y) * m };
     });
-    if (P0(t, [...l, ...c.reverse()]), t.fillStyle = s.shadow, t.globalAlpha = i * s.opacity, t.fill(), s.highlight > 0) {
+    if (H0(t, [...l, ...c.reverse()]), t.fillStyle = s.shadow, t.globalAlpha = i * s.opacity, t.fill(), s.highlight > 0) {
       const h = e.samples.map((u) => {
         const p = u[a], g = u.center;
         return { x: p.x + (g.x - p.x) * 0.2, y: p.y + (g.y - p.y) * 0.2 };
@@ -10996,8 +11162,8 @@ function Yk(t, e, n) {
   }
   t.restore();
 }
-function jk(t, e, n, s) {
-  const r = s.bodyContours, o = (i) => r[i] && ug(t, r[i].outline);
+function t5(t, e, n, s) {
+  const r = s.bodyContours, o = (i) => r[i] && wg(t, r[i].outline);
   if (n.startsWith("arm.")) return e < 0.2 && o("spine");
   if (n.startsWith("leg.")) return e < 0.2 && o("spine") || e > 0.85 && o(n.replace("leg.", "foot."));
   if (n.startsWith("foot.")) return e < 0.25 && o(n.replace("foot.", "leg."));
@@ -11014,37 +11180,37 @@ function jk(t, e, n, s) {
   }
   return !1;
 }
-function Kk(t) {
+function e5(t) {
   let e = 0;
   return t.forEach((n, s) => {
     const r = t[(s + 1) % t.length];
     e += n.x * r.y - r.x * n.y;
   }), e > 0 ? -1 : 1;
 }
-function I0(t, e, n, s, r) {
+function L0(t, e, n, s, r) {
   const o = s.bodyContours?.[r];
   if (!o) return !1;
-  if (n.fill === "none" && (e = _r(t, e)), e.shape(o.outline, n.fill === "none" ? null : n.fill, 0), e.look === "clean" && Yk(t, o, n), (e.look !== "silhouette" || n.fill === "none") && s.lineWidth > 0) {
-    const i = Kk(o.outline);
+  if (n.fill === "none" && (e = _r(t, e)), e.shape(o.outline, n.fill === "none" ? null : n.fill, 0), e.look === "clean" && Qk(t, o, n), (e.look !== "silhouette" || n.fill === "none") && s.lineWidth > 0) {
+    const i = e5(o.outline);
     let a = [];
     for (let l = 0; l <= o.outline.length; l++) {
       const c = l % o.outline.length, h = o.outline[c], d = o.outline[(c + 1) % o.outline.length], f = { x: (h.x + d.x) / 2, y: (h.y + d.y) / 2 };
-      r.startsWith("arm.") && o.positions[c] === 1 || jk(f, o.positions[c], r, s) ? (a.length >= 2 && e.line(a, s.lineWidth, i), a = []) : (a.length === 0 && a.push(h), a.push(d));
+      r.startsWith("arm.") && o.positions[c] === 1 || t5(f, o.positions[c], r, s) ? (a.length >= 2 && e.line(a, s.lineWidth, i), a = []) : (a.length === 0 && a.push(h), a.push(d));
     }
     a.length >= 2 && e.line(a, s.lineWidth, i);
   }
   return !0;
 }
-function gg(t) {
+function kg(t) {
   return [[0.01, -0.12, 0.8], [0, -0.25, 0.98], [-0.04, -0.31, 0.8]].map((e) => fn(t, e).point);
 }
-function pg(t, e) {
-  const n = e.shape === "angular" ? Xk(t, e) : e.projection === "volume" ? Gk(t) : Do(t.center.x, t.center.y, t.rx, t.ry, t.angle);
+function vg(t, e) {
+  const n = e.shape === "angular" ? n5(t, e) : e.projection === "volume" ? s5(t) : Do(t.center.x, t.center.y, t.rx, t.ry, t.angle);
   if (e.projection !== "volume" || !e.nose) return n;
   const s = Math.cos(t.angle), r = Math.sin(t.angle), o = (d) => ({
     x: ((d.x - t.center.x) * s + (d.y - t.center.y) * r) / t.rx,
     y: ((d.x - t.center.x) * r - (d.y - t.center.y) * s) / t.ry
-  }), i = o(gg(t)[1]), a = Math.sign(i.x), l = i.y, c = n.flatMap((d, f) => {
+  }), i = o(kg(t)[1]), a = Math.sign(i.x), l = i.y, c = n.flatMap((d, f) => {
     const u = o(d), p = o(n[(f + 1) % n.length]);
     if (u.y > l == p.y > l) return [];
     const g = (l - u.y) / (p.y - u.y);
@@ -11060,22 +11226,22 @@ function pg(t, e) {
     });
   });
 }
-function Xk(t, e) {
+function n5(t, e) {
   const n = Math.min(0.95, Math.max(0.55, e.jawWidth ?? 0.74)), s = Math.min(0.35, Math.max(0.03, e.chinWidth ?? 0.14)), r = [[-1, 0], [-0.92, s], [-0.5, n], [-0.12, Math.sqrt(1 - 0.12 ** 2)]];
   for (let o = 0; o <= 12; o++) {
     const i = o * Math.PI / 24;
     r.push([Math.sin(i), Math.cos(i)]);
   }
-  return mg(t, r, e.jawRoundness ?? 0, e.projection === "volume");
+  return Mg(t, r, e.jawRoundness ?? 0, e.projection === "volume");
 }
-function Gk(t) {
+function s5(t) {
   const e = Array.from({ length: 41 }, (n, s) => {
     const r = -Math.PI / 2 + s * Math.PI / 40;
     return [Math.sin(r), Math.cos(r)];
   });
-  return mg(t, e, 0, !0);
+  return Mg(t, e, 0, !0);
 }
-function mg(t, e, n, s) {
+function Mg(t, e, n, s) {
   const r = [];
   for (const [a, l] of e)
     for (let c = 0; c < 40; c++) {
@@ -11106,24 +11272,24 @@ function $c(t) {
   };
   return [...s(e), ...s([...e].reverse())];
 }
-const yg = 0.34, Gt = 0.12, qt = -0.4, vt = (t, e, n) => t[e] ?? n, bg = (t, e) => Math.max(0, t) * (1 - Math.min(1, Math.max(0, e))), Uk = 0.45, Vk = 0.35, Jk = 0.7, O0 = 0.78;
+const xg = 0.34, Gt = 0.12, qt = -0.4, vt = (t, e, n) => t[e] ?? n, Sg = (t, e) => Math.max(0, t) * (1 - Math.min(1, Math.max(0, e))), r5 = 0.45, o5 = 0.35, i5 = 0.7, F0 = 0.78;
 function wt(t, e, n, s = "cartoon") {
   const r = (u) => Math.sqrt(Math.max(0, 1 - u.x * u.x - u.y * u.y));
   let o = fn(t, [n.x, n.y, r(n)]).facing;
   const i = t.axes[2];
   s === "volume" && n.x * i[0] > 0 && (o = Math.max(o, i[2]));
-  const a = Math.atan2(i[0], i[2]), l = Math.cos(a), c = Math.max(Vk, l), h = Math.max(Jk, l), d = Math.cos(t.angle), f = Math.sin(t.angle);
+  const a = Math.atan2(i[0], i[2]), l = Math.cos(a), c = Math.max(o5, l), h = Math.max(i5, l), d = Math.cos(t.angle), f = Math.sin(t.angle);
   if (s === "volume") {
-    const u = fn(t, [n.x, n.y, r(n) * O0]).point, p = Math.abs(n.x) > 0.1 ? Math.min(1, Math.max(0, o) / 0.25) : 1, g = Math.max(n.x * i[0] > 0 ? 0.2 : 0.5, l);
+    const u = fn(t, [n.x, n.y, r(n) * F0]).point, p = Math.abs(n.x) > 0.1 ? Math.min(1, Math.max(0, o) / 0.25) : 1, g = Math.max(n.x * i[0] > 0 ? 0.2 : 0.5, l);
     return { facing: o, points: e.map((m) => {
-      const b = (m.x - n.x) * g * t.rx * p, k = (m.y - n.y + i[1] * (r(m) - r(n)) * O0) * t.ry * p;
+      const b = (m.x - n.x) * g * t.rx * p, k = (m.y - n.y + i[1] * (r(m) - r(n)) * F0) * t.ry * p;
       return { x: u.x + b * d + k * f, y: u.y + b * f - k * d };
     }) };
   }
   return {
     facing: o,
     points: e.map((u) => {
-      const p = Uk * Math.sin(a) + n.x * c + (u.x - n.x) * h, g = u.y + i[1] * r(u), m = p * t.rx, b = g * t.ry;
+      const p = r5 * Math.sin(a) + n.x * c + (u.x - n.x) * h, g = u.y + i[1] * r(u), m = p * t.rx, b = g * t.ry;
       return { x: t.center.x + m * d + b * f, y: t.center.y + m * f - b * d };
     })
   };
@@ -11137,25 +11303,25 @@ const de = (t, e, n, s = 12) => Array.from({ length: s + 1 }, (r, o) => {
 }, ce = (t, e, n, s, r = 16) => Array.from({ length: r }, (o, i) => {
   const a = Math.PI * 2 * i / r;
   return { x: t + Math.cos(a) * n, y: e + Math.sin(a) * s };
-}), Le = 0.05, Zk = 0.3, Qk = "#e06b7d";
-function t5(t, e, n, s, r = {}, o) {
+}), Le = 0.05, a5 = 0.3, l5 = "#e06b7d";
+function c5(t, e, n, s, r = {}, o) {
   const i = Math.max(1, Math.min(s * 0.6, 0.14 * e.rx)), a = (I, C) => wt(e, I, C, r.projection).points, l = (I, C) => wt(e, [], { x: I, y: C }, r.projection).facing, c = vt(n, "smile", 0), h = vt(n, "blink", 0), d = vt(n, "lookX", 0), f = vt(n, "lookY", 0), u = vt(n, "browTilt", 0), p = Math.max(0.2, vt(n, "pupil", 1)), g = Math.min(1, Math.max(0, vt(n, "lid", 0))), m = Math.min(1, Math.max(0, vt(n, "bulge", 0))), b = t.look === "illustrated";
-  b && o && i5(o, e, r.projection);
+  b && o && p5(o, e, r.projection);
   for (const I of [1, -1]) {
     const C = I === 1 ? "left" : "right";
     if (r.style === "oval") {
       const K = Mi(r);
-      l(K.x * I, K.y) >= Le && r5(t, e, I, n, r);
+      l(K.x * I, K.y) >= Le && u5(t, e, I, n, r);
       continue;
     }
-    const L = yg * I;
+    const L = xg * I;
     if (l(L, Gt) < Le) continue;
-    const Y = { x: L, y: Gt }, J = bg(vt(n, `eye.${C}`, 1), h);
+    const Y = { x: L, y: Gt }, J = Sg(vt(n, `eye.${C}`, 1), h);
     if (J < 0.2 || r.style === "anime" && g >= 0.98) {
       const K = c > 0.5 ? 0.12 : -0.06;
       t.line(a(de({ x: L - 0.12, y: Gt }, { x: L, y: Gt + K }, { x: L + 0.12, y: Gt }), Y), i);
     } else if (r.style === "anime")
-      e5(t, e, Y, I, J, g, m, p, d, f, i, r, o);
+      h5(t, e, Y, I, J, g, m, p, d, f, i, r, o);
     else {
       const K = J > 1.2 || m > 0.02, _ = 0.13 * Math.max(J, 1) * (1 + m * 0.7);
       K && t.shape(a(ce(L, Gt, _ * 0.85, _), Y), "#ffffff", i, !0);
@@ -11172,13 +11338,13 @@ function t5(t, e, n, s, r = {}, o) {
     const tt = Gt + (r.style === "anime" ? 0.38 : 0.3) + vt(n, `brow.${C}`, 0) * 0.14 + Math.max(0, J - 1) * 0.12, V = { x: L + I * 0.13, y: tt }, H = { x: L - I * 0.13, y: tt + u * 0.1 }, z = b ? 0.035 : 0;
     t.line(a([V, { x: (V.x + H.x) / 2, y: (V.y + H.y) / 2 + z }, H], { x: L, y: tt }), i * (b ? 2.2 : 1));
   }
-  r.style === "oval" && r.shades && s5(t, e, r), l5(t, e, n, i, r.projection), a5(t, e, r.ageLines ?? 0, i, r.projection);
+  r.style === "oval" && r.shades && f5(t, e, r), y5(t, e, n, i, r.projection), m5(t, e, r.ageLines ?? 0, i, r.projection);
   const k = { x: 0, y: qt };
   if (l(0, qt) < -Le) return;
-  r.nose && l(0, Gt - 0.15) >= Le && (r.projection === "volume" ? t.line(gg(e), i) : t.line(a([{ x: 0.01, y: Gt - 0.1 }, { x: 0.03, y: qt + 0.2 }, { x: -0.05, y: qt + 0.17 }], { x: 0, y: qt + 0.22 }), i));
+  r.nose && l(0, Gt - 0.15) >= Le && (r.projection === "volume" ? t.line(kg(e), i) : t.line(a([{ x: 0.01, y: Gt - 0.1 }, { x: 0.03, y: qt + 0.2 }, { x: -0.05, y: qt + 0.17 }], { x: 0, y: qt + 0.22 }), i));
   const y = 0.25 * Math.max(0.3, vt(n, "mouthWidth", 1)), w = Math.min(1, Math.max(0, vt(n, "mouth", 0)));
   if (w <= 0.05) {
-    b && o5(t, y, c, a), t.line(a(de({ x: -y, y: qt }, { x: 0, y: qt - c * 0.25 }, { x: y, y: qt }), k), i);
+    b && g5(t, y, c, a), t.line(a(de({ x: -y, y: qt }, { x: 0, y: qt - c * 0.25 }, { x: y, y: qt }), k), i);
     return;
   }
   const x = 0.3 * w;
@@ -11195,11 +11361,11 @@ function t5(t, e, n, s, r = {}, o) {
     const C = (L) => x * Math.sqrt(Math.max(0, 1 - (L / I) ** 2));
     M = (L) => qt + C(L), S = (L) => qt - C(L), v = 0.5;
   }
-  if (t.shape(a(E, k), t.ink, 0, !0), w < Zk) return;
+  if (t.shape(a(E, k), t.ink, 0, !0), w < a5) return;
   const T = M(0) - S(0), A = y * v, P = (I, C, L = 8) => Array.from({ length: L + 1 }, (Y, J) => I + (C - I) * J / L);
   if (r.tongue) {
     const I = A * 0.55, C = P(I, -I).map((Y) => ({ x: Y, y: S(Y) })), L = de({ x: -I, y: S(-I) }, { x: 0, y: S(0) + T * 0.8 }, { x: I, y: S(I) }, 8);
-    t.shape(a([...C, ...L.slice(1, -1)], k), Qk, 0, !0);
+    t.shape(a([...C, ...L.slice(1, -1)], k), l5, 0, !0);
   }
   if (r.teeth) {
     const I = Math.min(0.06, T * 0.4), C = P(-A, A).map((Y) => ({ x: Y, y: M(Y) })), L = C.map(({ x: Y, y: J }) => ({ x: Y * 0.92, y: J - I })).reverse();
@@ -11210,7 +11376,7 @@ function t5(t, e, n, s, r = {}, o) {
     }
   }
 }
-function e5(t, e, n, s, r, o, i, a, l, c, h, d, f) {
+function h5(t, e, n, s, r, o, i, a, l, c, h, d, f) {
   const { x: u, y: p } = n, g = Math.min(1.2, Math.max(0.5, d.eyeScale ?? 1)), m = Math.min(1.2, Math.max(0.45, d.eyeAspect ?? 1)), b = 0.21 * g * (1 + i * 0.15), k = 0.25 * g * m * Math.min(r, 1.6) * (1 - o) * (1 + i * 0.3), y = { x: u - b, y: p }, w = { x: u + b, y: p }, x = { x: u, y: p + k * 1.9 }, E = { x: u, y: p - k * 1.35 }, M = de(y, x, w), S = de(w, E, y), v = (V) => wt(e, V, n, d.projection).points, T = (V) => V.map((H) => {
     const z = Math.min(w.x, Math.max(y.x, H.x));
     return { x: z, y: Math.min(cr(y, x, w, z), Math.max(cr(w, E, y, z), H.y)) };
@@ -11218,7 +11384,7 @@ function e5(t, e, n, s, r, o, i, a, l, c, h, d, f) {
   t.shape(v([...M, ...S.slice(1, -1)]), "#ffffff", h * 0.5, !0);
   const A = u + Math.max(-1, Math.min(1, l)) * 0.07 * g, P = p - Math.max(-1, Math.min(1, c)) * 0.055 * g, I = 0.115 * g, C = 0.185 * g;
   t.shape(v(T(ce(A, P, I, C, 24))), d.iris ?? "#4b7fce", h * 0.4, !0), t.shape(v(T(ce(A, P - 0.075 * g, I * 0.7, C * 0.35))), "rgba(255,255,255,0.25)", 0, !0);
-  const L = t.look === "illustrated", Y = L ? _u(d.iris ?? "#4b7fce")?.highlight : void 0;
+  const L = t.look === "illustrated", Y = L ? Nu(d.iris ?? "#4b7fce")?.highlight : void 0;
   Y && t.shape(v(T(ce(A, P - C * 0.5, I * 0.7, C * 0.32))), Y, 0, !0);
   const J = Math.min(0.085, 0.042 * a) * g, tt = T(ce(A, P, J, J * 1.35));
   if (t.shape(v(tt), t.ink, 0, !0), d.inPupil && f) {
@@ -11244,22 +11410,22 @@ function Mi(t = {}) {
   const e = Math.min(1.2, Math.max(0.5, t.eyeScale ?? 1)), n = Math.min(1.2, Math.max(0.45, t.eyeAspect ?? 1));
   return { x: Qr.x * e, y: Qr.y, rx: Qr.rx * e, ry: Qr.ry * e * n };
 }
-const Pc = { rx: 0.37, ry: 0.33 }, C0 = (t, e, n, s, r = 10) => Array.from({ length: r }, (o, i) => {
+const Pc = { rx: 0.37, ry: 0.33 }, W0 = (t, e, n, s, r = 10) => Array.from({ length: r }, (o, i) => {
   const a = (i + 1) / r, l = 1 - a;
   return { x: l * l * l * t.x + 3 * l * l * a * e.x + 3 * l * a * a * n.x + a * a * a * s.x, y: l * l * l * t.y + 3 * l * l * a * e.y + 3 * l * a * a * n.y + a * a * a * s.y };
 });
-function n5(t, e, n, s, r, o) {
+function d5(t, e, n, s, r, o) {
   const { rx: i, ry: a } = Pc, l = (f, u) => ({ x: n + r * f, y: s - u }), c = l(-i, -a * 0.55), h = [
     c,
     ...de(c, l(0, -a * 0.8), l(i, -a * 0.6), 8).slice(1),
-    ...C0(l(i, -a * 0.6), l(i * 1.08, a * 0.2), l(i * 0.75, a * 1.05), l(0, a)),
-    ...C0(l(0, a), l(-i * 0.8, a * 0.95), l(-i * 1.1, a * 0.1), c)
+    ...W0(l(i, -a * 0.6), l(i * 1.08, a * 0.2), l(i * 0.75, a * 1.05), l(0, a)),
+    ...W0(l(0, a), l(-i * 0.8, a * 0.95), l(-i * 1.1, a * 0.1), c)
   ];
   t.shape(e(h), "#161c27", o * 1.3, !0), t.shape(e(h.filter((f) => f.y <= s - a * 0.15)), "rgba(80, 96, 122, 0.45)", 0, !0);
   const d = 0.035;
   t.shape(e([l(-i * 0.55 - d, a * 0.5), l(-i * 0.55 + d, a * 0.5), l(i * 0.05 + d, -a * 0.45), l(i * 0.05 - d, -a * 0.45)]), "rgba(255, 255, 255, 0.55)", 0, !0);
 }
-function s5(t, e, n) {
+function f5(t, e, n) {
   const s = Math.max(1, 0.06 * e.rx), r = Mi(n), o = r.y + 0.12, i = (a) => wt(e, [], { x: a, y: o }, n.projection).facing >= Le;
   i(-0.1) && i(0.1) && t.line(wt(e, de({ x: -0.1, y: o }, { x: 0, y: o + 0.06 }, { x: 0.1, y: o }), { x: 0, y: o }, n.projection).points, s);
   for (const a of [1, -1]) {
@@ -11269,10 +11435,10 @@ function s5(t, e, n) {
     t.line([c, fn(e, [a * 0.98, o, -0.1]).point], s * 0.9);
   }
 }
-function r5(t, e, n, s, r) {
-  const o = n === 1 ? "left" : "right", i = Mi(r), { x: a, y: l } = { x: i.x * n, y: i.y }, c = { x: a, y: l }, h = (v) => wt(e, v, c, r.projection).points, d = Math.max(1, 0.055 * e.rx), f = Math.max(1.5, 0.095 * e.rx), u = Math.min(1, Math.max(0, vt(s, "blink", 0))), p = Math.max(0, vt(s, `eye.${o}`, 1)), g = bg(p, u), m = Math.min(1, Math.max(0, vt(s, "bulge", 0))), b = 1 + 0.12 * Math.min(1, Math.max(0, p - 1)) + 0.25 * m, k = i.rx * b, y = i.ry * b, w = vt(s, "smile", 0);
+function u5(t, e, n, s, r) {
+  const o = n === 1 ? "left" : "right", i = Mi(r), { x: a, y: l } = { x: i.x * n, y: i.y }, c = { x: a, y: l }, h = (v) => wt(e, v, c, r.projection).points, d = Math.max(1, 0.055 * e.rx), f = Math.max(1.5, 0.095 * e.rx), u = Math.min(1, Math.max(0, vt(s, "blink", 0))), p = Math.max(0, vt(s, `eye.${o}`, 1)), g = Sg(p, u), m = Math.min(1, Math.max(0, vt(s, "bulge", 0))), b = 1 + 0.12 * Math.min(1, Math.max(0, p - 1)) + 0.25 * m, k = i.rx * b, y = i.ry * b, w = vt(s, "smile", 0);
   if (r.shades)
-    n5(t, h, a, l, n, d);
+    d5(t, h, a, l, n, d);
   else if (g < 0.2) {
     const v = w > 0.5 ? 0.14 : -0.08;
     t.line(h(de({ x: a - k * 0.85, y: l }, { x: a, y: l + v }, { x: a + k * 0.85, y: l })), d * 1.4);
@@ -11291,11 +11457,11 @@ function r5(t, e, n, s, r) {
   const x = l + (r.shades ? Pc.ry + 0.1 : y + 0.12) + 0.08 * vt(s, `brow.${o}`, 0), E = vt(s, "browTilt", 0) * 0.06, M = { x: a + n * k * 1, y: x }, S = { x: a - n * k * 0.8, y: x + E };
   t.line(wt(e, [S, M], { x: a, y: x }, r.projection).points, f);
 }
-function o5(t, e, n, s) {
+function g5(t, e, n, s) {
   const r = qt - n * 0.125, o = e * 0.5, i = 0.045, a = ce(0, r - i * 0.9, o, i, 24);
   t.shape(s(a, { x: 0, y: qt - 0.08 }), "rgba(165, 55, 70, 0.2)", 0, !0);
 }
-function i5(t, e, n) {
+function p5(t, e, n) {
   for (const s of [1, -1]) {
     const r = { x: 0.48 * s, y: -0.2 }, o = wt(e, [r], r, n);
     if (o.facing < Le) continue;
@@ -11303,7 +11469,7 @@ function i5(t, e, n) {
     l.addColorStop(0, "rgba(225, 95, 95, 0.2)"), l.addColorStop(1, "rgba(225, 95, 95, 0)"), t.fillStyle = l, t.beginPath(), t.arc(i.x, i.y, a, 0, Math.PI * 2), t.fill();
   }
 }
-function a5(t, e, n, s, r) {
+function m5(t, e, n, s, r) {
   const o = Math.min(1, Math.max(0, n));
   if (!(o <= 0))
     for (const i of [-1, 1]) {
@@ -11317,11 +11483,11 @@ function a5(t, e, n, s, r) {
       t.line(wt(e, c, l, r).points, s * 0.35 * o);
     }
 }
-const _0 = "#8fd0f5", R0 = (t, e, n) => Array.from({ length: 18 }, (s, r) => {
+const N0 = "#8fd0f5", D0 = (t, e, n) => Array.from({ length: 18 }, (s, r) => {
   const o = Math.PI * 2 * r / 18, i = Math.sin(o / 2);
   return { x: t + Math.sin(o) * n * i, y: e - n * 0.9 + Math.cos(o) * n * 1.6 * (0.55 + 0.45 * i) - n * 0.4 };
 });
-function l5(t, e, n, s, r) {
+function y5(t, e, n, s, r) {
   const o = Math.min(1, Math.max(0, vt(n, "blush", 0))), i = Math.min(1, Math.max(0, vt(n, "tears", 0))), a = Math.min(1, Math.max(0, vt(n, "sweat", 0)));
   if (!(o + i + a <= 0.01)) {
     for (const l of [1, -1]) {
@@ -11334,10 +11500,10 @@ function l5(t, e, n, s, r) {
             t.line(wt(e, p, c, r).points, s * 0.3);
           }
       }
-      const d = { x: yg * l, y: Gt };
+      const d = { x: xg * l, y: Gt };
       if (i > 0.01 && wt(e, [], d, r).facing >= Le) {
         const f = 0.05 + 0.04 * i, u = { x: d.x + 0.06 * l, y: Gt - 0.2 - 0.12 * i };
-        if (t.shape(wt(e, R0(u.x, u.y, f), u, r).points, _0, s * 0.35), i > 0.6) {
+        if (t.shape(wt(e, D0(u.x, u.y, f), u, r).points, N0, s * 0.35), i > 0.6) {
           const p = [{ x: d.x + 0.05 * l, y: Gt - 0.1 }, { x: u.x, y: u.y + f * 0.8 }];
           t.line(wt(e, p, u, r).points, s * 0.3);
         }
@@ -11345,16 +11511,16 @@ function l5(t, e, n, s, r) {
     }
     if (a > 0.01) {
       const l = { x: 0.64, y: 0.42 };
-      wt(e, [], l, r).facing >= Le && t.shape(wt(e, R0(l.x, l.y, 0.05 + 0.05 * a), l, r).points, _0, s * 0.35);
+      wt(e, [], l, r).facing >= Le && t.shape(wt(e, D0(l.x, l.y, 0.05 + 0.05 * a), l, r).points, N0, s * 0.35);
     }
   }
 }
-const c5 = 15;
+const b5 = 15;
 function Ne(t, e) {
   const n = Math.sqrt(Math.max(0, 1 - e * e));
   return [n * Math.sin(t), e, n * Math.cos(t)];
 }
-const h5 = ([t, e, n]) => {
+const w5 = ([t, e, n]) => {
   const s = Math.hypot(t, e, n) || 1;
   return [t / s, e / s, n / s];
 };
@@ -11370,7 +11536,7 @@ function Go(t, e) {
   return n > Math.PI ? Math.PI * 2 - n : n;
 }
 function xi(t, e, n = 64) {
-  const s = e.top ?? 1, r = e.bottom ?? -1, o = Math.max(8, Math.ceil((s - r) * c5)), i = (p) => Math.min(s, Math.max(r, s - (s - r) * (p - 1) / o)), a = (p) => -Math.PI + Math.PI * 2 * p / n, l = (p, g) => e.normal ? e.normal(p, g) : h5(e.position(p, g)), c = o + 3, h = new Float64Array(n * c), d = new Float64Array(n * c);
+  const s = e.top ?? 1, r = e.bottom ?? -1, o = Math.max(8, Math.ceil((s - r) * b5)), i = (p) => Math.min(s, Math.max(r, s - (s - r) * (p - 1) / o)), a = (p) => -Math.PI + Math.PI * 2 * p / n, l = (p, g) => e.normal ? e.normal(p, g) : w5(e.position(p, g)), c = o + 3, h = new Float64Array(n * c), d = new Float64Array(n * c);
   for (let p = 0; p < c; p++) {
     const g = p === 0 || p === c - 1, m = i(p);
     for (let b = 0; b < n; b++) {
@@ -11455,10 +11621,10 @@ function xi(t, e, n = 64) {
   };
   return { near: u(1), far: u(-1) };
 }
-const H0 = /* @__PURE__ */ new WeakMap();
+const B0 = /* @__PURE__ */ new WeakMap();
 function Ic(t, e, n) {
-  let s = H0.get(t);
-  s || H0.set(t, s = /* @__PURE__ */ new Map());
+  let s = B0.get(t);
+  s || B0.set(t, s = /* @__PURE__ */ new Map());
   let r = s.get(e);
   return r || s.set(e, r = n()), r;
 }
@@ -11471,25 +11637,25 @@ function Oc(t, e, n, s) {
     t.ellipse(e.center.x, e.center.y, e.rx, e.ry, e.angle, 0, Math.PI * 2);
   t.clip("evenodd"), n(), t.restore();
 }
-function wg(t, e, n, s = 0.04) {
+function Tg(t, e, n, s = 0.04) {
   const r = [];
   let o = [];
   return e.forEach((i, a) => {
     re(t, n[a]) > s ? o.push(_t(t, i)) : (o.length >= 2 && r.push(o), o = []);
   }), o.length >= 2 && r.push(o), r;
 }
-const L0 = (t) => t * Math.PI / 180, Cl = (t) => {
+const z0 = (t) => t * Math.PI / 180, Cl = (t) => {
   const e = Math.hypot(...t) || 1;
   return t.map((n) => n / e);
-}, d5 = (t, e) => [t[1] * e[2] - t[2] * e[1], t[2] * e[0] - t[0] * e[2], t[0] * e[1] - t[1] * e[0]];
-function F0(t, e, n) {
+}, k5 = (t, e) => [t[1] * e[2] - t[2] * e[1], t[2] * e[0] - t[0] * e[2], t[0] * e[1] - t[1] * e[0]];
+function q0(t, e, n) {
   return t >= e + n ? t : t <= e - n ? e : e + (t - e + n) ** 2 / (4 * n);
 }
 function va(t, e, n) {
-  const s = Cl(n), r = t.reduce((c, h, d) => c + h * s[d], 0), i = t.map((c, h) => c - r * s[h]).reduce((c, h) => c + h * h, 0), a = Math.sqrt(F0(1 - i, e * e, e * e)), l = F0(r, a, e) - r;
+  const s = Cl(n), r = t.reduce((c, h, d) => c + h * s[d], 0), i = t.map((c, h) => c - r * s[h]).reduce((c, h) => c + h * h, 0), a = Math.sqrt(q0(1 - i, e * e, e * e)), l = q0(r, a, e) - r;
   return l === 0 ? t : t.map((c, h) => c + s[h] * l);
 }
-function f5(t) {
+function v5(t) {
   if (t.path.length < 4 || (t.path.length - 1) % 3 !== 0) throw new Error("hair: a lock path needs a root and groups of three cubic points");
   if (!Number.isFinite(t.width) || t.width <= 0 || t.follow !== void 0 && (!Number.isFinite(t.follow) || t.follow < 0))
     throw new Error("hair: lock width must be positive and follow must be nonnegative");
@@ -11500,19 +11666,19 @@ function f5(t) {
   if (e.up < 0 || (e.lift ?? 0) !== 0) throw new Error("hair: a lock root must lie on the scalp (up 0..1, lift 0)");
   return { ...t, path: t.path.map((n) => ({ ...n })) };
 }
-function u5(t, e, n, s) {
+function M5(t, e, n, s) {
   const r = (t.path.length - 1) / 3, o = r * 20, i = [], a = [], l = s.trail !== 0 || s.lift !== 0, c = Math.max(0, e + n);
   for (let h = 0; h <= o; h++) {
-    const d = h / o, f = Math.min(r - 1, Math.floor(d * r)), u = d * r - f, p = 1 - u, g = [p ** 3, 3 * p * p * u, 3 * p * u * u, u ** 3], m = t.path.slice(f * 3, f * 3 + 4), b = L0(m.reduce((C, L, Y) => C + L.around * g[Y], 0)), k = m.reduce((C, L, Y) => C + L.up * g[Y], 0), y = m.reduce((C, L, Y) => C + (L.lift ?? 0) * g[Y], 0), w = 1 + e + n + y, x = k >= 0 ? Math.sqrt(Math.max(0, 1 - k * k)) : 1, E = d * d * (t.follow ?? 1), M = L0(s.swing) * E, S = b - M, v = [Math.sin(S) * x * w, k * (k >= 0 ? w : 1), Math.cos(S) * x * w], T = [v[0], v[1] + s.lift * E, v[2] - s.trail * E], A = [Math.sin(S) * x, Math.max(0, k), Math.cos(S) * x], P = Cl(v), I = l && E > 0 ? va(T, c, P) : T;
+    const d = h / o, f = Math.min(r - 1, Math.floor(d * r)), u = d * r - f, p = 1 - u, g = [p ** 3, 3 * p * p * u, 3 * p * u * u, u ** 3], m = t.path.slice(f * 3, f * 3 + 4), b = z0(m.reduce((C, L, Y) => C + L.around * g[Y], 0)), k = m.reduce((C, L, Y) => C + L.up * g[Y], 0), y = m.reduce((C, L, Y) => C + (L.lift ?? 0) * g[Y], 0), w = 1 + e + n + y, x = k >= 0 ? Math.sqrt(Math.max(0, 1 - k * k)) : 1, E = d * d * (t.follow ?? 1), M = z0(s.swing) * E, S = b - M, v = [Math.sin(S) * x * w, k * (k >= 0 ? w : 1), Math.cos(S) * x * w], T = [v[0], v[1] + s.lift * E, v[2] - s.trail * E], A = [Math.sin(S) * x, Math.max(0, k), Math.cos(S) * x], P = Cl(v), I = l && E > 0 ? va(T, c, P) : T;
     a.push(P), i.push({ center: I, normal: A, left: I, right: I, t: d });
   }
   return i.forEach((h, d) => {
-    const f = i[Math.max(0, d - 1)].center, p = i[Math.min(o, d + 1)].center.map((b, k) => b - f[k]), g = Cl(d5(h.normal, p)), m = t.width * Math.sin(Math.PI * h.t) ** 0.6 * 0.5;
+    const f = i[Math.max(0, d - 1)].center, p = i[Math.min(o, d + 1)].center.map((b, k) => b - f[k]), g = Cl(k5(h.normal, p)), m = t.width * Math.sin(Math.PI * h.t) ** 0.6 * 0.5;
     h.left = h.center.map((b, k) => b + g[k] * m), h.right = h.center.map((b, k) => b - g[k] * m), l && h.t > 0 && (t.follow ?? 1) > 0 && (h.left = va(h.left, c, a[d]), h.right = va(h.right, c, a[d]));
   }), i;
 }
 const ms = (t, e, n) => t.map((s, r) => s + (e[r] - s) * n);
-function g5(t, e, n) {
+function x5(t, e, n) {
   const s = n ? 1 : -1, r = [];
   let o = [];
   for (let i = 0; i < e.length; i++) {
@@ -11534,12 +11700,12 @@ function g5(t, e, n) {
   }
   return o.length >= 2 && r.push(o), r;
 }
-function kg(t, e, n, s, r, o, i) {
-  const a = (n.locks ?? []).map((h) => u5(h, n.volume, s, r)), l = (h) => h.reduce((d, f) => d + re(e, f.center), 0) / h.length;
+function Eg(t, e, n, s, r, o, i) {
+  const a = (n.locks ?? []).map((h) => M5(h, n.volume, s, r)), l = (h) => h.reduce((d, f) => d + re(e, f.center), 0) / h.length;
   a.sort((h, d) => l(h) - l(d));
   const c = Math.max(0.7, o * 0.35);
   for (const h of a)
-    for (const d of g5(e, h, i)) {
+    for (const d of x5(e, h, i)) {
       const f = d.map((g) => _t(e, g.left)), u = d.map((g) => _t(e, g.right));
       if (t.shape([...f, ...u.slice().reverse()], n.color, 0), (t.look === "clean" || t.look === "illustrated") && (n.shine ?? 0) > 0) {
         const g = d.filter((m) => m.t >= 0.2 && m.t <= 0.75);
@@ -11560,7 +11726,7 @@ const Pt = (t, e, n = 0) => ({ around: t, up: e, lift: n }), Ma = () => [
   { width: 0.58, follow: 0.3, path: [Pt(-42, 0.8), Pt(-24, 0.7, 0.12), Pt(18, 0.57, 0.09), Pt(64, 0.3)] },
   { width: 0.36, follow: 0.18, path: [Pt(-58, 0.76), Pt(-76, 0.56, 0.07), Pt(-90, 0.12, 0.06), Pt(-102, -0.36)] }
 ];
-function W0(t) {
+function Y0(t) {
   return [-100, -130, -160, -190, -220, -250, -280].map((e, n) => {
     const s = n % 2 === 0 ? 1 : -1, r = t ? -2.45 - n % 3 * 0.12 : -1.06 - n % 3 * 0.09;
     return {
@@ -11583,7 +11749,7 @@ function W0(t) {
     };
   });
 }
-const p5 = {
+const S5 = {
   softSweep: {
     volume: 0.12,
     shine: 0.16,
@@ -11603,7 +11769,7 @@ const p5 = {
     sweep: -0.08,
     hairline: { front: 0.64, side: 0.08, back: -0.8 },
     coversEars: !0,
-    locks: [...W0(!1), ...Ma()]
+    locks: [...Y0(!1), ...Ma()]
   },
   cascadingWaves: {
     volume: 0.16,
@@ -11615,7 +11781,7 @@ const p5 = {
     sweep: -0.08,
     hairline: { front: 0.64, side: 0.08, back: -0.8 },
     coversEars: !0,
-    locks: [...W0(!0), ...Ma()]
+    locks: [...Y0(!0), ...Ma()]
   }
 }, kr = { swing: 0, trail: 0, lift: 0 };
 function Uo(t) {
@@ -11623,8 +11789,8 @@ function Uo(t) {
   const e = t["hair.swing"] ?? 0, n = t["hair.trail"] ?? 0, s = t["hair.lift"] ?? 0;
   return e === 0 && n === 0 && s === 0 ? kr : { swing: e, trail: n, lift: s };
 }
-const vg = (t) => t.swing === 0 && t.trail === 0 && t.lift === 0;
-function m5(t) {
+const Ag = (t) => t.swing === 0 && t.trail === 0 && t.lift === 0;
+function T5(t) {
   return t.length > 0 || t.ties.some((e) => e.kind !== "bun") || (t.locks ?? []).some((e) => (e.follow ?? 1) > 0);
 }
 function _l([t, e, n], s) {
@@ -11632,7 +11798,7 @@ function _l([t, e, n], s) {
   const r = Math.cos(s), o = Math.sin(s);
   return [t * r - n * o, e, n * r + t * o];
 }
-const N0 = {
+const j0 = {
   color: "#6b4630",
   volume: 0.1,
   hairline: { front: 0.5, side: 0.12, back: -0.82 },
@@ -11649,8 +11815,8 @@ const N0 = {
   fill: "solid",
   ties: [],
   coversEars: !1
-}, D0 = 1.75, Mg = {
-  ...p5,
+}, K0 = 1.75, $g = {
+  ...S5,
   // Short hair and hairlines
   bald: { volume: 0, hairline: { front: 2, side: 2, back: 2 } },
   buzzCut: { volume: 0, fill: "stipple", hairline: { front: 0.52, side: 0.1, back: -0.8 } },
@@ -11689,8 +11855,8 @@ const N0 = {
   bob: { volume: 0.2, length: 1.05, opening: 84, sweep: 0.2, part: -25, hairline: { front: 0.34, side: 0.05, back: -0.85 }, coversEars: !0 },
   longBob: { volume: 0.18, length: 1.35, opening: 84, part: 0, strands: "part", hairline: { front: 0.5, side: 0.05, back: -0.85 }, coversEars: !0 },
   wavyBob: { volume: 0.22, length: 1.2, opening: 84, part: 18, texture: "wavy", textureAmount: 0.1, hairline: { front: 0.45, side: 0.05, back: -0.85 }, coversEars: !0 },
-  shoulderStraight: { volume: 0.16, length: D0, opening: 84, part: 0, strands: "part", hairline: { front: 0.5, side: 0.05, back: -0.85 }, coversEars: !0 },
-  shoulderWaves: { volume: 0.22, length: D0, opening: 84, part: 22, texture: "wavy", textureAmount: 0.12, hairline: { front: 0.45, side: 0.05, back: -0.85 }, coversEars: !0 },
+  shoulderStraight: { volume: 0.16, length: K0, opening: 84, part: 0, strands: "part", hairline: { front: 0.5, side: 0.05, back: -0.85 }, coversEars: !0 },
+  shoulderWaves: { volume: 0.22, length: K0, opening: 84, part: 22, texture: "wavy", textureAmount: 0.12, hairline: { front: 0.45, side: 0.05, back: -0.85 }, coversEars: !0 },
   longStraight: { volume: 0.14, length: 2.6, opening: 84, part: 0, strands: "hanging", hairline: { front: 0.5, side: 0.05, back: -0.85 }, coversEars: !0 },
   longWaves: { volume: 0.2, length: 2.5, opening: 84, part: 20, texture: "wavy", textureAmount: 0.14, hairline: { front: 0.45, side: 0.05, back: -0.85 }, coversEars: !0 },
   longCurls: { volume: 0.26, length: 2.5, opening: 84, texture: "curly", textureAmount: 0.13, hairline: { front: 0.45, side: 0.05, back: -0.85 }, coversEars: !0 },
@@ -11714,17 +11880,17 @@ const N0 = {
   gray: "#a7a29c",
   white: "#ecebe7"
 };
-function y5(t) {
-  const e = typeof t == "string" ? { style: t } : t, n = e.style ? Mg[e.style] : {};
+function E5(t) {
+  const e = typeof t == "string" ? { style: t } : t, n = e.style ? $g[e.style] : {};
   if (e.style && !n) throw new Error(`hair: unknown style '${e.style}'`);
   const { style: s, hairline: r, ...o } = e, i = {
-    ...N0,
+    ...j0,
     ...n,
     ...o,
-    hairline: { ...N0.hairline, ...n.hairline, ...r },
+    hairline: { ...j0.hairline, ...n.hairline, ...r },
     ties: (o.ties ?? n.ties ?? []).map((a) => ({ ...a })),
     ...o.spikes ?? n.spikes ? { spikes: (o.spikes ?? n.spikes).map((a) => ({ ...a })) } : {},
-    ...o.locks ?? n.locks ? { locks: (o.locks ?? n.locks).map(f5) } : {},
+    ...o.locks ?? n.locks ? { locks: (o.locks ?? n.locks).map(v5) } : {},
     ...o.fall ?? n.fall ? { fall: { ...o.fall ?? n.fall } } : {}
   };
   if (i.shine !== void 0 && (!Number.isFinite(i.shine) || i.shine < 0 || i.shine > 1)) throw new Error("hair: shine must be between 0 and 1");
@@ -11741,7 +11907,7 @@ function Vo(t, e) {
   let h = a + o * Math.cos(e) + l * Math.cos(2 * e);
   return h -= t.sweep * Math.sin(e) * c, h += t.recede * Math.exp(-(((Math.abs(e) - 0.75) / 0.32) ** 2)), (t.texture === "spiky" || t.texture === "curly") && (h -= t.textureAmount * 0.6 * Rl(e * 11 / (Math.PI * 2)) * c), h;
 }
-function B0(t, e, n) {
+function X0(t, e, n) {
   const s = t.textureAmount;
   switch (t.texture) {
     case "spiky":
@@ -11756,7 +11922,7 @@ function B0(t, e, n) {
       return 0;
   }
 }
-function xg(t, e, n = kr) {
+function Pg(t, e, n = kr) {
   const s = t.length > 0, r = /* @__PURE__ */ new Map(), o = (h) => {
     let d = r.get(h);
     return d === void 0 && r.set(h, d = Vo(t, h)), d;
@@ -11775,10 +11941,10 @@ function xg(t, e, n = kr) {
     },
     position(h, d) {
       if (s && d < 0) {
-        const y = t.length < 1.5 ? 0.14 * ys(-t.length + 0.45, -t.length - 0.1, d) : 0, w = (t.fall?.taper ?? 0) * ys(0, -Math.max(0.1, a(h)), d), x = 1 + e + t.volume * (1 - y * 2.5) + B0(t, h, d) - y - w;
+        const y = t.length < 1.5 ? 0.14 * ys(-t.length + 0.45, -t.length - 0.1, d) : 0, w = (t.fall?.taper ?? 0) * ys(0, -Math.max(0.1, a(h)), d), x = 1 + e + t.volume * (1 - y * 2.5) + X0(t, h, d) - y - w;
         return [x * Math.sin(h), d, x * Math.cos(h)];
       }
-      const f = 0.4 + 0.6 * ys(0, 0.3, d - Vo(t, h)), u = 1 + e + (t.volume + B0(t, h, d)) * f, p = l(h, d, u);
+      const f = 0.4 + 0.6 * ys(0, 0.3, d - Vo(t, h)), u = 1 + e + (t.volume + X0(t, h, d)) * f, p = l(h, d, u);
       if (p) return p;
       const [g, m, b] = Ne(h, d), k = [g * u, m * u, b * u];
       if (t.quiff > 0) {
@@ -11791,9 +11957,9 @@ function xg(t, e, n = kr) {
       return s && d < 0 ? [Math.sin(h), 0, Math.cos(h)] : Ne(h, d);
     }
   };
-  return s && !vg(n) ? b5(c, t, n) : c;
+  return s && !Ag(n) ? A5(c, t, n) : c;
 }
-function b5(t, e, n) {
+function A5(t, e, n) {
   const s = (o) => o < 0 ? ys(-0.15, -Math.max(0.7, e.length), o) : 0, r = (o) => _n(n.swing) * s(o);
   return {
     top: t.top,
@@ -11808,18 +11974,18 @@ function b5(t, e, n) {
     normal: (o, i) => _l(t.normal(o + r(i), i), r(i))
   };
 }
-const w5 = (t) => t.texture === "spiky" || t.texture === "curly" || t.texture === "locs" ? 104 : t.texture === "wavy" ? 80 : 64;
-function Sg(t, e, n, s) {
-  return Ic(t, v5(e, s), () => xi(t, n, w5(e)));
+const $5 = (t) => t.texture === "spiky" || t.texture === "curly" || t.texture === "locs" ? 104 : t.texture === "wavy" ? 80 : 64;
+function Ig(t, e, n, s) {
+  return Ic(t, I5(e, s), () => xi(t, n, $5(e)));
 }
-const z0 = /* @__PURE__ */ new WeakMap();
-let k5 = 1;
-function v5(t, e) {
-  if (vg(e)) return t;
-  let n = z0.get(t);
-  return n || z0.set(t, n = k5++), `${n}:${e.swing}:${e.trail}:${e.lift}`;
+const G0 = /* @__PURE__ */ new WeakMap();
+let P5 = 1;
+function I5(t, e) {
+  if (Ag(e)) return t;
+  let n = G0.get(t);
+  return n || G0.set(t, n = P5++), `${n}:${e.swing}:${e.trail}:${e.lift}`;
 }
-function Tg(t) {
+function Og(t) {
   switch (t) {
     case "top":
       return { point: [0, 1.02, -0.12], out: [0, 1, -0.15] };
@@ -11837,22 +12003,22 @@ function xa(t, [e, n, s]) {
   const r = _t(t, [e, n, s]);
   return { x: r.x - t.center.x, y: r.y - t.center.y };
 }
-function M5(t, e, n, s = 16) {
+function O5(t, e, n, s = 16) {
   return Array.from({ length: s + 1 }, (r, o) => {
     const i = o / s, a = 1 - i;
     return { x: a * a * t.x + 2 * a * i * e.x + i * i * n.x, y: a * a * t.y + 2 * a * i * e.y + i * i * n.y };
   });
 }
-function x5(t, e, n, s, r) {
+function C5(t, e, n, s, r) {
   const o = t.ry, i = (e.length ?? 1.8) * o, a = xa(t, _l(s, _n(r.swing))), l = xa(t, [0, r.lift, -r.trail]), c = Math.hypot(a.x, a.y) || 1, h = e.at === "high" || e.at === "low" || e.at === "top" ? xa(t, [0.95, 0, 0]) : { x: 0 }, d = e.kind === "braid" ? 0.15 : 0.5, f = {
     x: n.x + a.x / c * o * d + h.x * 0.9 + l.x * 0.5,
     y: n.y + a.y / c * o * d * 0.6 + l.y * 0.5
   }, u = { x: n.x + a.x / c * o * d * 0.6 + h.x * 1.3 + l.x, y: n.y + i + l.y };
-  return M5(n, f, u);
+  return O5(n, f, u);
 }
-const Si = (t) => Math.max(1, t * 0.5), Eg = (t, e) => Math.max(0.8, Math.min(t * 0.4, 0.1 * e.rx));
-function Ag(t, e, n, s, r, o) {
-  const { point: i, out: a } = Tg(s.at), l = 1 + n.volume, c = _t(e, [i[0] * l, i[1] * l, i[2] * l]), h = Si(r), d = Eg(r, e);
+const Si = (t) => Math.max(1, t * 0.5), Cg = (t, e) => Math.max(0.8, Math.min(t * 0.4, 0.1 * e.rx));
+function _g(t, e, n, s, r, o) {
+  const { point: i, out: a } = Og(s.at), l = 1 + n.volume, c = _t(e, [i[0] * l, i[1] * l, i[2] * l]), h = Si(r), d = Cg(r, e);
   if (s.kind === "bun") {
     const g = s.size ?? 0.32, m = _t(e, [i[0] * l + a[0] * g, i[1] * l + a[1] * g, i[2] * l + a[2] * g]);
     t.ellipse(m.x, m.y, g * e.rx, g * e.ry, e.angle, n.color, h);
@@ -11866,7 +12032,7 @@ function Ag(t, e, n, s, r, o) {
     );
     return;
   }
-  const f = x5(e, s, c, a, o), u = (s.size ?? (s.kind === "braid" ? 0.2 : 0.34)) * e.rx * 2;
+  const f = C5(e, s, c, a, o), u = (s.size ?? (s.kind === "braid" ? 0.2 : 0.34)) * e.rx * 2;
   if (s.kind === "ponytail")
     t.shape(Kt(f, u, u * 0.15), n.color, h), t.line(f.slice(3, f.length - 3), d);
   else {
@@ -11881,10 +12047,10 @@ function Ag(t, e, n, s, r, o) {
   const p = f[s.kind === "braid" ? f.length - 4 : 2];
   t.ellipse(p.x, p.y, u * 0.32, u * 0.22, e.angle, n.color, h);
 }
-function $g(t, e) {
-  return re(t, Tg(e.at).out) < -0.2;
+function Rg(t, e) {
+  return re(t, Og(e.at).out) < -0.2;
 }
-function S5(t) {
+function _5(t) {
   const e = (r, o, i = 0, a = 14) => Array.from({ length: a + 1 }, (l, c) => {
     const h = c / a;
     return [r[0] + (o[0] - r[0]) * h + i * Math.sin(Math.PI * h), r[1] + (o[1] - r[1]) * h];
@@ -11911,19 +12077,19 @@ function S5(t) {
       return [];
   }
 }
-function T5(t, e, n, s, r) {
+function R5(t, e, n, s, r) {
   if (s.fill === "stipple" || s.hairline.front > 1.5) return;
-  const o = r.motion ?? kr, i = r.lineWidth * 0.45 / n.rx, { far: a } = Sg(n, s, xg(s, i, o), o);
+  const o = r.motion ?? kr, i = r.lineWidth * 0.45 / n.rx, { far: a } = Ig(n, s, Pg(s, i, o), o);
   Oc(e, n, () => {
-    for (const l of s.ties) $g(n, l) && Ag(t, n, s, l, r.lineWidth, o);
-    Pg(t, n, s, r.lineWidth, i, !1);
+    for (const l of s.ties) Rg(n, l) && _g(t, n, s, l, r.lineWidth, o);
+    Hg(t, n, s, r.lineWidth, i, !1);
     for (const l of a) t.shape(l, s.color, Si(r.lineWidth));
-    kg(t, n, s, i, o, r.lineWidth, !1);
+    Eg(t, n, s, i, o, r.lineWidth, !1);
   }, r.headOutline);
 }
 function Hl(t, e, n, s) {
   if (n.hairline.front > 1.5) return;
-  const r = s.motion ?? kr, o = s.lineWidth * 0.45 / e.rx, i = xg(n, o, r), a = Eg(s.lineWidth, e);
+  const r = s.motion ?? kr, o = s.lineWidth * 0.45 / e.rx, i = Pg(n, o, r), a = Cg(s.lineWidth, e);
   if (n.fill === "stipple") {
     for (let h = 0.97; h > -1; h -= 0.17)
       for (let d = -Math.PI; d < Math.PI; d += 0.27) {
@@ -11936,20 +12102,20 @@ function Hl(t, e, n, s) {
       }
     return;
   }
-  const { near: l } = Sg(e, n, i, r), c = Si(s.lineWidth);
-  Pg(t, e, n, s.lineWidth, o, !0);
+  const { near: l } = Ig(e, n, i, r), c = Si(s.lineWidth);
+  Hg(t, e, n, s.lineWidth, o, !0);
   for (const h of l) t.shape(h, n.color, c);
-  kg(t, e, n, o, r, s.lineWidth, !0);
-  for (const h of S5(n)) {
+  Eg(t, e, n, o, r, s.lineWidth, !0);
+  for (const h of _5(n)) {
     const d = h.map(([u, p]) => {
       const [g, m, b] = i.position(u, p);
       return [g * 0.985, m * 0.985, b * 0.985];
     }), f = h.map(([u, p]) => i.normal(u, p));
-    for (const u of wg(e, d, f, 0.12)) t.line(u, a);
+    for (const u of Tg(e, d, f, 0.12)) t.line(u, a);
   }
-  for (const h of n.ties) $g(e, h) || Ag(t, e, n, h, s.lineWidth, r);
+  for (const h of n.ties) Rg(e, h) || _g(t, e, n, h, s.lineWidth, r);
 }
-function Pg(t, e, n, s, r, o) {
+function Hg(t, e, n, s, r, o) {
   for (const i of n.spikes ?? []) {
     const a = Ne(_n(i.around), Math.max(-1, Math.min(1, i.up)));
     if (re(e, a) >= 0 !== o) continue;
@@ -11961,8 +12127,8 @@ function Pg(t, e, n, s, r, o) {
     t.shape($c(u), n.color, Si(s));
   }
 }
-const Ig = 0.35, Cc = (t) => ({ centre: [t * 0.98, -0.02, -0.08], out: [t, 0, -0.12] });
-function Og(t, e, n, s, r) {
+const Lg = 0.35, Cc = (t) => ({ centre: [t * 0.98, -0.02, -0.08], out: [t, 0, -0.12] });
+function Fg(t, e, n, s, r) {
   const { centre: o, out: i } = Cc(n), a = re(e, i), l = Math.max(1, s.lineWidth * 0.55), c = s.skin === "none" ? null : s.skin, h = e.ry * 0.27;
   if (!r) {
     const m = _t(e, [o[0] * 1.06, o[1], o[2]]);
@@ -11977,15 +12143,15 @@ function Og(t, e, n, s, r) {
   });
   t.line(g, Math.max(0.8, l * 0.7));
 }
-function E5(t, e, n, s) {
+function H5(t, e, n, s) {
   Oc(e, n, () => {
-    for (const r of [1, -1]) re(n, Cc(r).out) < Ig && Og(t, n, r, s, !1);
+    for (const r of [1, -1]) re(n, Cc(r).out) < Lg && Fg(t, n, r, s, !1);
   }, s.headOutline);
 }
-function A5(t, e, n) {
-  for (const s of [1, -1]) re(e, Cc(s).out) >= Ig && Og(t, e, s, n, !0);
+function L5(t, e, n) {
+  for (const s of [1, -1]) re(e, Cc(s).out) >= Lg && Fg(t, e, s, n, !0);
 }
-const Cg = {
+const Wg = {
   cleanShaven: { moustache: "none", beard: "none" },
   stubble: { moustache: "none", beard: "stubble" },
   pencilMoustache: { moustache: "pencil", beard: "none" },
@@ -12007,8 +12173,8 @@ const Cg = {
   muttonChops: { moustache: "none", beard: "muttonChops" },
   moustacheStubble: { moustache: "short", beard: "stubble" }
 };
-function $5(t, e) {
-  const n = typeof t == "string" ? { style: t } : t, s = n.style ? Cg[n.style] : void 0;
+function F5(t, e) {
+  const n = typeof t == "string" ? { style: t } : t, s = n.style ? Wg[n.style] : void 0;
   if (n.style && !s) throw new Error(`facialHair: unknown style '${n.style}'`);
   return {
     color: n.color ?? e ?? "#6b4630",
@@ -12019,7 +12185,7 @@ function $5(t, e) {
 const sn = (t) => t * Math.PI / 180, So = (t, e, n) => {
   const s = Math.min(1, Math.max(0, (n - t) / (e - t)));
   return s * s * (3 - 2 * s);
-}, _g = {
+}, Ng = {
   goatee: { top: [-0.55, -0.55], reach: 22, band: 0, length: 0.22, shape: "point", volume: 0.06, aroundMouth: !1 },
   circle: { top: [-0.24, -0.3], reach: 42, band: 0, length: 0.08, shape: "round", volume: 0.06, aroundMouth: !0 },
   boxed: { top: [-0.38, 0.02], reach: 100, band: 0, length: 0.18, shape: "square", volume: 0.08, aroundMouth: !0 },
@@ -12030,12 +12196,12 @@ const sn = (t) => t * Math.PI / 180, So = (t, e, n) => {
   chinStrap: { top: [-0.68, 0.05], reach: 100, band: 0.18, length: 0, shape: "round", volume: 0.04, aroundMouth: !1 },
   sideburns: { top: [0.08, 0.08], reach: 100, band: 0.42, length: 0, shape: "round", volume: 0.05, aroundMouth: !1 },
   muttonChops: { top: [0.08, 0.08], reach: 100, band: 0.75, length: 0, shape: "round", volume: 0.08, aroundMouth: !1 }
-}, P5 = (t, e) => {
+}, W5 = (t, e) => {
   const n = So(sn(48), sn(100), Go(e, 0));
   return t.top[0] + (t.top[1] - t.top[0]) * n;
-}, I5 = (t) => t === "sideburns" || t === "muttonChops";
+}, N5 = (t) => t === "sideburns" || t === "muttonChops";
 function Ll(t, e) {
-  const n = _g[t];
+  const n = Ng[t];
   if (!n) return null;
   const s = sn(n.reach), r = (o) => {
     const i = Go(o, 0);
@@ -12045,9 +12211,9 @@ function Ll(t, e) {
     top: Math.max(n.top[0], n.top[1]) + 0.05,
     bottom: -1,
     inside(o, i) {
-      const a = Go(o, 0), l = P5(n, o);
+      const a = Go(o, 0), l = W5(n, o);
       let c = Math.min(l - i, s - a);
-      if (n.band > 0 && (c = Math.min(c, i - (l - n.band))), I5(t)) {
+      if (n.band > 0 && (c = Math.min(c, i - (l - n.band))), N5(t)) {
         const h = t === "muttonChops" ? sn(70) - sn(22) * So(0.08, -0.6, i) : sn(72);
         c = Math.min(c, a - h);
       }
@@ -12060,7 +12226,7 @@ function Ll(t, e) {
     normal: (o, i) => Ne(o, i)
   };
 }
-function O5(t) {
+function D5(t) {
   const n = (s) => s.map(([r, o]) => ({ x: r, y: -0.24 + o }));
   switch (t) {
     case "short":
@@ -12076,7 +12242,7 @@ function O5(t) {
   }
 }
 const vr = (t) => Math.max(1, t * 0.45);
-function C5(t, e, n, s) {
+function B5(t, e, n, s) {
   for (let r = 0.1; r > -1; r -= 0.13)
     for (let o = -Math.PI / 1.7; o < Math.PI / 1.7; o += 0.2) {
       const i = Math.round(r * 100) % 2 * 0.1;
@@ -12087,7 +12253,7 @@ function C5(t, e, n, s) {
       t.dot(l.x, l.y, s);
     }
 }
-function _5(t, e, n, s, r) {
+function z5(t, e, n, s, r) {
   const o = s.beard === "stubble" ? null : Ll(s.beard, r.lineWidth * 0.45 / n.rx);
   if (!o) return;
   const { far: i } = Ic(n, s, () => xi(n, o));
@@ -12095,11 +12261,11 @@ function _5(t, e, n, s, r) {
     for (const a of i) t.shape(a, s.color, vr(r.lineWidth));
   }, r.headOutline);
 }
-function R5(t, e, n, s, r) {
+function q5(t, e, n, s, r) {
   if (n.beard === "none") return;
   const o = s.lineWidth * 0.45 / e.rx;
   if (n.beard === "stubble") {
-    C5(t, e, Ll("full", o), Math.max(0.5, s.lineWidth * 0.09));
+    B5(t, e, Ll("full", o), Math.max(0.5, s.lineWidth * 0.09));
     return;
   }
   if (n.beard === "soulPatch") {
@@ -12111,7 +12277,7 @@ function R5(t, e, n, s, r) {
   if (!i) return;
   const { near: a } = Ic(e, n, () => xi(e, i));
   for (const l of a) t.shape(l, n.color, vr(s.lineWidth));
-  if (_g[n.beard]?.aroundMouth) {
+  if (Ng[n.beard]?.aroundMouth) {
     const l = 0.27 * Math.max(0.3, r), c = Array.from({ length: 20 }, (f, u) => {
       const p = Math.PI * 2 * u / 20;
       return { x: Math.cos(p) * l, y: -0.42 + Math.sin(p) * 0.13 };
@@ -12119,7 +12285,7 @@ function R5(t, e, n, s, r) {
     d > -0.05 && t.shape(h, s.skin === "none" ? "#ffffff" : s.skin, 0);
   }
 }
-function H5(t, e, n, s) {
+function Y5(t, e, n, s) {
   if (n.moustache === "none") return;
   const r = { x: 0, y: -0.24 };
   if (n.moustache === "pencil") {
@@ -12127,7 +12293,7 @@ function H5(t, e, n, s) {
     h > -0.05 && t.line(c, Math.max(1, s.lineWidth * 0.32));
     return;
   }
-  const o = O5(n.moustache);
+  const o = D5(n.moustache);
   if (!o) return;
   const { points: i, facing: a } = wt(e, o, r, s.face?.projection);
   if (!(a <= -0.05) && (t.shape(i, n.color, vr(s.lineWidth) * 0.8), n.moustache === "handlebar"))
@@ -12139,18 +12305,18 @@ function H5(t, e, n, s) {
       c.unshift({ x: l * 0.22, y: -0.27 }), t.line(wt(e, c, r, s.face?.projection).points, vr(s.lineWidth) * 0.8);
     }
 }
-const Rg = { round: !0, square: !0, sunglasses: !0 };
-function L5(t) {
+const Dg = { round: !0, square: !0, sunglasses: !0 };
+function j5(t) {
   const n = (typeof t == "string" ? { style: t } : t).style ?? "round";
-  if (!(n in Rg)) throw new Error(`glasses: unknown style '${n}'`);
+  if (!(n in Dg)) throw new Error(`glasses: unknown style '${n}'`);
   return { style: n };
 }
-const F5 = 0.05, To = { x: 0.34, y: 0.12, rx: 1, ry: 1 };
-function W5(t) {
+const K5 = 0.05, To = { x: 0.34, y: 0.12, rx: 1, ry: 1 };
+function X5(t) {
   const e = Mi(t);
   return { x: e.x, y: e.y, rx: (e.rx + 0.03) / 0.2, ry: (e.ry + 0.06) / 0.19 };
 }
-function N5(t, e, n = To) {
+function G5(t, e, n = To) {
   return Array.from({ length: 28 }, (r, o) => {
     const i = Math.PI * 2 * o / 28;
     if (t === "round") return { x: e + Math.cos(i) * 0.2 * n.rx, y: n.y + Math.sin(i) * 0.19 * n.ry };
@@ -12158,11 +12324,11 @@ function N5(t, e, n = To) {
     return { x: e + Math.sign(a) * Math.abs(a) ** 0.45 * c, y: n.y - 0.01 + Math.sign(l) * Math.abs(l) ** 0.45 * h };
   });
 }
-function D5(t, e, n, s) {
-  const r = Math.max(1, Math.min(s.lineWidth * 0.5, 0.11 * e.rx)), o = s.face?.style === "oval" ? W5(s.face) : To, i = 0.2 * o.rx, a = [];
+function U5(t, e, n, s) {
+  const r = Math.max(1, Math.min(s.lineWidth * 0.5, 0.11 * e.rx)), o = s.face?.style === "oval" ? X5(s.face) : To, i = 0.2 * o.rx, a = [];
   for (const l of [1, -1]) {
-    const c = o.x * l, { points: h, facing: d } = wt(e, N5(n.style, c, o), { x: c, y: o.y }, s.face?.projection);
-    if (d < F5) continue;
+    const c = o.x * l, { points: h, facing: d } = wt(e, G5(n.style, c, o), { x: c, y: o.y }, s.face?.projection);
+    if (d < K5) continue;
     a.push(l), t.shape(h, n.style === "sunglasses" ? "#1f2328" : null, r);
     const f = [l * 0.97, o.y + 0.02, -0.1];
     if (re(e, [l, 0, 0]) > 0.15) {
@@ -12186,13 +12352,13 @@ const _c = {
   sunHat: { color: "#e3c98f", brim: [0.36, 0.3], height: 1.02, ring: 0.62, detail: "band" },
   bowler: { color: "#2f2b2a", brim: [0.36, 0.28], height: 1.15, ring: 0.2, detail: "band" }
 };
-function B5(t) {
+function V5(t) {
   const e = typeof t == "string" ? { style: t } : t, n = e.style ?? "cap", s = _c[n];
   if (!s) throw new Error(`hat: unknown style '${n}'`);
   return { style: n, color: e.color ?? s.color };
 }
 const Rn = (t, e) => t.brim[1] + (t.brim[0] - t.brim[1]) * (1 + Math.cos(e)) / 2;
-function z5(t, e) {
+function J5(t, e) {
   return {
     top: 1,
     bottom: Math.min(...t.brim) - 0.05,
@@ -12204,7 +12370,7 @@ function z5(t, e) {
     normal: (n, s) => Ne(n, s)
   };
 }
-function q5(t, e, n) {
+function Z5(t, e, n) {
   const r = (o, i, a) => {
     const l = Rn(e, o) * n - a;
     return [Math.sin(o) * i, l, Math.cos(o) * i];
@@ -12219,7 +12385,7 @@ function q5(t, e, n) {
   }
   return e.ring ? Array.from({ length: 48 }, (o, i) => _t(t, r(Math.PI * 2 * i / 48, n + e.ring, 0.07))) : null;
 }
-function Y5(t) {
+function Q5(t) {
   const e = (s) => Array.from({ length: 13 }, (r, o) => [s, Rn(t, s) + (0.97 - Rn(t, s)) * o / 12]), n = (s) => Array.from({ length: 49 }, (r, o) => {
     const i = -Math.PI + Math.PI * 2 * o / 48;
     return [i, Rn(t, i) + s];
@@ -12235,70 +12401,70 @@ function Y5(t) {
       return [n(0.12)];
   }
 }
-function Hg(t, e, n, s) {
-  const r = _c[n.style], i = 1 + s.lineWidth * 0.45 / e.rx + Math.max(0.05, Math.min(0.3, s.hairVolume) + 0.04), a = Math.max(1, s.lineWidth * 0.5), l = q5(e, r, i);
+function Bg(t, e, n, s) {
+  const r = _c[n.style], i = 1 + s.lineWidth * 0.45 / e.rx + Math.max(0.05, Math.min(0.3, s.hairVolume) + 0.04), a = Math.max(1, s.lineWidth * 0.5), l = Z5(e, r, i);
   l && t.shape(l, n.color, a);
-  const c = z5(r, i), { near: h, far: d } = xi(e, c);
+  const c = J5(r, i), { near: h, far: d } = xi(e, c);
   for (const u of [...d, ...h]) t.shape(u, n.color, a);
   const f = Math.max(0.8, a * 0.7);
-  for (const u of Y5(r)) {
+  for (const u of Q5(r)) {
     const p = u.map(([m, b]) => {
       const [k, y, w] = c.position(m, b);
       return [k * 0.99, y * 0.99, w * 0.99];
     }), g = u.map(([m, b]) => Ne(m, b));
-    for (const m of wg(e, p, g, 0.1)) t.line(m, f);
+    for (const m of Tg(e, p, g, 0.1)) t.line(m, f);
   }
   if (r.detail === "seams") {
     const u = _t(e, [0, i * 1.01, 0]);
     t.dot(u.x, u.y, a * 0.9);
   }
 }
-function j5(t) {
-  const e = t.hair ? y5(t.hair) : null;
+function tv(t) {
+  const e = t.hair ? E5(t.hair) : null;
   return {
     hair: e,
-    facialHair: t.facialHair ? $5(t.facialHair, e?.color) : null,
-    glasses: t.glasses ? L5(t.glasses) : null,
-    hat: t.hat ? B5(t.hat) : null,
+    facialHair: t.facialHair ? F5(t.facialHair, e?.color) : null,
+    glasses: t.glasses ? j5(t.glasses) : null,
+    hat: t.hat ? V5(t.hat) : null,
     ears: t.ears ?? !1
   };
 }
-const Lg = (t) => !t.hair && !t.facialHair && !t.glasses && !t.hat && !t.ears, Fg = (t) => t.axes[2][2] < -0.3, Wg = (t) => t.ears && !t.hair?.coversEars;
-function Ng(t, e, n, s, r, o) {
-  if (Lg(n)) return;
-  const i = { ...o, headOutline: o.face && (o.face.shape === "angular" || o.face.projection === "volume") ? pg(s, o.face) : void 0 };
-  n.hair && T5(e, t, s, n.hair, { ...i, motion: Uo(r) }), n.facialHair && _5(e, t, s, n.facialHair, i), Wg(n) && E5(e, t, s, i);
+const zg = (t) => !t.hair && !t.facialHair && !t.glasses && !t.hat && !t.ears, qg = (t) => t.axes[2][2] < -0.3, Yg = (t) => t.ears && !t.hair?.coversEars;
+function jg(t, e, n, s, r, o) {
+  if (zg(n)) return;
+  const i = { ...o, headOutline: o.face && (o.face.shape === "angular" || o.face.projection === "volume") ? vg(s, o.face) : void 0 };
+  n.hair && R5(e, t, s, n.hair, { ...i, motion: Uo(r) }), n.facialHair && z5(e, t, s, n.facialHair, i), Yg(n) && H5(e, t, s, i);
 }
-function K5(t, e, n, s, r, o, i) {
-  if (Lg(n)) {
+function ev(t, e, n, s, r, o, i) {
+  if (zg(n)) {
     i();
     return;
   }
-  const a = Fg(s);
-  Wg(n) && A5(e, s, o), n.hair && !a && !o.faceUnderHair && Hl(e, s, n.hair, { ...o, motion: Uo(r) }), n.facialHair && R5(e, s, n.facialHair, o, r.mouthWidth ?? 1), i(), n.hair && !a && o.faceUnderHair && Hl(e, s, n.hair, { ...o, motion: Uo(r) }), n.facialHair && H5(e, s, n.facialHair, o), n.glasses && D5(e, s, n.glasses, o), n.hat && !a && Hg(e, s, n.hat, { lineWidth: o.lineWidth, hairVolume: n.hair?.volume ?? 0 });
+  const a = qg(s);
+  Yg(n) && L5(e, s, o), n.hair && !a && !o.faceUnderHair && Hl(e, s, n.hair, { ...o, motion: Uo(r) }), n.facialHair && q5(e, s, n.facialHair, o, r.mouthWidth ?? 1), i(), n.hair && !a && o.faceUnderHair && Hl(e, s, n.hair, { ...o, motion: Uo(r) }), n.facialHair && Y5(e, s, n.facialHair, o), n.glasses && U5(e, s, n.glasses, o), n.hat && !a && Bg(e, s, n.hat, { lineWidth: o.lineWidth, hairVolume: n.hair?.volume ?? 0 });
 }
-function Dg(t, e, n, s, r, o) {
-  Fg(s) && (n.hair && Hl(e, s, n.hair, { ...o, motion: Uo(r) }), n.hat && Hg(e, s, n.hat, { lineWidth: o.lineWidth, hairVolume: n.hair?.volume ?? 0 }));
+function Kg(t, e, n, s, r, o) {
+  qg(s) && (n.hair && Hl(e, s, n.hair, { ...o, motion: Uo(r) }), n.hat && Bg(e, s, n.hat, { lineWidth: o.lineWidth, hairVolume: n.hair?.volume ?? 0 }));
 }
-const q0 = 40, X5 = 0.215 + 0.205, le = (t, e) => {
+const U0 = 40, nv = 0.215 + 0.205, le = (t, e) => {
   const n = {};
   for (const s of ["left", "right"]) for (const [r, o] of Object.entries(e)) n[`${t}.${s}.${r}`] = o;
   return n;
 }, ut = (t, e) => t[e] ?? lt[e] ?? 0;
 function Rc(t, e, n = lt, s = 1) {
-  const r = vi(t), o = e * Math.PI * 2, i = Math.sin(o) * s, a = Math.cos(o) * s, l = Lu(r, o), c = r.crouch ?? 0, h = r.forearm ?? 0, d = { ...lt, ...n };
+  const r = vi(t), o = e * Math.PI * 2, i = Math.sin(o) * s, a = Math.cos(o) * s, l = zu(r, o), c = r.crouch ?? 0, h = r.forearm ?? 0, d = { ...lt, ...n };
   d.lean = ut(n, "lean") + r.lean * s, d.bend = ut(n, "bend") + (r.bend ?? 0);
-  const f = (r.shoulder ?? 0) + d.lean + d.bend, u = Fu(r, a);
+  const f = (r.shoulder ?? 0) + d.lean + d.bend, u = qu(r, a);
   d["leg.left.swing"] = r.swing * i + c * 0.6 + u.left * 0.5, d["leg.right.swing"] = -r.swing * i + c * 0.6 + u.right * 0.5, d["leg.left.knee"] = r.knee * Math.max(0, a) + c * 1.2 + u.left, d["leg.right.knee"] = r.knee * Math.max(0, -a) + c * 1.2 + u.right, d["leg.left.ankle"] = ut(n, "leg.left.ankle") - (r.tiptoe ?? 0), d["leg.right.ankle"] = ut(n, "leg.right.ankle") - (r.tiptoe ?? 0);
   for (const [p, g] of [["left", -1], ["right", 1]])
-    ut(n, `arm.${p}.spread`) > q0 || ut(n, `arm.${p}.swing`) > q0 || (d[`arm.${p}.swing`] = f + g * r.arm * i, d[`arm.${p}.elbow`] = ut(n, `arm.${p}.elbow`) + h + r.elbow * Math.max(0, g * i));
+    ut(n, `arm.${p}.spread`) > U0 || ut(n, `arm.${p}.swing`) > U0 || (d[`arm.${p}.swing`] = f + g * r.arm * i, d[`arm.${p}.elbow`] = ut(n, `arm.${p}.elbow`) + h + r.elbow * Math.max(0, g * i));
   return d["head.nod"] = ut(n, "head.nod") - r.lean * 0.5 * s + (r.headTilt ?? 0), d.side = ut(n, "side") + (r.sway ?? 0) * Math.sin(o), d.lift = ut(n, "lift") + (r.bounce ?? 0) * s * l, d.stretch = ut(n, "stretch") * (1 + (r.squash ?? 0) * (l - 0.5)), d;
 }
 function Hc(t, e, n = 1, s = 1) {
   const r = vi(t);
-  return 4 * X5 * s * e * Math.sin(r.swing * n * Math.PI / 180);
+  return 4 * nv * s * e * Math.sin(r.swing * n * Math.PI / 180);
 }
-const Vn = (t) => og[t], Lc = {
+const Vn = (t) => dg[t], Lc = {
   /** Squash down in a squint, shoot up stretched with arms flung up, hang, land squashed, end surprised. */
   take: (t) => [
     { after: 140, pose: { stretch: 0.8, bend: 10, lean: ut(t, "lean") - 4, ...le("arm", { spread: 6, swing: 0, elbow: 10 }), "eye.left": 0.35, "eye.right": 0.35, "brow.left": -0.6, "brow.right": -0.6, mouth: 0 }, easing: "ease-in-out" },
@@ -12374,7 +12540,7 @@ const Vn = (t) => og[t], Lc = {
     { after: 900, pose: { ...Vn("sad"), bend: 18, stretch: 0.92, lean: ut(t, "lean") + 5, "head.nod": 14, ...le("arm", { spread: 6, swing: 0, elbow: 4, bend: 0 }) }, easing: "ease-in-out" }
   ]
 };
-function G5(t, e) {
+function sv(t, e) {
   const n = kt(e.from ?? {}), s = e.speed ?? 1;
   let r = n;
   return [
@@ -12382,7 +12548,7 @@ function G5(t, e) {
     ...Lc[t](n).map((o) => (r = { ...r, ...o.pose }, { time: e.at + o.after * s, pose: r, act: !1, ...o.easing ? { easing: o.easing } : {} }))
   ];
 }
-function U5(t, e = lt) {
+function rv(t, e = lt) {
   const n = t * Math.PI * 2, s = Math.sin(n);
   return {
     ...e,
@@ -12406,7 +12572,7 @@ function U5(t, e = lt) {
     "leg.right.spread": 8
   };
 }
-function V5(t, e = lt) {
+function ov(t, e = lt) {
   const n = t * Math.PI * 2, s = Math.sin(n), r = Math.cos(n);
   return {
     ...e,
@@ -12424,20 +12590,20 @@ function V5(t, e = lt) {
     "leg.right.spread": 6
   };
 }
-const Y0 = { sweeping: U5, brushing: V5 };
-function $E(t, e, n = lt) {
-  const s = Y0[t];
-  if (!s) throw new Error(`humanCyclePose: ${dt("cycle", t, Object.keys(Y0))}`);
+const V0 = { sweeping: rv, brushing: ov };
+function FE(t, e, n = lt) {
+  const s = V0[t];
+  if (!s) throw new Error(`humanCyclePose: ${dt("cycle", t, Object.keys(V0))}`);
   return s(e, n);
 }
-function Bg(t) {
+function Xg(t) {
   const e = t.top ?? !0, n = t.length ?? 0.32, s = t.color ?? "#638c39", r = t.accent ?? "#87ae4e";
   if (typeof e != "boolean") throw new Error("leafOutfit: top must be a boolean");
   if (!Number.isFinite(n) || n < 0.2 || n > 0.45) throw new Error("leafOutfit: length must be 0.2..0.45");
   if (typeof s != "string" || typeof r != "string") throw new Error("leafOutfit: color and accent must be strings");
   return { top: e, length: n, color: s, accent: r };
 }
-function j0(t, e) {
+function J0(t, e) {
   const n = t.flatMap((r) => Array.from({ length: 8 }, (o, i) => ({
     x: r.x + Math.cos(i * Math.PI / 4) * e,
     y: r.y + Math.sin(i * Math.PI / 4) * e
@@ -12449,22 +12615,22 @@ function j0(t, e) {
   });
   return s;
 }
-const K0 = (t) => t.flatMap((e) => [e.left, e.right]);
-function zg(t, e = {}) {
-  const { top: n, length: s } = Bg(e), r = t.bodyContours;
+const Z0 = (t) => t.flatMap((e) => [e.left, e.right]);
+function Gg(t, e = {}) {
+  const { top: n, length: s } = Xg(e), r = t.bodyContours;
   if (!r?.spine) throw new Error("leafOutfit requires organic body contours");
   const o = r.spine.samples.filter((a) => a.at <= 0.3), i = ["left", "right"].flatMap((a) => r[`leg.${a}`]?.samples.filter((l) => l.at <= s) ?? []);
   return {
-    ...n ? { top: j0(K0(r.spine.samples.filter((a) => a.at >= 0.52 && a.at <= 0.91)), t.height * 0.01) } : {},
-    skirt: j0(K0([...o, ...i]), t.height * 0.012)
+    ...n ? { top: J0(Z0(r.spine.samples.filter((a) => a.at >= 0.52 && a.at <= 0.91)), t.height * 0.01) } : {},
+    skirt: J0(Z0([...o, ...i]), t.height * 0.012)
   };
 }
-function J5(t, e) {
+function iv(t, e) {
   t.beginPath(), t.moveTo(e[0].x, e[0].y);
   for (const n of e.slice(1)) t.lineTo(n.x, n.y);
   t.closePath();
 }
-function Z5(t, e, n) {
+function av(t, e, n) {
   const s = e.x - t.x, r = e.y - t.y, o = Math.hypot(s, r) || 1, i = -r / o, a = s / o, l = [];
   for (const c of [1, -1]) for (let h = 0; h <= 16; h++) {
     const d = c === 1 ? h / 16 : 1 - h / 16, u = 3 * (1 - d) * d * n * c;
@@ -12472,14 +12638,14 @@ function Z5(t, e, n) {
   }
   return l;
 }
-function X0(t, e, n, s, r, o) {
+function Q0(t, e, n, s, r, o) {
   const i = e.lineWidth * 0.7;
   if (n.shape(s, r, i), n.look === "silhouette") return;
-  t.save(), J5(t, s), t.clip();
+  t.save(), iv(t, s), t.clip();
   const a = Math.min(...s.map((u) => u.x)), l = Math.max(...s.map((u) => u.x)), c = Math.min(...s.map((u) => u.y)), h = Math.max(...s.map((u) => u.y)), d = l - a, f = h - c;
   for (let u = 0; u < 2; u++) for (let p = 0; p < 5; p++) {
     const g = { x: a + d * (p / 4 + (u ? 0.07 : -0.04)), y: c + f * (u ? 0.38 : -0.1) }, m = { x: g.x + d * 0.09, y: g.y + f * 0.78 };
-    n.shape(Z5(g, m, d * 0.13), (p + u) % 2 ? r : o, i * 0.6), n.line([g, { x: g.x * 0.45 + m.x * 0.55, y: g.y * 0.45 + m.y * 0.55 }, m], i * 0.45);
+    n.shape(av(g, m, d * 0.13), (p + u) % 2 ? r : o, i * 0.6), n.line([g, { x: g.x * 0.45 + m.x * 0.55, y: g.y * 0.45 + m.y * 0.55 }, m], i * 0.45);
     for (const b of [0.32, 0.52, 0.7]) {
       const k = { x: g.x + (m.x - g.x) * b, y: g.y + (m.y - g.y) * b };
       n.line([{ x: k.x - d * 0.045, y: k.y - f * 0.065 }, k, { x: k.x + d * 0.045, y: k.y - f * 0.05 }], i * 0.3);
@@ -12487,38 +12653,38 @@ function X0(t, e, n, s, r, o) {
   }
   t.restore();
 }
-function Q5(t = {}) {
-  const e = Bg(t), { color: n, accent: s } = e, r = (o) => (i, a, l) => {
-    const c = zg(a, e);
-    o === "spine" && c.top && X0(i, a, l, c.top, n, s);
+function lv(t = {}) {
+  const e = Xg(t), { color: n, accent: s } = e, r = (o) => (i, a, l) => {
+    const c = Gg(a, e);
+    o === "spine" && c.top && Q0(i, a, l, c.top, n, s);
     const h = ["spine", "leg.left", "leg.right"].reduce((d, f) => a.parts[d].order > a.parts[f].order ? d : f);
-    o === h && X0(i, a, l, c.skirt, n, s);
+    o === h && Q0(i, a, l, c.skirt, n, s);
   };
   return { parts: { spine: { over: r("spine") }, "leg.left": { over: r("leg.left") }, "leg.right": { over: r("leg.right") } } };
 }
-const tv = { apron: "#d8b48a", labCoat: "#f4f6f8", hoodie: "#6b7280", cardigan: "#6b8e4e", overalls: "", sari: "#16a34a" }, Sa = (t, e, n) => t.slice(Math.floor((t.length - 1) * e), Math.ceil((t.length - 1) * n) + 1), mt = (t, e, n) => ({ x: t.x + (e.x - t.x) * n, y: t.y + (e.y - t.y) * n });
-function ev(t) {
+const cv = { apron: "#d8b48a", labCoat: "#f4f6f8", hoodie: "#6b7280", cardigan: "#6b8e4e", overalls: "", sari: "#16a34a" }, Sa = (t, e, n) => t.slice(Math.floor((t.length - 1) * e), Math.ceil((t.length - 1) * n) + 1), mt = (t, e, n) => ({ x: t.x + (e.x - t.x) * n, y: t.y + (e.y - t.y) * n });
+function hv(t) {
   return t.parts["leg.left"].order > t.parts["leg.right"].order ? "left" : "right";
 }
-const G0 = (t) => Math.max(t.parts["leg.left"].order, t.parts["leg.right"].order) > t.parts.spine.order, Zt = (t) => t.bodyForward?.[2] ?? Math.cos(t.turn * Math.PI / 2), ze = (t) => t.bodyForward?.[0] ?? Math.sin(t.turn * Math.PI / 2);
-function U0(t, e, n) {
+const td = (t) => Math.max(t.parts["leg.left"].order, t.parts["leg.right"].order) > t.parts.spine.order, Zt = (t) => t.bodyForward?.[2] ?? Math.cos(t.turn * Math.PI / 2), ze = (t) => t.bodyForward?.[0] ?? Math.sin(t.turn * Math.PI / 2);
+function ed(t, e, n) {
   t.save(), t.beginPath(), t.moveTo(e[0].x, e[0].y);
   for (const s of e.slice(1)) t.lineTo(s.x, s.y);
   t.closePath(), t.clip(), n(), t.restore();
 }
-function V0(t, e, n = 0) {
+function nd(t, e, n = 0) {
   const s = e * (t.length - 1), r = Math.min(t.length - 2, Math.floor(s)), o = t[r], i = t[r + 1], a = mt(o, i, s - r), l = Math.hypot(i.x - o.x, i.y - o.y) || 1;
   return { x: a.x + (i.y - o.y) / l * n, y: a.y - (i.x - o.x) / l * n };
 }
-function nv(t = {}) {
+function dv(t = {}) {
   if (t = { ...t }, t.top !== void 0 && !["tshirt", "shirt", "blouse", "dress"].includes(t.top)) throw new Error(`basicOutfit: unknown top '${t.top}'`);
   if (t.trouserStyle !== void 0 && !["plain", "jeans", "cargo"].includes(t.trouserStyle)) throw new Error(`basicOutfit: unknown trouser style '${t.trouserStyle}'`);
-  const e = t.top, n = t.trouserStyle ?? "plain", s = t.collar ?? e === "shirt", r = t.shirt ?? "#e2493b", o = e === "dress" ? r : t.trousers ?? "#24476b", i = t.sleeves ?? "short", a = e === "dress" ? "skirt" : t.bottom ?? "trousers", l = t.over === "labCoat", c = t.over === "hoodie", h = t.over === "cardigan", d = t.over === "overalls", f = t.over === "sari", u = t.overColor ?? (t.over && t.over !== "overalls" ? tv[t.over] : o), p = t.shoes === "boots", g = t.shoeColor ?? "#3b2a1e", m = ($) => $.lineWidth * 0.45, b = ($, R, q, G) => {
+  const e = t.top, n = t.trouserStyle ?? "plain", s = t.collar ?? e === "shirt", r = t.shirt ?? "#e2493b", o = e === "dress" ? r : t.trousers ?? "#24476b", i = t.sleeves ?? "short", a = e === "dress" ? "skirt" : t.bottom ?? "trousers", l = t.over === "labCoat", c = t.over === "hoodie", h = t.over === "cardigan", d = t.over === "overalls", f = t.over === "sari", u = t.overColor ?? (t.over && t.over !== "overalls" ? cv[t.over] : o), p = t.shoes === "boots", g = t.shoeColor ?? "#3b2a1e", m = ($) => $.lineWidth * 0.45, b = ($, R, q, G) => {
     const N = R.parts[`leg.${G}`].points;
     if (a === "skirt" && !d) return;
     const W = a === "shorts" && !d, B = R.bodyContours?.[`leg.${G}`], U = B ? ka(B, 0, W ? 0.5 : 1, R.height * 6e-3) : Kt(W ? Sa(N, 0, 0.5) : N, R.height * (W ? 0.085 : 0.08), R.height * (W ? 0.07 : 0.05));
-    q.shape(U, o, m(R)), !(n === "plain" || Zt(R) < 0.15) && U0($, U, () => {
-      const F = (D, Z = 0) => V0(N, D, Z * R.height);
+    q.shape(U, o, m(R)), !(n === "plain" || Zt(R) < 0.15) && ed($, U, () => {
+      const F = (D, Z = 0) => nd(N, D, Z * R.height);
       if (n === "jeans")
         q.line([F(0.07, -0.018), F(0.17, -0.02), F(0.23, 0), F(0.17, 0.02), F(0.07, 0.018)], m(R) * 0.65), q.line([F(0.27, 0.013), ...[0.4, 0.55, 0.7, 0.85, 0.96].filter((D) => !W || D < 0.5).map((D) => F(D, 0.013))], m(R) * 0.5);
       else {
@@ -12556,8 +12722,8 @@ function nv(t = {}) {
   }, M = ($, R, q) => {
     const G = Zt(R);
     if (!e || G < 0.2 || c) return;
-    const { top: N, hip: W } = y(R), B = ze(R) * R.height * 0.025, U = [N, W], F = (D, Z = 0) => V0(U, D, B + Z * R.height * G);
-    U0($, w(R), () => {
+    const { top: N, hip: W } = y(R), B = ze(R) * R.height * 0.025, U = [N, W], F = (D, Z = 0) => nd(U, D, B + Z * R.height * G);
+    ed($, w(R), () => {
       if (e === "shirt") {
         q.line([F(0.12), F(0.92)], m(R) * 0.65);
         for (const D of [0.24, 0.4, 0.56, 0.72, 0.88]) {
@@ -12671,7 +12837,7 @@ function nv(t = {}) {
     R.shape(Kt([F, O], D * 2, D * 1.6), u, m($));
   }, C = ($, R) => {
     if ($.bodyContours) {
-      R.shape(zg($, { top: !1, length: 0.45 }).skirt, o, m($));
+      R.shape(Gg($, { top: !1, length: 0.45 }).skirt, o, m($));
       return;
     }
     const { hip: q, top: G } = y($), N = mt(q, G, 0.18), W = [$.points["knee.left"], $.points["knee.right"]], B = mt(q, { x: (W[0].x + W[1].x) / 2, y: (W[0].y + W[1].y) / 2 }, 1.05), U = $.height * 0.075, F = Math.max($.height * 0.13, Math.abs(W[0].x - W[1].x) / 2 + $.height * 0.08), D = B.x - N.x, Z = B.y - N.y, O = Math.hypot(D, Z) || 1, j = { x: -Z / O, y: D / O };
@@ -12743,7 +12909,7 @@ function nv(t = {}) {
       const ot = w($);
       for (let ct = 0; ct < Q.length; ct++) {
         const ft = Q[ct], yt = Q[(ct + 1) % Q.length];
-        ug({ x: (ft.x + yt.x) / 2, y: (ft.y + yt.y) / 2 }, ot) || R.line([ft, yt], m($));
+        wg({ x: (ft.x + yt.x) / 2, y: (ft.y + yt.y) / 2 }, ot) || R.line([ft, yt], m($));
       }
       return;
     }
@@ -12754,7 +12920,7 @@ function nv(t = {}) {
   }, H = l || c || h, z = H ? u : r, K = H || i === "long" ? 0.95 : 0.45, _ = H || i !== "none", X = ($, R) => {
     a === "skirt" && !d && !f && C($, R), f && P($, R), l && tt($, R, !0), t.over === "apron" && J($, R);
   }, nt = ($) => (R, q, G) => {
-    R.save(), x(R, q), b(R, q, G, $), p && k(q, G, $), R.restore(), ev(q) === $ && G0(q) && X(q, G);
+    R.save(), x(R, q), b(R, q, G, $), p && k(q, G, $), R.restore(), hv(q) === $ && td(q) && X(q, G);
   };
   return {
     parts: {
@@ -12762,7 +12928,7 @@ function nv(t = {}) {
       "leg.right": { clip: x, over: nt("right") },
       spine: {
         over: ($, R, q) => {
-          c && Zt(R) >= 0 && S(R, q), E(R, q), M($, R, q), s && !c && L(R, q), t.tie && !c && Y(R, q, t.tie), l && tt(R, q, !1), h && T(R, q), c && (Zt(R) < 0 && S(R, q), v(R, q)), d && A(R, q), f && I(R, q), G0(R) || X(R, q);
+          c && Zt(R) >= 0 && S(R, q), E(R, q), M($, R, q), s && !c && L(R, q), t.tie && !c && Y(R, q, t.tie), l && tt(R, q, !1), h && T(R, q), c && (Zt(R) < 0 && S(R, q), v(R, q)), d && A(R, q), f && I(R, q), td(R) || X(R, q);
         }
       },
       "arm.left": { over: _ ? ($, R, q) => V(R, q, "left", z, K) : void 0 },
@@ -12770,7 +12936,7 @@ function nv(t = {}) {
     }
   };
 }
-const qg = {
+const Ug = {
   mug: { color: "#e2493b", hands: "one" },
   phone: { color: "#2b2f36", hands: "one" },
   book: { color: "#3a6ea5", hands: "either" },
@@ -12781,12 +12947,12 @@ const qg = {
   cane: { color: "#6b4630", hands: "one" },
   parcel: { color: "#c9a06a", hands: "both" }
 };
-function sv(t) {
+function fv(t) {
   const e = {};
   for (const n of ["left", "right", "both"]) {
     const s = t[n];
     if (!s) continue;
-    const r = typeof s == "string" ? s : s.item, o = qg[r];
+    const r = typeof s == "string" ? s : s.item, o = Ug[r];
     if (!o) throw new Error(`holding: unknown item '${r}'`);
     if (n === "both" && o.hands === "one") throw new Error(`holding: a ${r} is held in one hand ('left' or 'right'), not 'both'`);
     if (n !== "both" && o.hands === "both") throw new Error(`holding: a ${r} is held in both hands ('both')`);
@@ -12811,7 +12977,7 @@ const Zn = (t, e, n, s, r = 12) => Array.from({ length: r + 1 }, (o, i) => {
   const a = n + (s - n) * i / r;
   return { x: t.x + Math.cos(a) * e, y: t.y + Math.sin(a) * e };
 });
-function J0(t, e, n, s, r, o = 1, i) {
+function sd(t, e, n, s, r, o = 1, i) {
   const { point: a, along: l } = n, c = s / 300;
   switch (e.item) {
     case "mug": {
@@ -12878,37 +13044,37 @@ function J0(t, e, n, s, r, o = 1, i) {
     }
   }
 }
-const Z0 = (t, e) => (t[`held.${e}`] ?? 1) >= 0.5, Q0 = (t) => Math.sin(t * Math.PI / 2);
-function rv(t) {
+const rd = (t, e) => (t[`held.${e}`] ?? 1) >= 0.5, od = (t) => Math.sin(t * Math.PI / 2);
+function uv(t) {
   const e = (o) => Math.max(1, o.lineWidth * 0.45), n = (o) => (i, a, l, c, h) => {
     const d = t[o];
-    d && Z0(h ?? {}, o) && J0(l, d, Ta(a, o), a.height, e(a), Q0(a.turn), a.head.center.y - a.head.ry);
+    d && rd(h ?? {}, o) && sd(l, d, Ta(a, o), a.height, e(a), od(a.turn), a.head.center.y - a.head.ry);
   }, s = (o, i, a, l, c) => {
     const h = t.both;
-    if (!h || !Z0(c ?? {}, "both")) return;
+    if (!h || !rd(c ?? {}, "both")) return;
     const d = Ta(i, "left"), f = Ta(i, "right"), u = {
       point: { x: (d.point.x + f.point.x) / 2, y: (d.point.y + f.point.y) / 2 },
       along: { x: (d.along.x + f.along.x) / 2, y: (d.along.y + f.along.y) / 2 },
       depth: (d.depth + f.depth) / 2
     };
-    J0(a, h, u, i.height, e(i), Q0(i.turn), i.head.center.y - i.head.ry);
+    sd(a, h, u, i.height, e(i), od(i.turn), i.head.center.y - i.head.ry);
   }, r = { parts: {} };
   if (t.left && (r.parts["arm.left"] = { over: n("left") }), t.right && (r.parts["arm.right"] = { over: n("right") }), t.both) {
     const o = (i) => (a, l, c, h, d) => {
       const f = i === "left" ? "right" : "left";
       (i === "left" ? l.parts["arm.left"].depth >= l.parts["arm.right"].depth : l.parts["arm.right"].depth > l.parts[`arm.${f}`].depth) && s(a, l, c, h, d);
     };
-    for (const i of ["left", "right"]) r.parts[`arm.${i}`] = { ...r.parts[`arm.${i}`], over: ov(r.parts[`arm.${i}`]?.over, o(i)) };
+    for (const i of ["left", "right"]) r.parts[`arm.${i}`] = { ...r.parts[`arm.${i}`], over: gv(r.parts[`arm.${i}`]?.over, o(i)) };
   }
   return r;
 }
-function ov(t, e) {
+function gv(t, e) {
   return t ? (n, s, r, o, i) => {
     t(n, s, r, o, i), e(n, s, r, o, i);
   } : e;
 }
 const bs = (t, e, n) => Math.min(n, Math.max(e, t)), tr = (t, e) => typeof t == "number" && Number.isFinite(t) ? t : e;
-function iv(t = {}) {
+function pv(t = {}) {
   const e = t.limbs ?? "tube";
   if (e !== "tube" && e !== "line") throw new Error(`bean: unknown limbs '${String(e)}' (tube | line)`);
   const n = t.sleeves ?? "short";
@@ -12929,19 +13095,19 @@ function iv(t = {}) {
     tie: t.tie ?? null,
     coat: t.coat ?? null,
     fedora: t.fedora ?? null,
-    skirt: av(t.skirt),
+    skirt: mv(t.skirt),
     drape: t.drape ?? null,
     bangles: t.bangles ?? null
   };
 }
-function av(t) {
+function mv(t) {
   if (t == null) return null;
   if (typeof t == "string") return { color: t, length: 1 };
   if (typeof t != "object" || typeof t.color != "string") throw new Error("bean: skirt is a colour or { color, length }");
   return { color: t.color, length: bs(tr(t.length, 1), 0.1, 1) };
 }
 const ye = (t, e, n = 0.5) => ({ x: t.x + (e.x - t.x) * n, y: t.y + (e.y - t.y) * n });
-function lv(t, e) {
+function yv(t, e) {
   const { points: n } = e, s = ye(n["shoulder.left"], n["shoulder.right"]), r = n.hip, o = Math.hypot(s.x - r.x, s.y - r.y);
   return {
     cx: (s.x + r.x) / 2,
@@ -12951,7 +13117,7 @@ function lv(t, e) {
     angle: o > 1e-6 ? Math.atan2(s.y - r.y, s.x - r.x) : -Math.PI / 2
   };
 }
-function Yg(t) {
+function Vg(t) {
   const e = t.length, n = e * 0.58, s = -e * 0.62, r = t.width * 0.82, o = t.width * 0.74, i = t.width, a = (d) => [
     [{ x: n, y: d * r }, { x: n - e * 0.16, y: d * r }],
     // the shoulder
@@ -12968,8 +13134,8 @@ function Hn(t, e) {
   const n = Math.cos(t.angle), s = Math.sin(t.angle);
   return { x: t.cx + e.x * n - e.y * s, y: t.cy + e.x * s + e.y * n };
 }
-function PE(t, e = 8) {
-  const { start: n, segments: s } = Yg(t), r = [Hn(t, n)];
+function WE(t, e = 8) {
+  const { start: n, segments: s } = Vg(t), r = [Hn(t, n)];
   let o = n;
   for (const [i, a] of s) {
     for (let l = 1; l <= e; l++) {
@@ -12980,8 +13146,8 @@ function PE(t, e = 8) {
   }
   return r;
 }
-function cv(t, e, n = {}) {
-  const s = (h) => e.parts[h]?.depth ?? 0, r = (h) => (n[h] ?? 0) > e.height * (h.startsWith("leg.") ? dv : hv), o = s("arm.left") >= s("arm.right") ? ["arm.right", "arm.left"] : ["arm.left", "arm.right"], i = s("leg.left") >= s("leg.right") ? ["leg.right", "leg.left"] : ["leg.left", "leg.right"], a = (h) => r(h) || h === o[1], l = (h) => r(h) || t.limbs === "tube" && !t.trousers && !t.coat && !t.skirt, c = t.limbs === "tube" && !t.shirt && !t.coat;
+function bv(t, e, n = {}) {
+  const s = (h) => e.parts[h]?.depth ?? 0, r = (h) => (n[h] ?? 0) > e.height * (h.startsWith("leg.") ? kv : wv), o = s("arm.left") >= s("arm.right") ? ["arm.right", "arm.left"] : ["arm.left", "arm.right"], i = s("leg.left") >= s("leg.right") ? ["leg.right", "leg.left"] : ["leg.left", "leg.right"], a = (h) => r(h) || h === o[1], l = (h) => r(h) || t.limbs === "tube" && !t.trousers && !t.coat && !t.skirt, c = t.limbs === "tube" && !t.shirt && !t.coat;
   return [
     ...o.filter((h) => !a(h)),
     ...i.filter((h) => !l(h)),
@@ -12993,11 +13159,11 @@ function cv(t, e, n = {}) {
     "head"
   ];
 }
-const hv = 0.08, dv = 0.12;
+const wv = 0.08, kv = 0.12;
 function to(t, e) {
   return (t.parts[e]?.order ?? 0) > (t.parts.spine?.order ?? 0);
 }
-function fv(t, e) {
+function vv(t, e) {
   if (t.beginPath(), t.moveTo(e[0].x, e[0].y), e.length === 2) {
     t.lineTo(e[1].x, e[1].y);
     return;
@@ -13018,10 +13184,10 @@ function Ea(t, e, n, s, r) {
   r && Ut(t, e, n * 1.9, r), Ut(t, e, n, s);
 }
 function Ut(t, e, n, s) {
-  e.length < 2 || (t.lineCap = "round", t.lineJoin = "round", fv(t, e), t.strokeStyle = s, t.lineWidth = n, t.stroke());
+  e.length < 2 || (t.lineCap = "round", t.lineJoin = "round", vv(t, e), t.strokeStyle = s, t.lineWidth = n, t.stroke());
 }
 function Mr(t, e) {
-  const { start: n, segments: s } = Yg(e), r = Hn(e, n);
+  const { start: n, segments: s } = Vg(e), r = Hn(e, n);
   t.moveTo(r.x, r.y);
   for (const [o, i] of s) {
     const a = Hn(e, o), l = Hn(e, i);
@@ -13033,52 +13199,52 @@ function no(t, e, n, s, r) {
   for (const i of [() => Mr(t, e), () => t.arc(n.x, n.y, s, 0, Math.PI * 2)])
     t.save(), t.beginPath(), t.rect(-1e6, -1e6, 2 * 1e6, 2 * 1e6), i(), t.clip("evenodd"), r(), t.restore();
 }
-function uv(t, e, n) {
+function Mv(t, e, n) {
   return { x: t.x - Math.cos(e.angle) * n, y: t.y - Math.sin(e.angle) * n };
 }
-function jg(t, e, n, s, r, o, i, a, l) {
+function Jg(t, e, n, s, r, o, i, a, l) {
   t.beginPath(), t.ellipse(e, n, s, r, o, 0, Math.PI * 2), t.fillStyle = i, t.fill(), t.lineWidth = l, t.strokeStyle = a, t.stroke();
 }
-function Kg(t, e, n) {
+function Zg(t, e, n) {
   const s = Math.atan2(e.y - t.y, e.x - t.x), r = n * 0.012;
   return { x: e.x + Math.cos(s) * r, y: e.y + Math.sin(s) * r, rx: n * 0.031, ry: n * 0.025, angle: s };
 }
-function gv(t, e, n, s) {
+function xv(t, e, n, s) {
   const r = e.x - t.x, o = e.y - t.y, i = Math.abs(r) > n * 4e-3 ? Math.sign(r) : s, a = Math.max(Math.abs(r), n * 0.03), l = Math.max(0, Math.abs(o) - n * 0.02), c = Math.atan2(Math.sign(o) * l, a);
   return { x: t.x, ankle: t.y, ground: e.y, dir: i, length: a + n * 0.035, tip: c };
 }
-const pv = "#d6d3d1", mv = "#3f3f46";
-function td(t) {
+const Sv = "#d6d3d1", Tv = "#3f3f46";
+function id(t) {
   const e = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(t.trim())?.[1];
   if (!e) return !1;
   const n = e.length === 3 ? [...e].map((i) => i + i).join("") : e, [s, r, o] = [0, 2, 4].map((i) => parseInt(n.slice(i, i + 2), 16));
   return 0.299 * s + 0.587 * r + 0.114 * o < 110;
 }
-function yv(t, e, n, s, r, o, i) {
+function Ev(t, e, n, s, r, o, i) {
   const a = e.length, l = e.width, c = a * 0.58, d = -a * 0.62 - s * 0.62, f = l, u = l * 0.9, p = l * 1.45;
   t.save(), t.translate(e.cx, e.cy), t.rotate(e.angle), t.lineJoin = "round", t.lineCap = "round", t.strokeStyle = r, t.lineWidth = o, t.beginPath(), t.moveTo(c + a * 0.02, 0), t.quadraticCurveTo(c + a * 0.02, -f, c - a * 0.14, -f), t.quadraticCurveTo(a * 0.05, -u, -a * 0.08, -u), t.quadraticCurveTo(-a * 0.5, -u * 1.1, d, -p), t.lineTo(d, p), t.quadraticCurveTo(-a * 0.5, u * 1.1, -a * 0.08, u), t.quadraticCurveTo(a * 0.05, u, c - a * 0.14, f), t.quadraticCurveTo(c + a * 0.02, f, c + a * 0.02, 0), t.closePath(), t.fillStyle = n, t.fill(), t.stroke(), t.clip(), t.lineWidth = o * 0.8, t.beginPath(), t.moveTo(c, -l * 0.5), t.lineTo(-a * 0.02, l * 0.05), t.moveTo(c, l * 0.5), t.lineTo(-a * 0.02, -l * 0.05), t.moveTo(c - a * 0.2, -l * 0.62), t.lineTo(c - a * 0.12, -l * 0.38), t.moveTo(c - a * 0.2, l * 0.62), t.lineTo(c - a * 0.12, l * 0.38), t.stroke(), t.beginPath(), t.moveTo(-a * 0.02, l * 0.05), t.lineTo(d, l * 0.12), t.stroke(), t.fillStyle = "rgba(0,0,0,0.28)", t.fillRect(-a * 0.16, -u * 1.2, a * 0.11, u * 2.4), t.beginPath(), t.rect(-a * 0.17, -l * 0.18, a * 0.13, l * 0.36), t.fillStyle = "#c9a227", t.fill(), t.stroke(), t.fillStyle = r;
   for (const [g, m] of [[a * 0.22, -l * 0.3], [a * 0.22, l * 0.4], [-a * 0.32, -l * 0.3], [-a * 0.32, l * 0.45]])
     t.beginPath(), t.arc(g, m, i * 6e-3, 0, Math.PI * 2), t.fill();
   t.restore();
 }
-function bv(t, e, n, s, r, o = 0) {
+function Av(t, e, n, s, r, o = 0) {
   const i = e.rx, a = Math.max(-90, Math.min(90, o)) / 60 * i * 0.25;
   t.save(), t.translate(e.center.x, e.center.y), t.rotate(e.angle), t.lineJoin = "round", t.lineWidth = r, t.strokeStyle = s, t.beginPath(), t.ellipse(a * 0.5, -i * 0.62, i * 1.38, i * 0.22, 0, 0, Math.PI * 2), t.fillStyle = n, t.fill(), t.stroke(), t.beginPath(), t.moveTo(a - i * 0.78, -i * 0.64), t.bezierCurveTo(a - i * 0.82, -i * 1.05, a - i * 0.6, -i * 1.32, a - i * 0.22, -i * 1.24), t.quadraticCurveTo(a, -i * 1.12, a + i * 0.22, -i * 1.24), t.bezierCurveTo(a + i * 0.6, -i * 1.32, a + i * 0.82, -i * 1.05, a + i * 0.78, -i * 0.64), t.quadraticCurveTo(a, -i * 0.54, a - i * 0.78, -i * 0.64), t.closePath(), t.fillStyle = n, t.fill(), t.stroke(), t.clip(), t.fillStyle = s, t.fillRect(a - i, -i * 0.84, 2 * i, i * 0.17), t.restore();
 }
-function wv(t, e, n, s, r, o) {
+function $v(t, e, n, s, r, o) {
   const i = e.length * 1.3, a = n * 0.034, l = n * 0.066, c = n * 0.012;
-  t.save(), t.translate(e.x, e.ankle), t.scale(e.dir, 1), e.tip && t.rotate(e.tip), t.translate(0, e.ground - e.ankle), t.lineJoin = "round", t.lineWidth = o, t.strokeStyle = r, t.beginPath(), t.moveTo(-a, -c), t.lineTo(i * 0.82, -c), t.quadraticCurveTo(i + n * 0.012, -c, i + n * 0.01, -l * 0.42), t.quadraticCurveTo(i * 0.98, -l * 0.85, i * 0.62, -l * 0.82), t.quadraticCurveTo(i * 0.3, -l * 0.8, n * 0.012, -l), t.lineTo(-n * 0.012, -l), t.quadraticCurveTo(-a * 1.15, -l * 0.85, -a, -c), t.closePath(), t.fillStyle = s, t.fill(), t.stroke(), td(s) && (t.save(), t.clip(), t.strokeStyle = "rgba(255,255,255,0.35)", t.lineWidth = n * 6e-3, t.lineCap = "round", t.beginPath(), t.moveTo(i * 0.45, -l * 0.68), t.quadraticCurveTo(i * 0.85, -l * 0.72, i * 0.95, -l * 0.45), t.stroke(), t.restore()), t.beginPath(), t.moveTo(-a, -c), t.lineTo(i * 0.82, -c), t.quadraticCurveTo(i + n * 0.012, -c, i + n * 0.011, -c * 1.8), t.lineTo(i + n * 0.012, 0), t.lineTo(-a, 0), t.closePath(), t.fillStyle = td(s) ? mv : pv, t.fill(), t.stroke(), t.restore();
+  t.save(), t.translate(e.x, e.ankle), t.scale(e.dir, 1), e.tip && t.rotate(e.tip), t.translate(0, e.ground - e.ankle), t.lineJoin = "round", t.lineWidth = o, t.strokeStyle = r, t.beginPath(), t.moveTo(-a, -c), t.lineTo(i * 0.82, -c), t.quadraticCurveTo(i + n * 0.012, -c, i + n * 0.01, -l * 0.42), t.quadraticCurveTo(i * 0.98, -l * 0.85, i * 0.62, -l * 0.82), t.quadraticCurveTo(i * 0.3, -l * 0.8, n * 0.012, -l), t.lineTo(-n * 0.012, -l), t.quadraticCurveTo(-a * 1.15, -l * 0.85, -a, -c), t.closePath(), t.fillStyle = s, t.fill(), t.stroke(), id(s) && (t.save(), t.clip(), t.strokeStyle = "rgba(255,255,255,0.35)", t.lineWidth = n * 6e-3, t.lineCap = "round", t.beginPath(), t.moveTo(i * 0.45, -l * 0.68), t.quadraticCurveTo(i * 0.85, -l * 0.72, i * 0.95, -l * 0.45), t.stroke(), t.restore()), t.beginPath(), t.moveTo(-a, -c), t.lineTo(i * 0.82, -c), t.quadraticCurveTo(i + n * 0.012, -c, i + n * 0.011, -c * 1.8), t.lineTo(i + n * 0.012, 0), t.lineTo(-a, 0), t.closePath(), t.fillStyle = id(s) ? Tv : Sv, t.fill(), t.stroke(), t.restore();
 }
-function ed(t, e, n) {
+function ad(t, e, n) {
   const s = t.points[`hip.${e}`], r = t.points[`knee.${e}`], o = t.points[`ankle.${e}`], i = Math.hypot(r.x - s.x, r.y - s.y), a = Math.hypot(o.x - r.x, o.y - r.y), l = bs(n, 0, 1) * (i + a);
   return l <= i ? ye(s, r, i > 0 ? l / i : 0) : ye(r, o, a > 0 ? Math.min(1, (l - i) / a) : 1);
 }
-function kv(t) {
+function Pv(t) {
   const e = t.points, n = Math.hypot(e["knee.left"].x - e["hip.left"].x, e["knee.left"].y - e["hip.left"].y);
   return (e["knee.left"].y + e["knee.right"].y) / 2 - e.hip.y > 0.6 * n;
 }
-function vv(t, e, n, s, r, o) {
-  const i = e.height, a = s * 3.1, l = kv(e), c = e.points, h = Math.hypot(c["knee.left"].x - c["hip.left"].x, c["knee.left"].y - c["hip.left"].y) + Math.hypot(c["ankle.left"].x - c["knee.left"].x, c["ankle.left"].y - c["knee.left"].y), d = Math.min(0.93, n.length, l ? 1 : 1 - (a / 2 + r) / Math.max(h, 1)), f = [0, 0.25, 0.5, 0.75, 1].map((k) => k * d), u = f.map((k) => ed(e, "left", k)), p = f.map((k) => ed(e, "right", k));
+function Iv(t, e, n, s, r, o) {
+  const i = e.height, a = s * 3.1, l = Pv(e), c = e.points, h = Math.hypot(c["knee.left"].x - c["hip.left"].x, c["knee.left"].y - c["hip.left"].y) + Math.hypot(c["ankle.left"].x - c["knee.left"].x, c["ankle.left"].y - c["knee.left"].y), d = Math.min(0.93, n.length, l ? 1 : 1 - (a / 2 + r) / Math.max(h, 1)), f = [0, 0.25, 0.5, 0.75, 1].map((k) => k * d), u = f.map((k) => ad(e, "left", k)), p = f.map((k) => ad(e, "right", k));
   if (t.save(), t.lineCap = "round", t.lineJoin = "round", l) {
     const k = i * 0.035 * d, y = f.map((x, E) => {
       const M = E / (f.length - 1);
@@ -13103,7 +13269,7 @@ function vv(t, e, n, s, r, o) {
   const g = u[u.length - 1], m = p[p.length - 1], b = Math.sign(m.x - g.x) || 1;
   t.beginPath(), t.moveTo(g.x - b * a / 2, g.y + a * 0.1), t.lineTo(m.x + b * a / 2, m.y + a * 0.1), t.lineWidth = r, t.strokeStyle = o, t.stroke(), t.restore();
 }
-function Mv(t, e, n, s, r, o) {
+function Ov(t, e, n, s, r, o) {
   const i = Math.cos(n * Math.PI / 2);
   if (i <= 0.1) return;
   const a = e.length, l = e.width, c = a * 0.58, h = Math.sin(n * Math.PI / 2) * l * 0.55, d = Math.max(0.35, i), f = (g, m) => Hn(e, { x: g, y: h + m * d }), u = [f(c - a * 0.02, -l * 0.13), f(c - a * 0.02, l * 0.13), f(c - a * 0.13, l * 0.09), f(c - a * 0.13, -l * 0.09)], p = [f(c - a * 0.13, -l * 0.09), f(c - a * 0.13, l * 0.09), f(a * 0.02, l * 0.17), f(-a * 0.08, 0), f(a * 0.02, -l * 0.17)];
@@ -13112,7 +13278,7 @@ function Mv(t, e, n, s, r, o) {
     t.beginPath(), g.forEach((m, b) => b ? t.lineTo(m.x, m.y) : t.moveTo(m.x, m.y)), t.closePath(), t.fill(), t.stroke();
   t.restore();
 }
-function xv(t, e, n, s, r) {
+function Cv(t, e, n, s, r) {
   const o = e.length, i = o * 0.58, a = -o * 0.62, l = e.width * 0.82, c = e.width, h = [
     { x: i + o * 0.1, y: -l * 1.2 },
     { x: i + o * 0.1, y: -l * 0.2 },
@@ -13121,20 +13287,20 @@ function xv(t, e, n, s, r) {
   ].map((d) => Hn(e, d));
   t.save(), t.beginPath(), Mr(t, e), t.clip(), t.beginPath(), h.forEach((d, f) => f ? t.lineTo(d.x, d.y) : t.moveTo(d.x, d.y)), t.closePath(), t.fillStyle = n, t.fill(), t.lineWidth = r, t.lineJoin = "round", t.strokeStyle = s, t.stroke(), t.restore(), t.beginPath(), Mr(t, e), t.lineWidth = r, t.strokeStyle = s, t.stroke();
 }
-const Sv = [0.7, 0.78, 0.86];
-function Tv(t, e, n, s, r, o, i) {
+const _v = [0.7, 0.78, 0.86];
+function Rv(t, e, n, s, r, o, i) {
   const a = Math.atan2(n.y - e.y, n.x - e.x);
-  for (const l of Sv) {
+  for (const l of _v) {
     const c = ye(e, n, l);
-    jg(t, c.x, c.y, s * 6e-3, s * 0.019, a, r, o, i * 0.55);
+    Jg(t, c.x, c.y, s * 6e-3, s * 0.019, a, r, o, i * 0.55);
   }
 }
-function Ev(t, e, n, s, r) {
-  const o = n.height, i = n.points, a = r.ink, l = e.outlineWidth * o, c = e.limbWidth * o, h = e.lineWidth * o, d = e.limbs === "line", f = lv(e, n);
+function Hv(t, e, n, s, r) {
+  const o = n.height, i = n.points, a = r.ink, l = e.outlineWidth * o, c = e.limbWidth * o, h = e.lineWidth * o, d = e.limbs === "line", f = yv(e, n);
   if (t.save(), s === "spine") {
-    if (t.beginPath(), Mr(t, f), t.fillStyle = e.shirt ?? e.fill, t.fill(), t.lineWidth = l, t.strokeStyle = a, t.stroke(), e.drape && xv(t, f, e.drape, a, l), e.tie && Mv(t, f, n.turn, e.tie, a, l), e.coat) {
+    if (t.beginPath(), Mr(t, f), t.fillStyle = e.shirt ?? e.fill, t.fill(), t.lineWidth = l, t.strokeStyle = a, t.stroke(), e.drape && Cv(t, f, e.drape, a, l), e.tie && Ov(t, f, n.turn, e.tie, a, l), e.coat) {
       const u = (p) => Math.hypot(i[`knee.${p}`].x - i[`hip.${p}`].x, i[`knee.${p}`].y - i[`hip.${p}`].y);
-      yv(t, f, e.coat, (u("left") + u("right")) / 2, a, l, o);
+      Ev(t, f, e.coat, (u("left") + u("right")) / 2, a, l, o);
     }
   } else if (s === "neck") {
     const u = ye(i["shoulder.left"], i["shoulder.right"]), p = [u, n.head.center];
@@ -13144,16 +13310,16 @@ function Ev(t, e, n, s, r) {
       to(n, s) ? no(t, f, u, f.length * 0.25, g) : g(), Ut(t, p, c * 0.9, e.fill);
     }
   } else if (s.startsWith("arm.")) {
-    const u = s.slice(4), p = i[`elbow.${u}`], g = uv(i[`shoulder.${u}`], f, (d ? h : c) / 2 + l), m = i[`hand.${u}`], b = eo(g, p, m), k = !d && to(n, s), y = e.coat ? eo(g, p, ye(p, m, 0.8)) : null, w = c * 1.7, x = e.shirt, E = !!x && e.sleeves === "long", M = x && e.sleeves === "short" ? eo(g, ye(g, p, 0.25), ye(g, p, 0.5), 4) : null, S = c * 1.55, v = (y ? w : M ? S : c) / 2 + l * 2, T = () => {
+    const u = s.slice(4), p = i[`elbow.${u}`], g = Mv(i[`shoulder.${u}`], f, (d ? h : c) / 2 + l), m = i[`hand.${u}`], b = eo(g, p, m), k = !d && to(n, s), y = e.coat ? eo(g, p, ye(p, m, 0.8)) : null, w = c * 1.7, x = e.shirt, E = !!x && e.sleeves === "long", M = x && e.sleeves === "short" ? eo(g, ye(g, p, 0.25), ye(g, p, 0.5), 4) : null, S = c * 1.55, v = (y ? w : M ? S : c) / 2 + l * 2, T = () => {
       d || Ut(t, b, c + 2 * l, a), M && Ut(t, M, S + 2 * l, a);
     };
     if (d && !E && Ea(t, b, h, a, e.halo), d && E && Ut(t, b, c + 2 * l, a), k ? no(t, f, g, v, T) : T(), (!d || E) && Ut(t, b, c, E ? x : e.fill), M && Ut(t, M, S, x), y) {
       const A = () => Ut(t, y, w + 2 * l, a);
       to(n, s) ? no(t, f, g, v, A) : A(), Ut(t, y, w, e.coat);
     }
-    if (e.bangles && Tv(t, p, m, o, e.bangles, a, l), r.hands === "mitten") {
-      const A = Kg(p, m, o);
-      jg(t, A.x, A.y, A.rx, A.ry, A.angle, e.fill, a, l);
+    if (e.bangles && Rv(t, p, m, o, e.bangles, a, l), r.hands === "mitten") {
+      const A = Zg(p, m, o);
+      Jg(t, A.x, A.y, A.rx, A.ry, A.angle, e.fill, a, l);
     } else r.hands === "dot" && d && (t.beginPath(), t.arc(m.x, m.y, h * 0.9, 0, Math.PI * 2), t.fillStyle = a, t.fill());
   } else if (s.startsWith("leg.")) {
     const u = s.slice(4), p = i[`hip.${u}`], g = i[`ankle.${u}`], m = e.trousers ? c * 1.35 : d ? h : c, b = i[`knee.${u}`], k = Math.hypot(b.x - g.x, b.y - g.y) || 1, y = Math.min(k * 0.4, m / 2 + l + o * 0.012), w = { x: g.x + (b.x - g.x) / k * y, y: g.y + (b.y - g.y) / k * y }, x = eo(p, b, w), E = to(n, s);
@@ -13163,9 +13329,9 @@ function Ev(t, e, n, s, r) {
       E ? no(t, f, p, m / 2 + l * 2, T) : T(), Ut(t, x, m, e.trousers ?? e.fill);
     }
     const S = (n.turn % 4 + 4) % 4 > 2 ? -1 : 1;
-    wv(t, gv(i[`ankle.${u}`], i[`toe.${u}`], o, S), o, e.shoes, a, l);
+    $v(t, xv(i[`ankle.${u}`], i[`toe.${u}`], o, S), o, e.shoes, a, l);
     const v = `leg.${u === "left" ? "right" : "left"}`;
-    e.skirt && (n.parts[s]?.order ?? 0) >= (n.parts[v]?.order ?? 0) && vv(t, n, e.skirt, c, l, a);
+    e.skirt && (n.parts[s]?.order ?? 0) >= (n.parts[v]?.order ?? 0) && Iv(t, n, e.skirt, c, l, a);
   }
   t.restore();
 }
@@ -13183,16 +13349,16 @@ function Lr(t = {}) {
   if (t.build && !(t.build in $l)) throw new Error(`character: unknown build '${t.build}'`);
   const e = t.build ? $l[t.build] : {}, n = (t.proportions ?? "bold") === "bold", s = t.figure ?? "fluid";
   if (!["fluid", "stick", "organic", "bean"].includes(s)) throw new Error(`character: unknown figure '${s}'`);
-  const r = t.height ?? 300, o = s === "stick", i = s === "organic", a = s === "bean", l = a ? "clean" : t.look ?? "clean", c = a ? iv({
+  const r = t.height ?? 300, o = s === "stick", i = s === "organic", a = s === "bean", l = a ? "clean" : t.look ?? "clean", c = a ? pv({
     ...t.outfit ? { shirt: t.outfit.shirt, trousers: t.outfit.trousers, ...t.outfit.sleeves ? { sleeves: t.outfit.sleeves } : {}, ...t.outfit.tie ? { tie: t.outfit.tie } : {} } : {},
     ...t.lineWidth !== void 0 ? { outlineWidth: t.lineWidth / r } : {},
     ...t.bean
-  }) : void 0, h = t.shoulderWidth ?? e.shoulderWidth ?? (i ? 0.07 : a ? 0.04 : 0.06), d = i && t.body?.measurements !== void 0 ? Nk(t.body.measurements) : void 0, f = t.hipWidth ?? d ?? e.hipWidth ?? (i ? 0.045 : a ? 0.02 : 0.022), u = c ? c.outlineWidth * r : t.lineWidth ?? r * (i ? 5e-3 : n ? 0.045 : 0.022), p = t.ink ?? (i ? "#53362d" : a ? "#111111" : l === "pencil" ? "#2f2f33" : "#1e293b"), g = t.skin ?? (i ? "#f1bf98" : l === "pencil" ? "none" : "#ffffff"), m = i ? Dk(t.body ?? {}, { skin: g, ink: p, lineWidth: u, shoulderWidth: h, hipWidth: f }) : void 0;
+  }) : void 0, h = t.shoulderWidth ?? e.shoulderWidth ?? (i ? 0.07 : a ? 0.04 : 0.06), d = i && t.body?.measurements !== void 0 ? Gk(t.body.measurements) : void 0, f = t.hipWidth ?? d ?? e.hipWidth ?? (i ? 0.045 : a ? 0.02 : 0.022), u = c ? c.outlineWidth * r : t.lineWidth ?? r * (i ? 5e-3 : n ? 0.045 : 0.022), p = t.ink ?? (i ? "#53362d" : a ? "#111111" : l === "pencil" ? "#2f2f33" : "#1e293b"), g = t.skin ?? (i ? "#f1bf98" : l === "pencil" ? "none" : "#ffffff"), m = i ? Uk(t.body ?? {}, { skin: g, ink: p, lineWidth: u, shoulderWidth: h, hipWidth: f }) : void 0;
   if (t.leafOutfit && !i) throw new Error("character: leafOutfit requires figure: 'organic'");
-  const b = t.outfit && !a ? nv(t.outfit) : null, k = t.holding ? sv(t.holding) : {};
+  const b = t.outfit && !a ? dv(t.outfit) : null, k = t.holding ? fv(t.holding) : {};
   let y = b ? Aa(b, t.layers ?? {}) : t.layers ?? {};
-  return t.leafOutfit && (y = Aa(Q5(t.leafOutfit), y)), Object.keys(k).length > 0 && (y = Aa(y, rv(k))), {
-    plan: t.plan ?? rg({
+  return t.leafOutfit && (y = Aa(lv(t.leafOutfit), y)), Object.keys(k).length > 0 && (y = Aa(y, uv(k))), {
+    plan: t.plan ?? hg({
       headSize: t.headSize ?? e.headSize ?? (i ? 0.27 : n ? 0.3 : 0.24),
       shoulderWidth: o ? 0 : h,
       hipWidth: o ? 0 : f,
@@ -13204,7 +13370,7 @@ function Lr(t = {}) {
     ...m ? { body: m } : {},
     ...c ? { bean: c } : {},
     look: l,
-    illustrated: Nw(t.illustrated, m?.shading.light),
+    illustrated: Gw(t.illustrated, m?.shading.light),
     height: r,
     lineWidth: m?.outline.width ?? u,
     ink: m?.outline.color ?? p,
@@ -13217,7 +13383,7 @@ function Lr(t = {}) {
     hands: t.hands ?? (i ? "cartoon" : a ? "mitten" : "dot"),
     handStyle: t.handStyle ?? (i ? "natural" : "glove"),
     handSize: t.handSize ?? (i ? 0.073 : t.handStyle === "natural" ? 0.14 : 0.17),
-    head: j5(t),
+    head: tv(t),
     face: {
       ...i ? { style: "anime", projection: "volume", iris: "#66422e", nose: !0 } : {},
       ...a ? { style: "oval", projection: "volume", ...t.bean?.shades ? { shades: !0 } : {} } : {},
@@ -13227,13 +13393,13 @@ function Lr(t = {}) {
     }
   };
 }
-function IE(t, e, n, s) {
+function NE(t, e, n, s) {
   const { point: r, facing: o } = fn(t, [e, n, s]);
   return { point: r, facing: o };
 }
-const Fl = (t) => t.rest[1] < -0.5, Av = 0.3;
-function $v(t, e, n) {
-  return t.figure === "stick" ? Fl(e) ? n.slice(0, 3) : n : Fl(e) && n.length >= 3 ? $s(n[0], n[1], n[2], Av) : n.length === 3 ? $s(n[0], n[1], n[2], 1) : n;
+const Fl = (t) => t.rest[1] < -0.5, Lv = 0.3;
+function Fv(t, e, n) {
+  return t.figure === "stick" ? Fl(e) ? n.slice(0, 3) : n : Fl(e) && n.length >= 3 ? $s(n[0], n[1], n[2], Lv) : n.length === 3 ? $s(n[0], n[1], n[2], 1) : n;
 }
 function xr(t, e) {
   const n = t.plan.id === "human" ? { ...lt, ...e } : e;
@@ -13245,7 +13411,7 @@ function Ti(t, e, n) {
     const p = n.chains[u.id];
     s[u.id] = p.points;
     const g = p.depths.reduce((y, w) => y + w, 0) / p.depths.length, m = u.parent ? n.chains[u.parent] : void 0, b = m ? m.depths[u.at ?? m.depths.length - 1] : n.hipDepth, k = g - b;
-    o[u.id] = Math.abs(k) < i ? 0 : k, r[u.id] = { points: $v(t, u, p.points), depth: g, order: 0 };
+    o[u.id] = Math.abs(k) < i ? 0 : k, r[u.id] = { points: Fv(t, u, p.points), depth: g, order: 0 };
   }), r.head = { points: [n.head.center], depth: n.head.depth, order: 0 }, o.head = 0;
   const a = [...t.plan.chains.map((u) => u.id), "head"], l = (u) => t.body && u.startsWith("arm.") && o[u] >= 0 ? 1 : 0;
   let c = [...a].sort((u, p) => l(u) - l(p) || o[u] - o[p] || a.indexOf(u) - a.indexOf(p));
@@ -13268,13 +13434,13 @@ function Ti(t, e, n) {
     groundY: n.groundY,
     grounded: d
   };
-  if (t.body && (f.bodyContours = qk(t.body, f, t.plan)), t.bean && t.plan.id === "human") {
+  if (t.body && (f.bodyContours = Zk(t.body, f, t.plan)), t.bean && t.plan.id === "human") {
     const u = {};
     for (const p of ["arm.left", "arm.right", "leg.left", "leg.right"]) {
       const g = n.chains[p]?.depths ?? [0];
       u[p] = Math.max(...g.slice(1, 3)) - g[0];
     }
-    c = cv(t.bean, f, u);
+    c = bv(t.bean, f, u);
   }
   return c.forEach((u, p) => {
     r[u].order = p;
@@ -13283,7 +13449,7 @@ function Ti(t, e, n) {
 function Ae(t, e) {
   return xr(t, e).joints;
 }
-function Xg(t, e, n) {
+function Qg(t, e, n) {
   const { head: s } = n;
   t.guideEllipse(s.center.x, s.center.y, s.rx * 1.03, s.ry * 1.03, s.angle);
   const r = Array.from({ length: 13 }, (l, c) => ({ x: 0, y: -0.95 + 1.9 * c / 12 })), o = Array.from({ length: 13 }, (l, c) => ({ x: -0.95 + 1.9 * c / 12, y: 0.12 })), i = wt(s, r, { x: 0, y: 0 });
@@ -13294,26 +13460,26 @@ function Xg(t, e, n) {
     c && t.guideEllipse(c.x, c.y, a, a, 0);
   }
 }
-function Gg(t, e, n, s, r, o) {
+function tp(t, e, n, s, r, o) {
   const i = n.lineWidth;
   if (n.body && n.skin === "none" && (e = _r(t, e)), r === "head") {
     const { head: u } = s;
     let p;
-    const g = () => p ??= pg(u, n.face), m = n.skin === "none" ? null : n.skin;
-    n.face.projection === "volume" || n.face.shape === "angular" ? e.shape(g(), m, i) : e.ellipse(u.center.x, u.center.y, u.rx, u.ry, u.angle, m, i), n.body && n.skin !== "none" && e.look === "clean" && Hu(t, g(), u.center, n.body.shading), K5(t, e, n.head, u, o, { lineWidth: i, skin: n.skin, face: n.face, faceUnderHair: !!n.body }, () => {
-      e.look !== "silhouette" && (t.save(), n.body && (t.beginPath(), g().forEach((b, k) => k ? t.lineTo(b.x, b.y) : t.moveTo(b.x, b.y)), t.closePath(), t.clip()), t5(e, u, o, i, { ...n.face, skin: n.skin === "none" ? "#ffffff" : n.skin }, t), t.restore());
-    }), n.bean?.fedora && bv(t, u, n.bean.fedora, n.ink, i, o["head.turn"] ?? 0);
+    const g = () => p ??= vg(u, n.face), m = n.skin === "none" ? null : n.skin;
+    n.face.projection === "volume" || n.face.shape === "angular" ? e.shape(g(), m, i) : e.ellipse(u.center.x, u.center.y, u.rx, u.ry, u.angle, m, i), n.body && n.skin !== "none" && e.look === "clean" && Bu(t, g(), u.center, n.body.shading), ev(t, e, n.head, u, o, { lineWidth: i, skin: n.skin, face: n.face, faceUnderHair: !!n.body }, () => {
+      e.look !== "silhouette" && (t.save(), n.body && (t.beginPath(), g().forEach((b, k) => k ? t.lineTo(b.x, b.y) : t.moveTo(b.x, b.y)), t.closePath(), t.clip()), c5(e, u, o, i, { ...n.face, skin: n.skin === "none" ? "#ffffff" : n.skin }, t), t.restore());
+    }), n.bean?.fedora && Av(t, u, n.bean.fedora, n.ink, i, o["head.turn"] ?? 0);
     return;
   }
   const a = n.plan.chains.find((u) => u.id === r), l = s.chains[r], c = s.parts[r].points;
   if (n.bean && n.plan.id === "human") {
-    Ev(t, n.bean, s, r, { ink: n.ink, hands: n.hands }), n.hands === "cartoon" && r.startsWith("arm.") && $a(t, e, n, l, r.endsWith(".left") ? "left" : "right", o);
+    Hv(t, n.bean, s, r, { ink: n.ink, hands: n.hands }), n.hands === "cartoon" && r.startsWith("arm.") && $a(t, e, n, l, r.endsWith(".left") ? "left" : "right", o);
     return;
   }
-  if (n.body && I0(t, e, n.body, s, r)) {
-    if (r.startsWith("leg.") && I0(t, e, n.body, s, r.replace("leg.", "foot.")), r.startsWith("arm."))
+  if (n.body && L0(t, e, n.body, s, r)) {
+    if (r.startsWith("leg.") && L0(t, e, n.body, s, r.replace("leg.", "foot.")), r.startsWith("arm."))
       if (n.hands === "cartoon") $a(t, e, n, l, r.endsWith(".left") ? "left" : "right", o);
-      else if (n.hands === "mitten") nd(e, n, l);
+      else if (n.hands === "mitten") ld(e, n, l);
       else {
         const u = l.at(-1);
         e.ellipse(u.x, u.y, n.height * 0.014, n.height * 0.014, 0, n.skin === "none" ? null : n.skin, i);
@@ -13334,7 +13500,7 @@ function Gg(t, e, n, s, r, o) {
     else if (n.hands === "cartoon" && r.startsWith("arm."))
       $a(t, e, n, l, r.endsWith(".left") ? "left" : "right", o);
     else if (n.hands === "mitten" && r.startsWith("arm."))
-      nd(e, n, l);
+      ld(e, n, l);
     else {
       const g = l[l.length - 1];
       e.dot(g.x, g.y, i * 0.62);
@@ -13353,19 +13519,19 @@ function Gg(t, e, n, s, r, o) {
   const [d, f] = h(0, a.bones.length - 1);
   e.limb(c, d, f);
 }
-function Pv(t, e) {
+function Wv(t, e) {
   const n = `hand.${e}.`, s = {};
   for (const [i, a] of Object.entries(t)) i.startsWith(n) && (s[i.slice(n.length)] = a);
   const r = t.turn ?? 0, o = e === "right" ? 1 - r : 1 + r;
   return { ...Ft, ...s, turn: o + (s.turn ?? 0) };
 }
-function nd(t, e, n) {
-  const s = Kg(n[n.length - 2], n[n.length - 1], e.height);
+function ld(t, e, n) {
+  const s = Zg(n[n.length - 2], n[n.length - 1], e.height);
   t.ellipse(s.x, s.y, s.rx, s.ry, s.angle, e.skin === "none" ? "#ffffff" : e.skin, e.lineWidth * (e.body ? 1 : 0.45));
 }
 function $a(t, e, n, s, r, o) {
   const i = s[s.length - 1], a = s[s.length - 2], l = Math.atan2(i.x - a.x, -(i.y - a.y)) * 180 / Math.PI;
-  kc(t, i, Pv(o, r), {
+  kc(t, i, Wv(o, r), {
     size: n.handSize * n.height,
     side: r,
     angle: l,
@@ -13381,7 +13547,7 @@ function $a(t, e, n, s, r, o) {
     nails: n.body ? !1 : void 0
   });
 }
-function Iv(t, e, n, s = 0) {
+function Nv(t, e, n, s = 0) {
   const r = e.plan.id === "human" ? { ...lt, ...n } : n;
   Fc(t, e, r, xr(e, r), s);
 }
@@ -13389,15 +13555,15 @@ function Ei(t, e) {
   const n = e / t.height;
   return { ...t, height: e, lineWidth: t.lineWidth * n };
 }
-function OE(t, e, n, s) {
+function DE(t, e, n, s) {
   const r = t.plan.id === "human" ? { ...lt, ...e } : e, o = Ac(t.plan, r, { height: s.height, contact: t.contact }, n);
   return Ti(Ei(t, o.height), r, o).joints;
 }
-function CE(t, e, n, s, r) {
+function BE(t, e, n, s, r) {
   const o = e.plan.id === "human" ? { ...lt, ...n } : n, i = Ac(e.plan, o, { height: r.height, contact: e.contact }, s), a = Ei(e, i.height);
   Fc(t, a, o, Ti(a, o, i), r.time ?? 0);
 }
-function Ov(t, e, n, s) {
+function Dv(t, e, n, s) {
   const r = t.plan.id === "human" ? { ...lt, ...e } : e, o = Ac(t.plan, r, { height: s.height, contact: t.contact }, n), i = Ei(t, o.height), { joints: a, order: l } = Ti(i, r, o), c = o.height / s.height, h = l.map((p) => (a.parts[p]?.depth ?? 0) / c), d = l.filter((p) => p === "spine" || p.startsWith("leg.")), f = Math.max(...d.map((p) => a.parts[p].depth / c)), u = Math.max(...d.map((p) => a.parts[p].order));
   return l.map((p, g) => ({
     part: p,
@@ -13407,9 +13573,9 @@ function Ov(t, e, n, s) {
       const k = ki(m, { look: i.look, ink: i.ink, lineWidth: i.lineWidth, seed: ie(`${i.seed}:${p}`), time: b, pencil: i.pencil, illustrated: i.illustrated }), y = (x) => {
         x && (m.save(), x(m, a, k, b, r), m.restore());
       };
-      m.save(), m.lineCap = "round", m.lineJoin = "round", g === 0 && (i.look === "pencil" && i.pencil.construction !== !1 && Xg(k, i, a), y(i.layers.behind), Ng(m, i.body && i.skin === "none" ? _r(m, k) : k, i.head, a.head, r, { lineWidth: i.lineWidth, skin: i.skin, face: i.face }));
+      m.save(), m.lineCap = "round", m.lineJoin = "round", g === 0 && (i.look === "pencil" && i.pencil.construction !== !1 && Qg(k, i, a), y(i.layers.behind), jg(m, i.body && i.skin === "none" ? _r(m, k) : k, i.head, a.head, r, { lineWidth: i.lineWidth, skin: i.skin, face: i.face }));
       const w = i.layers.parts?.[p];
-      y(w?.under), m.save(), w?.clip?.(m, a, k, b, r), Gg(m, k, i, a, p, r), m.restore(), y(w?.over), p === "head" && Dg(m, k, i.head, a.head, r, { lineWidth: i.lineWidth, skin: i.skin, face: i.face }), g === l.length - 1 && y(i.layers.front), m.restore();
+      y(w?.under), m.save(), w?.clip?.(m, a, k, b, r), tp(m, k, i, a, p, r), m.restore(), y(w?.over), p === "head" && Kg(m, k, i.head, a.head, r, { lineWidth: i.lineWidth, skin: i.skin, face: i.face }), g === l.length - 1 && y(i.layers.front), m.restore();
     }
   }));
 }
@@ -13425,18 +13591,18 @@ function Fc(t, e, n, s, r, o) {
   }), c = (h) => {
     h && (t.save(), h(t, i, l, r, n), t.restore());
   };
-  t.save(), t.lineCap = "round", t.lineJoin = "round", !o && e.look === "pencil" && e.pencil.construction !== !1 && Xg(l, e, i), o || c(e.layers.behind), Ng(t, e.body && e.skin === "none" ? _r(t, l) : l, e.head, i.head, n, { lineWidth: e.lineWidth, skin: e.skin, face: e.face });
+  t.save(), t.lineCap = "round", t.lineJoin = "round", !o && e.look === "pencil" && e.pencil.construction !== !1 && Qg(l, e, i), o || c(e.layers.behind), jg(t, e.body && e.skin === "none" ? _r(t, l) : l, e.head, i.head, n, { lineWidth: e.lineWidth, skin: e.skin, face: e.face });
   for (const h of a) {
     const d = e.layers.parts?.[h];
-    c(d?.under), t.save(), d?.clip?.(t, i, l, r, n), Gg(t, l, e, i, h, n), t.restore(), c(d?.over);
+    c(d?.under), t.save(), d?.clip?.(t, i, l, r, n), tp(t, l, e, i, h, n), t.restore(), c(d?.over);
   }
-  Dg(t, l, e.head, i.head, n, { lineWidth: e.lineWidth, skin: e.skin }), o || c(e.layers.front), t.restore();
+  Kg(t, l, e.head, i.head, n, { lineWidth: e.lineWidth, skin: e.skin }), o || c(e.layers.front), t.restore();
 }
-function _E(t, e, n, s) {
+function zE(t, e, n, s) {
   const r = e.plan.id === "human" ? { ...lt, ...n } : n, o = xr(e, r).joints.head.rx, i = Ei(e, e.height * s.radius / Math.max(1e-6, o)), a = xr(i, r);
   t.save(), t.translate(s.x - a.joints.head.center.x, s.y - a.joints.head.center.y), Fc(t, i, r, a, s.time ?? 0, /* @__PURE__ */ new Set(["head"])), t.restore();
 }
-function Ug(t, e, n) {
+function ep(t, e, n) {
   const s = { ...t };
   for (const [r, o] of Object.entries(e)) {
     const i = t[r] ?? o;
@@ -13455,11 +13621,11 @@ function hn(t, e, n, s) {
   }
   return wr(t.plan, r, n, o, { height: t.height });
 }
-const Vg = /* @__PURE__ */ new Set(["walk", "walking", "gait"]);
+const np = /* @__PURE__ */ new Set(["walk", "walking", "gait"]);
 function Wc(t, e = lt, n) {
   let s = { ...e };
   for (const [o, i] of Object.entries(t))
-    typeof i == "number" && !Vg.has(o) && (s[o] = i);
+    typeof i == "number" && !np.has(o) && (s[o] = i);
   const r = Math.max(0, Math.min(1, typeof t.walking == "number" ? t.walking : 0));
   if (r > 0) {
     const o = typeof t.gait == "string" ? t.gait : void 0, i = o ? n?.[o] ?? o : void 0, a = Rc(i, typeof t.walk == "number" ? t.walk : 0, s);
@@ -13467,7 +13633,7 @@ function Wc(t, e = lt, n) {
   }
   return s;
 }
-function RE(t) {
+function qE(t) {
   const { character: e } = t, n = e.height * 0.8, s = e.height, r = e.plan.id === "human" ? lt : {};
   return {
     type: "custom",
@@ -13479,11 +13645,11 @@ function RE(t) {
     character: e,
     ...t.gaits ? { gaits: t.gaits } : {},
     draw(o, i, a) {
-      o.translate(n / 2, s), Iv(o, e, Wc(i.props ?? {}, r, t.gaits), a);
+      o.translate(n / 2, s), Nv(o, e, Wc(i.props ?? {}, r, t.gaits), a);
     }
   };
 }
-function Cv(t, e, n) {
+function Bv(t, e, n) {
   const s = (o) => ({ x: o.x + e, y: o.y + n }), r = (o) => Object.fromEntries(Object.entries(o).map(([i, a]) => [i, a.map(s)]));
   return {
     ...t,
@@ -13499,25 +13665,25 @@ function Cv(t, e, n) {
     groundY: t.groundY + n
   };
 }
-function HE(t, e, n) {
+function YE(t, e, n) {
   const s = t.character;
   if (!s) throw new Error("characterAt: the target was not made by characterTarget");
   const r = { ...t.props };
   let o = 0, i = 0;
   for (const [c, h] of e.state?.values.get(n) ?? [])
-    c === "x" || c === "motionPathX" ? o = typeof h == "number" ? h : o : c === "y" || c === "motionPathY" ? i = typeof h == "number" ? h : i : (typeof h == "number" || Vg.has(c)) && (r[c] = h);
+    c === "x" || c === "motionPathX" ? o = typeof h == "number" ? h : o : c === "y" || c === "motionPathY" ? i = typeof h == "number" ? h : i : (typeof h == "number" || np.has(c)) && (r[c] = h);
   const a = Wc(r, s.plan.id === "human" ? lt : {}, t.gaits), l = Ae(s, a);
-  return { pose: a, joints: Cv(l, t.x + o + t.width / 2, t.y + i + t.height) };
+  return { pose: a, joints: Bv(l, t.x + o + t.width / 2, t.y + i + t.height) };
 }
-function Jg(t, e = lt) {
+function sp(t, e = lt) {
   const n = [];
   return t.forEach((s, r) => {
     const o = r === 0 ? e : n[r - 1], i = typeof s.pose == "string" ? Re[s.pose] : void 0;
     n.push(i ? { ...i, turn: o.turn ?? 0 } : { ...o, ...s.pose });
   }), n;
 }
-function LE(t, e, n = lt) {
-  const s = Jg(e, n);
+function jE(t, e, n = lt) {
+  const s = sp(e, n);
   return Object.keys(n).filter((o) => s.some((i) => (i[o] ?? n[o]) !== n[o])).map((o) => ({
     id: `${t}-${o}`,
     target: t,
@@ -13529,42 +13695,42 @@ function LE(t, e, n = lt) {
     }))
   }));
 }
-const Ai = (t, e) => [t[0] + e[0], t[1] + e[1], t[2] + e[2]], Fe = (t, e) => [t[0] - e[0], t[1] - e[1], t[2] - e[2]], Jo = (t, e) => [t[0] * e, t[1] * e, t[2] * e], Nc = (t) => Math.hypot(...t), Zg = (t) => Jo(t, 1 / (Nc(t) || 1)), $i = (t) => ({ ...lt, ...t }), Dc = (t) => qn(t.character.plan, $i(t.pose), { height: t.character.height, contact: t.character.contact });
+const Ai = (t, e) => [t[0] + e[0], t[1] + e[1], t[2] + e[2]], Fe = (t, e) => [t[0] - e[0], t[1] - e[1], t[2] - e[2]], Jo = (t, e) => [t[0] * e, t[1] * e, t[2] * e], Nc = (t) => Math.hypot(...t), rp = (t) => Jo(t, 1 / (Nc(t) || 1)), $i = (t) => ({ ...lt, ...t }), Dc = (t) => qn(t.character.plan, $i(t.pose), { height: t.character.height, contact: t.character.contact });
 function Is(t, e, n) {
   return Ai(t.position, Dc(t).chains[e][n]);
 }
-function Qg(t, e, n) {
+function op(t, e, n) {
   const s = $i(t.pose), r = Dc(t).hip, o = Hr(t.character.plan, s, t.character.height), i = Fe(Fe(n, t.position), r), a = Rr(i, (s.roll ?? 0) * Math.PI / 180), l = Ai(o.root, ee(a, -(s.turn ?? 0) * Math.PI / 2));
   return wr(t.character.plan, s, e, l, { height: t.character.height });
 }
-function _v(t, e, n, s = "toe") {
+function zv(t, e, n, s = "toe") {
   const r = `leg.${e}`, o = s === "toe" ? 3 : 2;
   let i = { ...t, pose: $i(t.pose), position: [...t.position] };
   for (let l = 0; l < 6; l++) {
     const c = Dc(i).chains[r], h = Fe(c[o], c[2]);
-    i = { ...i, pose: Qg(i, r, Fe(n, h)) };
+    i = { ...i, pose: op(i, r, Fe(n, h)) };
     const d = Is(i, r, o);
     i.position[1] += n[1] - d[1];
   }
   const a = Nc(Fe(Is(i, r, o), n));
   return { ...i, reached: a < t.character.height * 2e-3 };
 }
-function sd(t, e) {
+function cd(t, e) {
   const n = Is(t, `arm.${e}`, 2), s = Is(t, `arm.${e}`, 1);
-  return Ai(n, Jo(Zg(Fe(n, s)), t.character.lineWidth * 0.5));
+  return Ai(n, Jo(rp(Fe(n, s)), t.character.lineWidth * 0.5));
 }
-function FE(t, e, n = {}) {
+function KE(t, e, n = {}) {
   const s = Math.min(t.character.height, e.character.height), r = n.length ?? s * 0.22;
   if (!(r > 0) || !Number.isFinite(r)) throw new Error("meetDandiya: stick length must be positive and finite");
   const o = n.point ?? [(t.position[0] + e.position[0]) / 2, Math.max(t.position[1], e.position[1]) + s * 0.62, (t.position[2] + e.position[2]) / 2], i = (c, h) => {
-    const d = Zg([o[0] - c.position[0], s * 0.2, o[2] - c.position[2]]), f = Fe(o, Jo(d, r));
+    const d = rp([o[0] - c.position[0], s * 0.2, o[2] - c.position[2]]), f = Fe(o, Jo(d, r));
     let u = $i(c.pose);
     for (let g = 0; g < 6; g++) {
       const m = { ...c, pose: u }, b = Is(m, `arm.${h}`, 2);
-      u = Qg(m, `arm.${h}`, Fe(f, Fe(sd(m, h), b)));
+      u = op(m, `arm.${h}`, Fe(f, Fe(cd(m, h), b)));
     }
-    for (const [g, m] of Object.entries(Et.hold)) u[`hand.${h}.${g}`] = m;
-    const p = sd({ ...c, pose: u }, h);
+    for (const [g, m] of Object.entries(At.hold)) u[`hand.${h}.${g}`] = m;
+    const p = cd({ ...c, pose: u }, h);
     return { pose: u, stick: { grip: p, tip: Ai(p, Jo(d, r)) } };
   }, a = i(t, n.sideA ?? "right"), l = i(e, n.sideB ?? "right");
   return {
@@ -13575,7 +13741,7 @@ function FE(t, e, n = {}) {
     reached: [a.stick, l.stick].every((c) => Nc(Fe(c.tip, o)) < s * 2e-3)
   };
 }
-function Rv(t, e) {
+function qv(t, e) {
   const n = e.count ?? 8, s = e.beatsPerTurn ?? 32;
   if (!Number.isFinite(t) || !Number.isFinite(e.radius) || e.radius <= 0 || !Number.isInteger(n) || n < 1 || !Number.isFinite(s) || s <= 0) throw new Error("danceCircleAt: finite beat, positive radius/beatsPerTurn and a positive integer count are required");
   const r = e.center ?? [0, 0], o = e.direction ?? 1;
@@ -13587,21 +13753,21 @@ function Rv(t, e) {
   return Array.from({ length: n }, (h, d) => {
     const f = l(t, d);
     if (e.plantFeet === !1) return { ...f, planted: !1 };
-    const u = l(c.start, d), p = Is(u, `leg.${c.side}`, 3), g = _v(f, c.side, p);
+    const u = l(c.start, d), p = Is(u, `leg.${c.side}`, 3), g = zv(f, c.side, p);
     return {
       ...f,
-      pose: Ug(f.pose, g.pose, c.weight),
+      pose: ep(f.pose, g.pose, c.weight),
       position: [f.position[0], g.position[1] * c.weight, f.position[2]],
       planted: g.reached && c.weight === 1
     };
   });
 }
-function WE(t, e) {
+function XE(t, e) {
   if (e.count !== void 0 && e.count !== t.length) throw new Error("danceCircleTracks: count must match targets.length");
   const n = e.bpm ?? 120, s = e.samplesPerBeat ?? 16;
   if (!t.length || ![n, e.beats, s].every((l) => Number.isFinite(l) && l > 0)) throw new Error("danceCircleTracks: targets and positive finite bpm, beats and samplesPerBeat are required");
   if (!Number.isFinite(e.start ?? 0)) throw new Error("danceCircleTracks: start must be finite");
-  const r = Math.max(1, Math.ceil(e.beats * s)), o = Array.from({ length: r + 1 }, (l, c) => ({ time: (e.start ?? 0) + e.beats * c / r * 6e4 / n, members: Rv(e.beats * c / r, { ...e, count: t.length }) })), i = o.some((l) => l.members.some((c) => c.pose.roll !== 0)), a = /* @__PURE__ */ new Set(["x", "y", "z", "rotateY", ...i ? ["turn", "roll"] : []]);
+  const r = Math.max(1, Math.ceil(e.beats * s)), o = Array.from({ length: r + 1 }, (l, c) => ({ time: (e.start ?? 0) + e.beats * c / r * 6e4 / n, members: qv(e.beats * c / r, { ...e, count: t.length }) })), i = o.some((l) => l.members.some((c) => c.pose.roll !== 0)), a = /* @__PURE__ */ new Set(["x", "y", "z", "rotateY", ...i ? ["turn", "roll"] : []]);
   return t.flatMap((l, c) => {
     const h = o.map((d) => {
       const f = d.members[c], { turn: u, ...p } = f.pose;
@@ -13616,7 +13782,7 @@ function WE(t, e) {
   });
 }
 const Zo = (t) => Math.min(1, Math.max(0, t));
-function Hv(t) {
+function Yv(t) {
   const e = { ...ht, turn: t.view }, n = [];
   for (const s of t.keys) {
     const r = n[n.length - 1], o = !r || s.reset ? e : r.pose;
@@ -13624,33 +13790,33 @@ function Hv(t) {
   }
   return n;
 }
-function Lv(t) {
-  return t - Fv * Math.sin(2 * Math.PI * t) / (2 * Math.PI);
+function jv(t) {
+  return t - Kv * Math.sin(2 * Math.PI * t) / (2 * Math.PI);
 }
-const Fv = 0.5;
-function Wv(t, e) {
+const Kv = 0.5;
+function Xv(t, e) {
   if (!(e <= t.takeoff || e >= t.landing))
     return (e - t.takeoff) / (t.landing - t.takeoff);
 }
-function Nv(t, e) {
-  const n = typeof t == "string" ? Pi[t] : t, s = Hv(n), r = Zo(e);
+function Gv(t, e) {
+  const n = typeof t == "string" ? Pi[t] : t, s = Yv(n), r = Zo(e);
   let o = 0;
   for (let d = 0; d < s.length; d++) s[d].at <= r && (o = d);
-  const i = s[o], a = s[Math.min(o + 1, s.length - 1)], l = a.at > i.at ? (r - i.at) / (a.at - i.at) : 0, c = yr(i.pose, a.pose, Yt(a.easing ?? "ease-in-out")(Zo(l))), h = Wv(n, r);
+  const i = s[o], a = s[Math.min(o + 1, s.length - 1)], l = a.at > i.at ? (r - i.at) / (a.at - i.at) : 0, c = yr(i.pose, a.pose, Yt(a.easing ?? "ease-in-out")(Zo(l))), h = Xv(n, r);
   return h === void 0 ? { ...c, spin: 0, rise: 0 } : {
     ...c,
-    spin: n.spin * Lv(h),
+    spin: n.spin * jv(h),
     rise: 4 * n.height * h * (1 - h)
   };
 }
-function Dv(t, e, n) {
+function Uv(t, e, n) {
   const s = typeof t == "string" ? Pi[t] : t, r = Zo(e), o = Zo((r - s.takeoff) / (s.landing - s.takeoff));
   return s.travel * n * o;
 }
-function NE(t, e, n = {}) {
+function GE(t, e, n = {}) {
   const s = typeof e == "string" ? Pi[e] : e, r = n.start ?? 0, o = n.duration ?? s.duration, i = n.samples ?? 48, a = Array.from({ length: i + 1 }, (h, d) => {
     const f = d / i;
-    return { time: r + f * o, progress: f, pose: Nv(s, f) };
+    return { time: r + f * o, progress: f, pose: Gv(s, f) };
   }), c = Object.keys(ht).filter((h) => a.some((d) => d.pose[h] !== ht[h])).map((h) => ({
     id: `${t}-${h}`,
     target: t,
@@ -13663,12 +13829,12 @@ function NE(t, e, n = {}) {
       id: `${t}-x`,
       target: t,
       property: "x",
-      keyframes: a.map((d) => ({ time: d.time, value: (n.x ?? 0) + h * Dv(s, d.progress, n.height) }))
+      keyframes: a.map((d) => ({ time: d.time, value: (n.x ?? 0) + h * Uv(s, d.progress, n.height) }))
     });
   }
   return c;
 }
-const Bv = {
+const Vv = {
   leftHip: -55,
   leftKnee: -95,
   rightHip: 55,
@@ -13680,7 +13846,7 @@ const Bv = {
   lean: 22,
   stretch: 0.94,
   headTilt: 6
-}, zv = {
+}, Jv = {
   leftHip: 0,
   leftKnee: 0,
   rightHip: 0,
@@ -13708,7 +13874,7 @@ const Bv = {
   lean: 26,
   stretch: 1,
   headTilt: 14
-}, qv = {
+}, Zv = {
   leftHip: -22,
   leftKnee: -30,
   rightHip: 22,
@@ -13721,7 +13887,7 @@ const Bv = {
   rightElbow: 0,
   lean: 8,
   headTilt: 0
-}, Yv = {
+}, Qv = {
   leftHip: -58,
   leftKnee: -100,
   rightHip: 58,
@@ -13747,11 +13913,11 @@ function Qn(t, e, n, s, r, o = 1300) {
     duration: o,
     keys: [
       { at: 0, reset: !0 },
-      { at: 0.16, pose: Bv },
-      { at: 0.27, pose: zv, easing: "ease-out-quad" },
+      { at: 0.16, pose: Vv },
+      { at: 0.27, pose: Jv, easing: "ease-out-quad" },
       ...r,
-      { at: 0.76, pose: qv },
-      { at: 0.86, pose: Yv, easing: "ease-out-quad" },
+      { at: 0.76, pose: Zv },
+      { at: 0.86, pose: Qv, easing: "ease-out-quad" },
       { at: 1, reset: !0 }
     ]
   };
@@ -13848,7 +14014,7 @@ const Pi = {
     { at: 0.6, pose: { leftHip: -40, rightHip: 40, leftKnee: -20, rightKnee: 20, lean: 6, headTilt: 0 } }
   ], 1200)
 };
-function jv(t, e) {
+function tM(t, e) {
   const n = Math.min(1, Math.max(0, t.turn ?? 0)), s = 1 - n, r = { ...lt, turn: n }, o = [
     { stick: "right", human: "left", s: 1 },
     { stick: "left", human: "right", s: -1 }
@@ -13857,20 +14023,20 @@ function jv(t, e) {
     const h = t[`${a}Shoulder`], d = t[`${a}Elbow`];
     r[`arm.${l}.spread`] = h * s, r[`arm.${l}.swing`] = c * h * n, r[`arm.${l}.bend`] = d * s, r[`arm.${l}.elbow`] = c * d * n;
     const f = t[`${a}Hip`], u = t[`${a}Knee`], p = s + c * n;
-    r[`leg.${l}.rotate`] = 90 * s, r[`leg.${l}.spread`] = 0, r[`leg.${l}.swing`] = f * p, r[`leg.${l}.knee`] = u * p, r[`leg.${l}.ankle`] = -(t[`${a}Ankle`] ?? 0), r[`leg.${l}.toeOut`] = (t[`${a}FootOut`] ?? 0) * Kv, r[`eye.${l}`] = t[`${a}Eye`], r[`brow.${l}`] = t[`${a}Brow`], e && Object.assign(r, Xv(l, e[a] ?? Ft, t[`${a}Wrist`] ?? 0, n));
+    r[`leg.${l}.rotate`] = 90 * s, r[`leg.${l}.spread`] = 0, r[`leg.${l}.swing`] = f * p, r[`leg.${l}.knee`] = u * p, r[`leg.${l}.ankle`] = -(t[`${a}Ankle`] ?? 0), r[`leg.${l}.toeOut`] = (t[`${a}FootOut`] ?? 0) * eM, r[`eye.${l}`] = t[`${a}Eye`], r[`brow.${l}`] = t[`${a}Brow`], e && Object.assign(r, nM(l, e[a] ?? Ft, t[`${a}Wrist`] ?? 0, n));
   }
   const i = t.bend ?? 0;
   r.lean = t.lean * n, r.bend = i * n, r.side = (t.lean + i * 0.5) * s, r["head.tilt"] = (t.headTilt + i * 0.5) * s, r["head.nod"] = t.headTilt * n;
   for (const a of ["mouth", "smile", "mouthWidth", "blink", "browTilt", "lookX", "lookY", "stretch"]) r[a] = t[a];
   return r.lift = t.rise ?? 0, r.roll = t.spin ?? 0, r;
 }
-const Kv = 70;
-function Xv(t, e, n, s) {
+const eM = 70;
+function nM(t, e, n, s) {
   const r = t === "right" ? 1 - s : 1 + s, o = {};
   for (const i of Object.keys(Ft)) o[`hand.${t}.${i}`] = e[i] ?? Ft[i];
   return o[`hand.${t}.turn`] = (e.turn ?? 0) - r, o[`hand.${t}.roll`] = (e.roll ?? 0) + n, o;
 }
-class tp {
+class ip {
   positions = [];
   normals = [];
   indices = [];
@@ -13891,7 +14057,7 @@ class tp {
     return { positions: this.positions, normals: this.normals, indices: this.indices };
   }
 }
-function Gv(t) {
+function sM(t) {
   const e = /* @__PURE__ */ new Map(), n = [];
   for (let r = 0; r < t.positions.length / 3; r++) {
     const o = [0, 1, 2].map((i) => Math.round(t.positions[r * 3 + i] * 1e6)).join(",");
@@ -13908,8 +14074,8 @@ function Gv(t) {
   return [...s.values()];
 }
 const Bc = Math.PI * 2;
-function Uv(t, e = 16) {
-  const n = new tp(), s = Math.max(6, Math.round(e)), r = Math.max(3, Math.round(s / 2)), o = [];
+function rM(t, e = 16) {
+  const n = new ip(), s = Math.max(6, Math.round(e)), r = Math.max(3, Math.round(s / 2)), o = [];
   for (let i = 0; i <= r; i++) {
     const a = i / r * Math.PI, l = [];
     for (let c = 0; c <= s; c++) {
@@ -13925,7 +14091,7 @@ function Uv(t, e = 16) {
     }
   return n.build();
 }
-function rd(t, e, n, s, r) {
+function hd(t, e, n, s, r) {
   const o = t.vertex(0, n, 0, 0, s, 0), i = Array.from({ length: r }, (a, l) => {
     const c = l / r * Bc;
     return t.vertex(Math.sin(c) * e, n, Math.cos(c) * e, 0, s, 0);
@@ -13935,30 +14101,30 @@ function rd(t, e, n, s, r) {
     s === 1 ? t.triangle(o, l, c) : t.triangle(o, c, l);
   }
 }
-function ep(t, e, n = 24) {
-  const s = new tp(), r = Math.max(6, Math.round(n)), o = e / 2, i = -e / 2, a = (h) => Array.from({ length: r + 1 }, (d, f) => {
+function ap(t, e, n = 24) {
+  const s = new ip(), r = Math.max(6, Math.round(n)), o = e / 2, i = -e / 2, a = (h) => Array.from({ length: r + 1 }, (d, f) => {
     const u = f / r * Bc;
     return s.vertex(Math.sin(u) * t, h, Math.cos(u) * t, Math.sin(u), 0, Math.cos(u));
   }), l = a(i), c = a(o);
   for (let h = 0; h < r; h++) s.quad(l[h], l[h + 1], c[h + 1], c[h]);
-  return rd(s, t, o, 1, r), rd(s, t, i, -1, r), s.build();
+  return hd(s, t, o, 1, r), hd(s, t, i, -1, r), s.build();
 }
 function Qo(t) {
   const e = Array.from({ length: t.indices.length / 3 }, () => []);
-  for (const n of Gv(t))
+  for (const n of sM(t))
     for (const s of n.faces) {
       const r = n.faces.find((o) => o !== s) ?? -1;
       e[s].push({ a: n.a, b: n.b, across: r });
     }
   return { ...t, faceEdges: e };
 }
-function np(t, e, n = {}) {
-  t.save(), Vv(t, e, n), t.restore();
+function lp(t, e, n = {}) {
+  t.save(), oM(t, e, n), t.restore();
 }
-function Vv(t, e, n) {
-  const s = sp(e, n);
-  n.shadow !== !1 && rp(t, e, n);
-  for (const r of e.under) od(t, r, s, n);
+function oM(t, e, n) {
+  const s = cp(e, n);
+  n.shadow !== !1 && hp(t, e, n);
+  for (const r of e.under) dd(t, r, s, n);
   if (n.rider) {
     if (t.save(), e.openings.length > 0) {
       t.beginPath();
@@ -13971,9 +14137,9 @@ function Vv(t, e, n) {
     }
     n.rider(t), t.restore();
   }
-  for (const r of e.over) od(t, r, s, n);
+  for (const r of e.over) dd(t, r, s, n);
 }
-function od(t, e, n, s) {
+function dd(t, e, n, s) {
   const r = s.loose?.[e.part.id];
   if (!r) {
     Wl(t, e, n, s);
@@ -13985,16 +14151,16 @@ function od(t, e, n, s) {
   const i = o.map((c) => c.x), a = o.map((c) => c.y), l = { x: (Math.min(...i) + Math.max(...i)) / 2, y: (Math.min(...a) + Math.max(...a)) / 2 };
   t.save(), t.globalAlpha *= Math.min(1, r.opacity), t.translate(l.x + r.x, l.y + r.y), t.rotate(r.rotate * Math.PI / 180), t.translate(-l.x, -l.y), Wl(t, e, n, s), t.restore();
 }
-function sp(t, e = {}) {
+function cp(t, e = {}) {
   return e.lineWidth ?? Math.max(1.3, t.sizePx * 0.022);
 }
-function rp(t, e, n = {}) {
+function hp(t, e, n = {}) {
   e.shadow.opacity <= 0 || e.shadow.points.length < 3 || (t.save(), t.globalAlpha = e.shadow.opacity, Ii(t, e.shadow.points, n.ink ?? "#26262b", !1), t.restore());
 }
-function DE(t, e, n, s = {}) {
+function UE(t, e, n, s = {}) {
   t.save(), Wl(t, e, n, s), t.restore();
 }
-function Jv(t, e, n, s = {}) {
+function iM(t, e, n, s = {}) {
   const r = s.style === "stick", o = e.flatMap((h) => {
     if (r && h.part.solidOnly) return [];
     const d = h.part.layer ?? 0;
@@ -14014,7 +14180,7 @@ function Jv(t, e, n, s = {}) {
         const g = p.face;
         if (g.normal[0] * u[0] + g.normal[1] * u[1] + g.normal[2] * u[2] <= 0.8) continue;
         const b = g.normal[0] * (f[0] - g.center[0]) + g.normal[1] * (f[1] - g.center[1]) + g.normal[2] * (f[2] - g.center[2]);
-        b > -id / 5 && b < id && (d.layer = Math.max(d.layer, p.layer), d.depth = Math.max(d.depth, p.depth + 1e-6));
+        b > -fd / 5 && b < fd && (d.layer = Math.max(d.layer, p.layer), d.depth = Math.max(d.depth, p.depth + 1e-6));
       }
     }
   o.sort((h, d) => h.layer - d.layer || h.depth - d.depth);
@@ -14029,7 +14195,7 @@ function Jv(t, e, n, s = {}) {
     const f = l(h);
     if (!d) f.line(h.spine, n * 1.15);
     else {
-      const u = r ? op(h, s) : d.light ? Zv(h, d, s) : qc(h);
+      const u = r ? dp(h, s) : d.light ? aM(h, d, s) : qc(h);
       u && (!r && s.look === "silhouette" ? f.shape(d.points, u, 0) : Ii(t, d.points, r || d.light ? u : jc(u, d.tone), !0, h.cut ? 1.6 : 0.8));
       const p = (h.part.outline ?? 1) * n;
       if (p > 0)
@@ -14039,7 +14205,7 @@ function Jv(t, e, n, s = {}) {
   }
   t.restore();
 }
-const id = 0.05;
+const fd = 0.05;
 function zc(t, e, n, s) {
   return ki(t, {
     look: s.look ?? "clean",
@@ -14052,23 +14218,23 @@ function zc(t, e, n, s) {
 }
 function qc(t) {
   const { part: e } = t;
-  return e.glow && t.glow > 0 && e.fill ? ap(e.fill, e.glow.color, t.glow) : e.fill;
+  return e.glow && t.glow > 0 && e.fill ? up(e.fill, e.glow.color, t.glow) : e.fill;
 }
-function Zv(t, e, n) {
+function aM(t, e, n) {
   const { part: s } = t;
   if (!s.fill) return;
-  const r = ip(s.fill, e.light, e.fog ?? 0, n.fog);
-  return s.glow && t.glow > 0 ? ap(r, s.glow.color, t.glow) : r;
+  const r = fp(s.fill, e.light, e.fog ?? 0, n.fog);
+  return s.glow && t.glow > 0 ? up(r, s.glow.color, t.glow) : r;
 }
-function op(t, e) {
+function dp(t, e) {
   const n = qc(t);
-  return n && (tM(n) || t.glow > 0) ? n : e.paper ?? "#fbf8ef";
+  return n && (cM(n) || t.glow > 0) ? n : e.paper ?? "#fbf8ef";
 }
 function Wl(t, e, n, s) {
-  e.opacity < 1 ? (t.save(), t.globalAlpha *= e.opacity, ad(t, e, n, s), t.restore()) : ad(t, e, n, s);
+  e.opacity < 1 ? (t.save(), t.globalAlpha *= e.opacity, ud(t, e, n, s), t.restore()) : ud(t, e, n, s);
 }
-function ad(t, e, n, s) {
-  if (s.style === "stick") return Qv(t, e, n, s);
+function ud(t, e, n, s) {
+  if (s.style === "stick") return lM(t, e, n, s);
   const { part: r } = e, o = zc(t, e, n, s), i = qc(e), a = s.look === "silhouette";
   for (const c of e.faces)
     i && (a ? o.shape(c.points, i, 0) : Ii(t, c.points, jc(i, c.tone)));
@@ -14077,7 +14243,7 @@ function ad(t, e, n, s) {
     for (const c of e.edges) c.length > 1 && o.line(c, l);
   for (const c of e.marks) o.line(c, n * 0.7);
 }
-function Qv(t, e, n, s) {
+function lM(t, e, n, s) {
   const { part: r } = e;
   if (r.solidOnly) return;
   const o = zc(t, e, n, s);
@@ -14085,14 +14251,14 @@ function Qv(t, e, n, s) {
     o.line(e.spine, n * 1.15);
     return;
   }
-  const i = op(e, s);
+  const i = dp(e, s);
   for (const l of e.faces) Ii(t, l.points, i);
   const a = (r.outline ?? 1) * n;
   if (a > 0)
     for (const l of e.edges) l.length > 1 && o.line(l, a);
   for (const l of e.marks) o.line(l, n * 0.7);
 }
-function tM(t) {
+function cM(t) {
   const e = Os(t);
   return e ? (0.299 * e[0] + 0.587 * e[1] + 0.114 * e[2]) / 255 < 0.3 : !1;
 }
@@ -14112,18 +14278,18 @@ function jc(t, e) {
   const n = Os(t);
   return n ? Yc(e >= 1 ? n.map((s) => s + (255 - s) * (e - 1) * 2) : n.map((s) => s * e)) : t;
 }
-function ip(t, e, n, s) {
+function fp(t, e, n, s) {
   const r = Os(t);
   if (!r) return t;
   let o = r.map((a, l) => a * e[l]);
   const i = s ? Os(s) : void 0;
   return i && n > 0 && (o = o.map((a, l) => a + (i[l] - a) * n)), Yc(o);
 }
-function ap(t, e, n) {
+function up(t, e, n) {
   const s = Os(t), r = Os(e);
   return !s || !r ? n < 0.5 ? t : e : Yc(s.map((o, i) => o + (r[i] - o) * n));
 }
-const eM = /* @__PURE__ */ new Set([
+const hM = /* @__PURE__ */ new Set([
   "x",
   "y",
   "z",
@@ -14139,29 +14305,29 @@ const eM = /* @__PURE__ */ new Set([
   "visible",
   "opacity",
   "color"
-]), nM = /* @__PURE__ */ new Set(["walk", "walking", "gait"]), ld = (t) => typeof t == "number" ? t : void 0, sM = 1.7;
-function rM(t, e, n) {
+]), dM = /* @__PURE__ */ new Set(["walk", "walking", "gait"]), gd = (t) => typeof t == "number" ? t : void 0, fM = 1.7;
+function uM(t, e, n) {
   const s = Array.from({ length: 24 }, (r, o) => {
     const i = o / 24 * Math.PI * 2, a = e.toView([Math.cos(i) * n, 0, Math.sin(i) * n * 0.8]);
     return a[2] < -1e-3 ? e.toScreen(a) : null;
   });
   s.some((r) => r === null) || (t.beginPath(), s.forEach((r, o) => o === 0 ? t.moveTo(r.x, r.y) : t.lineTo(r.x, r.y)), t.closePath(), t.fillStyle = "rgba(0, 0, 0, 0.22)", t.fill());
 }
-function oM(t) {
+function gM(t) {
   const e = Ue([0, 1, 0], t);
   if (e > 0.999999) return yi();
   if (e < -0.999999) return Ee(Qt([1, 0, 0], 180));
   const n = gr([0, 1, 0], t);
   return Ee(Qt(n, Math.acos(e) * 180 / Math.PI));
 }
-function iM(t, e, n, s, r) {
+function pM(t, e, n, s, r) {
   const o = t.solid ?? {}, i = o.outline === !1 ? void 0 : o.outline ?? { width: 2, color: "#0f172a" }, a = { color: o.color ?? "#475569", shading: o.shading ?? "toon", outline: i }, l = { color: o.skin ?? "#f2c49b", shading: o.shading ?? "toon", outline: i }, c = { color: "#0f172a", shading: "unlit" }, h = s.height * 0.034, d = [], f = (y, w, x) => d.push({ mesh: y, world: Lt(r, w), material: x }), u = (y, w, x) => f(e.sphere, fc(y, [0, 0, 0, 1], [w, w, w]), x);
   for (const y of n.chains) {
     const w = s.chains[y.id], x = y.id === "spine" ? 1.9 : 1;
     y.bones.forEach((E, M) => {
       const S = w[M], v = w[M + 1], T = Cr(S, v), [A, P] = E.width ?? [1, 1], I = h * x * (A + P) / 2;
       if (T > 1e-6) {
-        const C = kn(S, v, 0.5), L = oM(ne(fe(v, S)));
+        const C = kn(S, v, 0.5), L = gM(ne(fe(v, S)));
         f(e.cylinder, Lt(vn(C), Lt(L, In([I, T, I]))), a);
       }
       u(S, h * x * A, a), u(v, h * x * P, a);
@@ -14175,7 +14341,7 @@ function iM(t, e, n, s, r) {
   }
   return d;
 }
-const BE = {
+const VE = {
   kind: "character",
   validate(t) {
     const e = t;
@@ -14184,8 +14350,8 @@ const BE = {
   prepare(t) {
     return {
       who: Lr({ ...t.character, height: 1 }),
-      cylinder: Qo(ep(1, 1, 16)),
-      sphere: Qo(Uv(1, 20))
+      cylinder: Qo(ap(1, 1, 16)),
+      sphere: Qo(rM(1, 20))
     };
   },
   // `lights` may be missing from a scene entry older than this add-on: treated as none.
@@ -14193,29 +14359,29 @@ const BE = {
     const l = t, c = e, h = c.who;
     let d = { ...lt, ...l.pose };
     for (const [S, v] of n)
-      typeof v == "number" && !eM.has(S) && !nM.has(S) && (d[S] = v);
-    const f = Math.max(0, Math.min(1, ld(n.get("walking")) ?? l.walking ?? 0));
+      typeof v == "number" && !hM.has(S) && !dM.has(S) && (d[S] = v);
+    const f = Math.max(0, Math.min(1, gd(n.get("walking")) ?? l.walking ?? 0));
     if (f > 0) {
-      const S = typeof n.get("gait") == "string" ? n.get("gait") : l.gait, v = Rc(S, ld(n.get("walk")) ?? 0, d);
+      const S = typeof n.get("gait") == "string" ? n.get("gait") : l.gait, v = Rc(S, gd(n.get("walk")) ?? 0, d);
       d = Object.fromEntries(Object.keys({ ...d, ...v }).map((T) => [T, (d[T] ?? 0) + ((v[T] ?? 0) - (d[T] ?? 0)) * f]));
     }
-    const u = l.height ?? sM, p = Lt(r.view, s), g = {
+    const u = l.height ?? fM, p = Lt(r.view, s), g = {
       toView: (S) => he(p, S),
       toScreen: (S) => a(S)
     }, b = -g.toView([0, u / 2, 0])[2];
     if (b <= r.near) return null;
-    const k = l.shadow === !1 ? [] : [{ depth: b + u, draw: (S) => rM(S, g, u * 0.18) }];
+    const k = l.shadow === !1 ? [] : [{ depth: b + u, draw: (S) => uM(S, g, u * 0.18) }];
     if (l.look === "solid") {
       const S = qn(h.plan, d, { height: u, contact: h.contact });
-      return { meshes: iM(l, c, h.plan, S, s), drawables: k };
+      return { meshes: pM(l, c, h.plan, S, s), drawables: k };
     }
-    const y = he(s, [0, u * 0.6, 0]), w = ne(fe(r.position, y)), x = Ou(y, w, o).map((S) => Math.min(1, S));
+    const y = he(s, [0, u * 0.6, 0]), w = ne(fe(r.position, y)), x = Fu(y, w, o).map((S) => Math.min(1, S));
     let E = h;
     if (o.length > 0 && h.skin !== "none") {
-      const S = ip(h.skin, x, Cu(i, Cr(y, r.position)), i?.color);
+      const S = fp(h.skin, x, Wu(i, Cr(y, r.position)), i?.color);
       E = { ...h, skin: S, ...h.body ? { body: { ...h.body, fill: S } } : {} };
     }
-    const M = Ov(E, d, g, { height: u });
+    const M = Dv(E, d, g, { height: u });
     return {
       drawables: [
         ...k,
@@ -14245,7 +14411,7 @@ const BE = {
   l: { mouth: 0.3, mouthWidth: 1 },
   /** Other consonants: slightly open */
   c: { mouth: 0.2, mouthWidth: 1 }
-}, qs = 1, ro = 0.55, cd = 0.35, aM = 1.6, hd = { a: "a", e: "e", i: "i", y: "i", o: "o", u: "u" }, dd = { m: "m", b: "m", p: "m", f: "f", v: "f", w: "u", q: "u", l: "l", n: "l", d: "l", t: "l" }, fd = {
+}, qs = 1, ro = 0.55, pd = 0.35, mM = 1.6, md = { a: "a", e: "e", i: "i", y: "i", o: "o", u: "u" }, yd = { m: "m", b: "m", p: "m", f: "f", v: "f", w: "u", q: "u", l: "l", n: "l", d: "l", t: "l" }, bd = {
   अ: "a",
   आ: "a",
   इ: "i",
@@ -14259,7 +14425,7 @@ const BE = {
   औ: "o",
   ऍ: "e",
   ऑ: "o"
-}, ud = {
+}, wd = {
   "ा": "a",
   "ि": "i",
   "ी": "i",
@@ -14272,41 +14438,41 @@ const BE = {
   "ौ": "o",
   "ॅ": "e",
   "ॉ": "o"
-}, lM = { प: "m", फ: "m", ब: "m", भ: "m", म: "m", व: "u" }, cM = "्", gd = "़", hM = (t) => t >= "क" && t <= "ह", pd = /* @__PURE__ */ new Set([".", ",", "!", "?", ";", ":", "…", "।", "॥", "—", "-"]);
-function dM(t) {
+}, yM = { प: "m", फ: "m", ब: "m", भ: "m", म: "m", व: "u" }, bM = "्", kd = "़", wM = (t) => t >= "क" && t <= "ह", vd = /* @__PURE__ */ new Set([".", ",", "!", "?", ";", ":", "…", "।", "॥", "—", "-"]);
+function kM(t) {
   const e = [], n = Array.from(t.toLowerCase()), s = (r, o) => {
     const i = e[e.length - 1];
     i && i.viseme === r ? i.weight += o * 0.5 : e.push({ viseme: r, weight: o });
   };
   for (let r = 0; r < n.length; r++) {
     const o = n[r], i = n[r + 1];
-    if (pd.has(o)) s("rest", aM);
+    if (vd.has(o)) s("rest", mM);
     else if (/\s/.test(o)) {
       const a = e[e.length - 1];
-      a && a.viseme !== "rest" && e.push({ viseme: "c", weight: cd });
+      a && a.viseme !== "rest" && e.push({ viseme: "c", weight: pd });
     } else if ((o === "o" || o === "e") && i === o)
       s(o === "o" ? "u" : "i", qs), r++;
-    else if (o in hd) s(hd[o], qs);
-    else if (o in dd) s(dd[o], ro);
+    else if (o in md) s(md[o], qs);
+    else if (o in yd) s(yd[o], ro);
     else {
       if (o === "h") continue;
       if (/[a-z]/.test(o)) s("c", ro);
-      else if (o in fd) s(fd[o], qs);
-      else if (hM(o)) {
-        const a = i === gd ? o === "फ" ? "f" : void 0 : lM[o];
+      else if (o in bd) s(bd[o], qs);
+      else if (wM(o)) {
+        const a = i === kd ? o === "फ" ? "f" : void 0 : yM[o];
         s(a ?? "c", ro);
         let l = r + 1;
-        n[l] === gd && l++;
+        n[l] === kd && l++;
         const c = n[l];
-        c === cM ? r = l : c && c in ud ? (s(ud[c], qs), r = l) : (!c || /\s/.test(c) || pd.has(c) || s("a", qs * 0.6), r = l - 1);
+        c === bM ? r = l : c && c in wd ? (s(wd[c], qs), r = l) : (!c || /\s/.test(c) || vd.has(c) || s("a", qs * 0.6), r = l - 1);
       } else (o === "ं" || o === "ँ") && s("l", ro * 0.6);
     }
   }
-  for (; e.length > 0 && (e[e.length - 1].viseme === "rest" || e[e.length - 1].weight === cd); ) e.pop();
+  for (; e.length > 0 && (e[e.length - 1].viseme === "rest" || e[e.length - 1].weight === pd); ) e.pop();
   return e;
 }
-function lp(t, e = {}) {
-  const n = e.fields?.mouth ?? "mouth", s = e.fields?.mouthWidth ?? "mouthWidth", r = e.energy ?? 1, o = dM(t.text), i = [{ time: t.start, value: bn.rest.mouth }], a = [{ time: t.start, value: bn.rest.mouthWidth }], l = o.reduce((h, d) => h + d.weight, 0), c = t.end - t.start;
+function gp(t, e = {}) {
+  const n = e.fields?.mouth ?? "mouth", s = e.fields?.mouthWidth ?? "mouthWidth", r = e.energy ?? 1, o = kM(t.text), i = [{ time: t.start, value: bn.rest.mouth }], a = [{ time: t.start, value: bn.rest.mouthWidth }], l = o.reduce((h, d) => h + d.weight, 0), c = t.end - t.start;
   if (l > 0 && c > 0) {
     let h = t.start;
     for (const d of o) {
@@ -14320,10 +14486,10 @@ function lp(t, e = {}) {
   }
   return t.end > i[i.length - 1].time && (i.push({ time: t.end, value: bn.rest.mouth, easing: "ease-in-out" }), a.push({ time: t.end, value: bn.rest.mouthWidth, easing: "ease-in-out" })), { [n]: i, [s]: a };
 }
-function zE(t, e, n = {}) {
+function JE(t, e, n = {}) {
   const s = {};
   for (const r of [...e].sort((o, i) => o.start - i.start))
-    for (const [o, i] of Object.entries(lp(r, n))) {
+    for (const [o, i] of Object.entries(gp(r, n))) {
       const a = s[o] ??= [], l = a.length > 0 ? a[a.length - 1].time : -1 / 0;
       a.push(...i.filter((c) => c.time > l));
     }
@@ -14336,7 +14502,7 @@ function Kc(t, e, n, s = {}) {
     const f = e.find((p) => p.target === t && p.property === d);
     let u = f ? [...f.keyframes] : [{ time: 0, value: l(d, 0) }];
     for (const p of n) {
-      const g = lp(p, s)[d];
+      const g = gp(p, s)[d];
       g[0] = { ...g[0], value: l(d, p.start) }, g[g.length - 1] = { ...g[g.length - 1], value: l(d, p.end) }, u = [...u.filter((m) => m.time < p.start || m.time > p.end), ...g], u.sort((m, b) => m.time - b.time);
     }
     h.push({ id: f?.id ?? `${t}-${d}`, target: t, property: d, keyframes: u });
@@ -14347,7 +14513,7 @@ const hr = ([t, e, n]) => {
   const s = Math.hypot(t, e, n) || 1;
   return [t / s, e / s, n / s];
 };
-function fM([t, e, n]) {
+function vM([t, e, n]) {
   const [s, r, o] = [t / 2, e / 2, n / 2];
   return {
     vertices: [
@@ -14371,7 +14537,7 @@ function fM([t, e, n]) {
   };
 }
 const ts = (t, [e, n, s]) => t === "z" ? [e, n, s] : t === "x" ? [s, n, e] : [e, s, n];
-function uM(t, e, n = "x", s = 20, r = 0) {
+function MM(t, e, n = "x", s = 20, r = 0) {
   const o = [], i = e / 2;
   for (const c of [-i, i])
     for (let h = 0; h < s; h++) {
@@ -14397,7 +14563,7 @@ function uM(t, e, n = "x", s = 20, r = 0) {
     }
   return { vertices: o, faces: a, marks: l, creases: !0 };
 }
-function gM([t, e, n], s = 16) {
+function xM([t, e, n], s = 16) {
   const r = Math.max(4, Math.round(s / 2)), o = [[0, e, 0]];
   for (let h = 1; h < r; h++) {
     const d = Math.PI * h / r;
@@ -14422,12 +14588,12 @@ function gM([t, e, n], s = 16) {
   }
   return { vertices: o, faces: c, creases: !1 };
 }
-const pM = (t) => t.reduce((e, [n, s], r) => {
+const SM = (t) => t.reduce((e, [n, s], r) => {
   const [o, i] = t[(r + 1) % t.length];
   return e + n * i - o * s;
 }, 0) / 2;
-function mM(t, e) {
-  const n = pM(t) < 0 ? [...t].reverse() : t, s = n.length, r = e / 2, o = [...n.map(([a, l]) => [r, l, a]), ...n.map(([a, l]) => [-r, l, a])], i = [
+function TM(t, e) {
+  const n = SM(t) < 0 ? [...t].reverse() : t, s = n.length, r = e / 2, o = [...n.map(([a, l]) => [r, l, a]), ...n.map(([a, l]) => [-r, l, a])], i = [
     // Seen from +x, (forward, up) = (z, y) runs anticlockwise when z points left on screen: so reverse for the left cap.
     { corners: Array.from({ length: s }, (a, l) => s - 1 - l), normal: [1, 0, 0] },
     { corners: Array.from({ length: s }, (a, l) => s + l), normal: [-1, 0, 0] }
@@ -14438,7 +14604,7 @@ function mM(t, e) {
   }
   return { vertices: o, faces: i, creases: !0 };
 }
-function yM(t, e) {
+function EM(t, e) {
   const n = {
     left: ([r, o]) => [0, o, r],
     right: ([r, o]) => [0, o, r],
@@ -14448,10 +14614,10 @@ function yM(t, e) {
   }, s = { left: [1, 0, 0], right: [-1, 0, 0], front: [0, 0, 1], back: [0, 0, -1], up: [0, 1, 0] };
   return { vertices: t.map(n[e]), faces: [{ corners: t.map((r, o) => o), normal: s[e] }] };
 }
-function bM(t, e, n = 8) {
+function AM(t, e, n = 8) {
   const s = (i) => Array.isArray(e) ? e[Math.min(i, e.length - 1)] : e, r = [], o = [];
   t.forEach((i, a) => {
-    const l = t[Math.min(a + 1, t.length - 1)], c = t[Math.max(a - 1, 0)], h = hr([l[0] - c[0], l[1] - c[1], l[2] - c[2]]), d = Math.abs(h[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], f = hr(md(h, d)), u = md(f, h);
+    const l = t[Math.min(a + 1, t.length - 1)], c = t[Math.max(a - 1, 0)], h = hr([l[0] - c[0], l[1] - c[1], l[2] - c[2]]), d = Math.abs(h[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], f = hr(Md(h, d)), u = Md(f, h);
     for (let p = 0; p < n; p++) {
       const g = Math.PI * 2 * p / n, m = Math.cos(g) * s(a), b = Math.sin(g) * s(a);
       r.push([i[0] + f[0] * m + u[0] * b, i[1] + f[1] * m + u[1] * b, i[2] + f[2] * m + u[2] * b]);
@@ -14464,26 +14630,26 @@ function bM(t, e, n = 8) {
     }
   return { vertices: r, faces: o, creases: !1 };
 }
-function md(t, e) {
+function Md(t, e) {
   return [t[1] * e[2] - t[2] * e[1], t[2] * e[0] - t[0] * e[2], t[0] * e[1] - t[1] * e[0]];
 }
-function wM(t) {
+function $M(t) {
   switch (t.type) {
     case "box":
-      return fM(t.size);
+      return vM(t.size);
     case "cylinder":
-      return uM(t.radius, t.length, t.axis, t.segments, t.spokes);
+      return MM(t.radius, t.length, t.axis, t.segments, t.spokes);
     case "ellipsoid":
-      return gM(t.radii, t.segments);
+      return xM(t.radii, t.segments);
     case "extrude":
-      return mM(t.profile, t.width);
+      return TM(t.profile, t.width);
     case "panel":
-      return yM(t.points, t.facing);
+      return EM(t.points, t.facing);
     case "tube":
-      return { ...bM(t.points, t.radius, t.segments), joined: t.joined };
+      return { ...AM(t.points, t.radius, t.segments), joined: t.joined };
   }
 }
-function cp(t, e) {
+function pp(t, e) {
   if (t.length < 2) return t;
   const n = (r) => t[Math.max(0, Math.min(t.length - 1, r))], s = (r) => {
     const o = r * (t.length - 1), i = Math.min(t.length - 2, Math.floor(o)), a = o - i, [l, c, h, d] = [n(i - 1), n(i), n(i + 1), n(i + 2)];
@@ -14498,21 +14664,21 @@ const Sn = (t) => Array.isArray(t) && t.length === 2 && t.every((e) => typeof e 
 function ti(t, e) {
   return ((e - t) % 360 + 540) % 360 - 180;
 }
-function hp(t) {
+function mp(t) {
   const e = t.map((n, s) => ({ frame: n, i: s })).sort((n, s) => n.frame.time - s.frame.time || n.i - s.i).map(({ frame: n }) => n);
   return e.filter((n, s) => s + 1 >= e.length || e[s + 1].time !== n.time);
 }
 function ks(t, e) {
   return Math.atan2(e[0] - t[0], e[1] - t[1]) * 180 / Math.PI;
 }
-function dp(t) {
+function yp(t) {
   const e = t.filter((r, o) => o === 0 || Math.hypot(r[0] - t[o - 1][0], r[1] - t[o - 1][1]) > 1e-6);
   if (e.length < 2) return [];
-  const n = e.length === 2 ? e : cp(e.map(([r, o]) => [r, 0, o]), (e.length - 1) * 12).map(([r, , o]) => [r, o]);
+  const n = e.length === 2 ? e : pp(e.map(([r, o]) => [r, 0, o]), (e.length - 1) * 12).map(([r, , o]) => [r, o]);
   let s = 0;
   return n.map((r, o) => (o > 0 && (s += Math.hypot(r[0] - n[o - 1][0], r[1] - n[o - 1][1])), { point: r, at: s }));
 }
-function fp(t, e) {
+function bp(t, e) {
   let n = 1;
   for (; n < t.length - 1 && t[n].at < e; ) n++;
   const s = t[n - 1], r = t[n], o = r.at > s.at ? Math.max(0, Math.min(1, (e - s.at) / (r.at - s.at))) : 0;
@@ -14521,7 +14687,7 @@ function fp(t, e) {
     direction: [r.point[0] - s.point[0], r.point[1] - s.point[1]]
   };
 }
-function up(t, e) {
+function wp(t, e) {
   if (e <= 0) return 0;
   if (e >= 1) return 1;
   let n = 0, s = 1;
@@ -14531,9 +14697,9 @@ function up(t, e) {
   }
   return (n + s) / 2;
 }
-const Ys = 520, yd = ["do", "at", "for", "to", "through", "toward", "speed", "pose", "gag", "say", "look", "turns", "dance", "bpm", "beats"], kM = (t) => Math.max(700, Array.from(t).length * 65), bd = 70, wd = 35;
-function gp(t, e) {
-  const n = e[0] - t.x, s = e[1] - t.eyeHeight, r = e[2] - t.z, o = t.heading * Math.PI / 180, i = n * Math.cos(o) - r * Math.sin(o), a = n * Math.sin(o) + r * Math.cos(o), l = Math.atan2(i, a) * 180 / Math.PI, c = Math.hypot(i, a), h = -Math.atan2(s, c) * 180 / Math.PI, d = Math.max(-bd, Math.min(bd, l * 0.75)), f = Math.max(-wd, Math.min(wd, h * 0.7));
+const Ys = 520, xd = ["do", "at", "for", "to", "through", "toward", "speed", "pose", "gag", "say", "look", "turns", "dance", "bpm", "beats"], PM = (t) => Math.max(700, Array.from(t).length * 65), Sd = 70, Td = 35;
+function kp(t, e) {
+  const n = e[0] - t.x, s = e[1] - t.eyeHeight, r = e[2] - t.z, o = t.heading * Math.PI / 180, i = n * Math.cos(o) - r * Math.sin(o), a = n * Math.sin(o) + r * Math.cos(o), l = Math.atan2(i, a) * 180 / Math.PI, c = Math.hypot(i, a), h = -Math.atan2(s, c) * 180 / Math.PI, d = Math.max(-Sd, Math.min(Sd, l * 0.75)), f = Math.max(-Td, Math.min(Td, h * 0.7));
   return {
     "head.turn": d,
     "head.nod": f,
@@ -14541,7 +14707,7 @@ function gp(t, e) {
     lookY: Math.max(-1, Math.min(1, (h - f) / 30))
   };
 }
-const vM = {
+const IM = {
   walk: 1.3,
   bouncy: 1.4,
   doubleBounce: 1.2,
@@ -14550,15 +14716,15 @@ const vM = {
   tired: 0.8,
   run: 3.6,
   shove: 0.7
-}, Nl = Object.keys(se), Pa = Object.keys(Re), Ia = Object.keys(Lc), MM = 0.25, xM = 700 / 180, SM = 200, TM = 300;
-function EM(t) {
+}, Nl = Object.keys(se), Pa = Object.keys(Re), Ia = Object.keys(Lc), OM = 0.25, CM = 700 / 180, _M = 200, RM = 300;
+function HM(t) {
   if (!Array.isArray(t)) return [{ beat: -1, message: `Beats must be an array of { do: … } objects (got ${typeof t}).` }];
   const e = [...Nl, "face", "spin", "dance", "hold", "pose", "gag", "place", "say", "look"], n = [];
   return t.forEach((s, r) => {
     const o = (c) => n.push({ beat: r, message: c });
     if (!s || typeof s != "object" || Array.isArray(s)) return o("Each beat must be an object like { do: 'walk', to: [x, z] }.");
     const i = s, a = { duration: "for", path: "through", position: "to", heading: "toward", direction: "toward" };
-    for (const c of Object.keys(i)) yd.includes(c) || o(dt("beat field", c, yd, a[c]));
+    for (const c of Object.keys(i)) xd.includes(c) || o(dt("beat field", c, xd, a[c]));
     const l = typeof i.do == "string" ? Pa.includes(i.do) ? "pose" : Ia.includes(i.do) ? "gag" : i.do === "turn" ? "face" : void 0 : void 0;
     if (typeof i.do != "string" || !e.includes(i.do)) return o(dt("character 3D beat", i.do, e, l));
     for (const c of ["at", "for", "turns", "bpm", "beats"]) {
@@ -14572,8 +14738,8 @@ function EM(t) {
     i.do === "pose" && !(typeof i.pose == "object" && i.pose !== null) && !Pa.includes(i.pose) && o(dt("pose", i.pose, Pa)), i.do === "gag" && !Ia.includes(i.gag) && o(dt("gag", i.gag, Ia));
   }), n;
 }
-function qE(t, e, n) {
-  const s = EM(e);
+function ZE(t, e, n) {
+  const s = HM(e);
   if (s.length > 0) throw new Error(`characterScript3D: ${s.length} problem(s) in the beats:
 ${s.map((M) => `  beat ${M.beat}: ${M.message}`).join(`
 `)}`);
@@ -14599,20 +14765,20 @@ ${s.map((M) => `  beat ${M.beat}: ${M.message}`).join(`
     const T = ti(c, S);
     if (Math.abs(T) < 1)
       return v !== void 0 && (p("rotateY", M, c), u("rotateY", M + v, c)), M + (v ?? 0);
-    const A = v ?? Math.max(SM, Math.abs(T) * xM);
+    const A = v ?? Math.max(_M, Math.abs(T) * CM);
     return p("rotateY", M, c), c += T, u("rotateY", M + A, c, "ease-in-out"), M + A;
   }, m = (M, S, v, T = "ease-in-out") => {
     for (const [A, P] of Object.entries(v))
       i(A) !== P && (p(A, M, i(A)), u(A, S, P, T), o[A] = P);
   }, b = (M, S, v) => {
-    const T = dp([[a, l], ...S.through ?? [S.to]]);
+    const T = yp([[a, l], ...S.through ?? [S.to]]);
     if (T.length < 2) return v;
-    const A = g(v, ks(T[0].point, T[1].point)), P = T[T.length - 1].at, I = S.speed ?? vM[M] * Math.sqrt(r / 1.7), C = S.for ?? P / I * 1e3, L = Hc(M, r), Y = Yt("ease-in-out"), J = Math.min(TM, C / 4);
+    const A = g(v, ks(T[0].point, T[1].point)), P = T[T.length - 1].at, I = S.speed ?? IM[M] * Math.sqrt(r / 1.7), C = S.for ?? P / I * 1e3, L = Hc(M, r), Y = Yt("ease-in-out"), J = Math.min(RM, C / 4);
     f.push({ time: A, value: M }), p("walking", A, 0), u("walking", A + J, 1, "ease-out"), u("walking", A + C - J, 1), u("walking", A + C, 0, "ease-in");
     const tt = h;
     let V = c;
-    for (let H = 0; ; H = Math.min(P, H + MM)) {
-      const z = A + up(Y, H / P) * C, { point: K, direction: _ } = fp(T, H);
+    for (let H = 0; ; H = Math.min(P, H + OM)) {
+      const z = A + wp(Y, H / P) * C, { point: K, direction: _ } = bp(T, H);
       V += ti(V, ks([0, 0], _));
       const X = H === 0 ? p : u;
       if (X("x", z, K[0]), X("z", z, K[1]), X("rotateY", z, V), X("walk", z, tt + H / L), H >= P) break;
@@ -14646,13 +14812,13 @@ ${s.map((M) => `  beat ${M.beat}: ${M.message}`).join(`
       const T = typeof M.pose == "string" ? Re[M.pose] : M.pose;
       m(S, v, T);
     } else if (M.do === "gag") {
-      const T = G5(M.gag, { at: S, from: { ...o } });
+      const T = sv(M.gag, { at: S, from: { ...o } });
       let A = T[0];
       for (const P of T.slice(1))
         m(A.time, P.time, Object.fromEntries(Object.entries(P.pose).filter(([I, C]) => o[I] !== C)), P.easing ?? "ease-in-out"), A = P;
       v = A.time;
     } else if (M.do === "say") {
-      v = S + (M.for ?? kM(M.say)), y.push({ text: M.say, start: S, end: v });
+      v = S + (M.for ?? PM(M.say)), y.push({ text: M.say, start: S, end: v });
       const T = { tilt: o["head.tilt"] ?? 0, left: o["brow.left"] ?? 0, right: o["brow.right"] ?? 0 };
       let A = 0;
       for (let P = S + Ys; P < v - Ys / 2; P += Ys, A++) {
@@ -14662,15 +14828,15 @@ ${s.map((M) => `  beat ${M.beat}: ${M.message}`).join(`
       A > 0 && m(v - Ys / 2, v, { "head.tilt": T.tilt, "brow.left": T.left, "brow.right": T.right });
     } else if (M.do === "look") {
       const T = M.look ?? M.toward, A = r * 0.9, P = T === "camera" ? n.camera ?? [0, 1.6, 8] : T.length === 3 ? T : [T[0], A, T[1]];
-      v = S + (M.for ?? 500), m(S, v, gp({ x: a, z: l, heading: c, eyeHeight: A }, P), "ease-out");
+      v = S + (M.for ?? 500), m(S, v, kp({ x: a, z: l, heading: c, eyeHeight: A }, P), "ease-out");
     }
     k.push({ do: M.do, start: S, end: v }), w = v;
   }
   const x = `${n.scene}/${t}`;
-  let E = [...d].map(([M, S]) => ({ id: `${t}-${M}`, target: x, property: M, keyframes: hp(S) }));
+  let E = [...d].map(([M, S]) => ({ id: `${t}-${M}`, target: x, property: M, keyframes: mp(S) }));
   return f.length > 0 && E.push({ id: `${t}-gait`, target: x, property: "gait", keyframes: f }), y.length > 0 && (E = Kc(x, E, y, { rest: { mouth: n.pose?.mouth ?? lt.mouth ?? 0, mouthWidth: n.pose?.mouthWidth ?? lt.mouthWidth ?? 1 } })), { tracks: E, duration: w, beats: k, end: { position: [a, l], heading: c, pose: { ...o } } };
 }
-function kd(t, e, n = [0, 0, 0]) {
+function Ed(t, e, n = [0, 0, 0]) {
   const s = t.filter((o) => o.target === e), r = new Wt({ id: `${e}-position`, tracks: s });
   return (o) => {
     const i = r.getStateAtTime(o).values.get(e), a = i?.get("position");
@@ -14682,9 +14848,9 @@ function kd(t, e, n = [0, 0, 0]) {
     return [l("x", n[0]), l("y", n[1]), l("z", n[2])];
   };
 }
-function YE(t, e) {
-  const n = `${e.scene}/${e.character}`, s = e.height ?? 1.7, r = Math.max(1, e.every ?? 66), o = e.objects?.[e.character] ?? [0, 0, 0], i = new Wt({ id: `${n}-own`, tracks: t.filter((d) => d.target === n) }), a = e.at, l = typeof a == "function" ? a : Array.isArray(a) ? () => a : "camera" in a ? kd(t, `${e.scene}/${a.camera}`, e.objects?.[a.camera] ?? [0, 1.6, 8]) : (() => {
-    const d = kd(t, `${e.scene}/${a.object}`, e.objects?.[a.object] ?? [0, 0, 0]), f = a.eyeHeight ?? s * 0.9;
+function QE(t, e) {
+  const n = `${e.scene}/${e.character}`, s = e.height ?? 1.7, r = Math.max(1, e.every ?? 66), o = e.objects?.[e.character] ?? [0, 0, 0], i = new Wt({ id: `${n}-own`, tracks: t.filter((d) => d.target === n) }), a = e.at, l = typeof a == "function" ? a : Array.isArray(a) ? () => a : "camera" in a ? Ed(t, `${e.scene}/${a.camera}`, e.objects?.[a.camera] ?? [0, 1.6, 8]) : (() => {
+    const d = Ed(t, `${e.scene}/${a.object}`, e.objects?.[a.object] ?? [0, 0, 0]), f = a.eyeHeight ?? s * 0.9;
     return (u) => {
       const p = d(u);
       return [p[0], p[1] + f, p[2]];
@@ -14694,13 +14860,13 @@ function YE(t, e) {
     const f = i.getStateAtTime(d).values.get(n), u = (g, m) => {
       const b = f?.get(g);
       return typeof b == "number" ? b : m;
-    }, p = gp({ x: u("x", o[0]), z: u("z", o[2]), heading: u("rotateY", 0), eyeHeight: u("y", o[1]) + s * 0.9 }, l(d));
+    }, p = kp({ x: u("x", o[0]), z: u("z", o[2]), heading: u("rotateY", 0), eyeHeight: u("y", o[1]) + s * 0.9 }, l(d));
     for (const g of c) h[g].push({ time: d, value: p[g] ?? 0 });
     if (d >= e.end) break;
   }
   return c.map((d) => ({ id: `${n}-lookAt-${d}`, target: n, property: d, keyframes: h[d] }));
 }
-function jE(t) {
+function t8(t) {
   const e = Math.max(1, Math.round(t.count)), [n, s] = t.centre ?? [0, 0], r = t.spacing ?? 1.2, o = t.shape ?? "line", i = [];
   if (o === "circle") {
     const h = e < 2 ? 0 : Math.max(r, r * e / (Math.PI * 2));
@@ -14735,15 +14901,15 @@ function jE(t) {
   }
   return i;
 }
-const AM = "#2b2f2e", $M = "#e8e6dc", PM = 22, IM = 6;
-function KE(t, e) {
-  const { width: n, height: s } = e, r = Math.min(1, Math.max(0, e.smudge ?? 0.5)), o = e.dust ?? $M, i = ve(ie(`slate:${e.seed ?? 1}`)), a = Math.max(n, s);
-  t.save(), t.fillStyle = e.color ?? AM, t.fillRect(0, 0, n, s), t.fillStyle = o, t.strokeStyle = o, t.lineCap = "round";
-  for (let l = 0; l < Math.round(PM * r); l++) {
+const LM = "#2b2f2e", FM = "#e8e6dc", WM = 22, NM = 6;
+function e8(t, e) {
+  const { width: n, height: s } = e, r = Math.min(1, Math.max(0, e.smudge ?? 0.5)), o = e.dust ?? FM, i = ve(ie(`slate:${e.seed ?? 1}`)), a = Math.max(n, s);
+  t.save(), t.fillStyle = e.color ?? LM, t.fillRect(0, 0, n, s), t.fillStyle = o, t.strokeStyle = o, t.lineCap = "round";
+  for (let l = 0; l < Math.round(WM * r); l++) {
     const c = i.next() * n, h = i.next() * s, d = a * (0.08 + i.next() * 0.18), f = t.createRadialGradient(c, h, 0, c, h, d);
     f.addColorStop(0, o), f.addColorStop(1, "rgba(0, 0, 0, 0)"), t.fillStyle = f, t.globalAlpha = 0.03 + i.next() * 0.05, t.fillRect(c - d, h - d, d * 2, d * 2);
   }
-  for (let l = 0; l < Math.round(IM * r); l++) {
+  for (let l = 0; l < Math.round(NM * r); l++) {
     const c = i.next() * n, h = i.next() * s, d = a * (0.12 + i.next() * 0.25), f = (i.next() - 0.5) * 0.8, u = (i.next() - 0.5) * d * 0.4;
     t.lineWidth = a * (0.04 + i.next() * 0.06), t.globalAlpha = 8e-3 + i.next() * 0.014;
     const p = Math.cos(f) * d, g = Math.sin(f) * d;
@@ -14751,7 +14917,7 @@ function KE(t, e) {
   }
   t.restore();
 }
-const XE = {
+const n8 = {
   shoulderDrop: 0.03,
   shoulderLine: "none",
   eyes: "ring"
@@ -14769,12 +14935,12 @@ const XE = {
   /** A scribbled finger's length, and its line as a share of the figure's */
   finger: 0.045,
   fingerLine: 0.45
-}, OM = [
+}, DM = [
   [-0.75, 0.7],
   [-0.25, 1],
   [0.25, 0.95],
   [0.75, 0.75]
-], CM = (t, e, n) => ({ x: t.x + (e.x - t.x) * n, y: t.y + (e.y - t.y) * n }), It = (t, e, n) => ({ x: t.x + e.x * n, y: t.y + e.y * n });
+], BM = (t, e, n) => ({ x: t.x + (e.x - t.x) * n, y: t.y + (e.y - t.y) * n }), It = (t, e, n) => ({ x: t.x + e.x * n, y: t.y + e.y * n });
 function ei(t, e) {
   const n = Math.hypot(e.x - t.x, e.y - t.y) || 1, s = { x: (e.x - t.x) / n, y: (e.y - t.y) / n };
   return { u: s, n: { x: -s.y, y: s.x } };
@@ -14786,38 +14952,38 @@ function Oe(t, e, n, s = !1) {
   if (n) return s ? n.curve(e) : n.line(e);
   t.beginPath(), e.forEach((r, o) => o === 0 ? t.moveTo(r.x, r.y) : t.lineTo(r.x, r.y)), t.stroke();
 }
-function pp(t, e) {
+function vp(t, e) {
   const n = e.top ?? "shirt";
   if (n === "none") return;
-  const { u: s, n: r } = ei(t.hip, t.neck), o = mp(t), i = It(t.hip, s, -(e.length ?? He.drop[n]) * t.height), a = n === "dress" ? 1.9 : n === "kurta" ? 1.15 : 1, l = n === "dress" ? 0.75 : 1;
+  const { u: s, n: r } = ei(t.hip, t.neck), o = Mp(t), i = It(t.hip, s, -(e.length ?? He.drop[n]) * t.height), a = n === "dress" ? 1.9 : n === "kurta" ? 1.15 : 1, l = n === "dress" ? 0.75 : 1;
   return [It(t.neck, r, -o * l), It(t.neck, r, o * l), It(i, r, o * a), It(i, r, -o * a)];
 }
-function mp(t) {
+function Mp(t) {
   const e = Math.hypot(t.shoulders.right.x - t.shoulders.left.x, t.shoulders.right.y - t.shoulders.left.y) / 2;
   return e > 1 ? e : He.halfWidth * t.height;
 }
-function _M(t) {
+function zM(t) {
   const e = t.top ?? "shirt";
   return (n, s, r, o) => {
-    const i = s.height, { u: a, n: l } = ei(s.hip, s.neck), c = { x: -a.x, y: -a.y }, h = mp(s), d = (t.length ?? He.drop[e]) * i, f = It(s.hip, c, d);
+    const i = s.height, { u: a, n: l } = ei(s.hip, s.neck), c = { x: -a.x, y: -a.y }, h = Mp(s), d = (t.length ?? He.drop[e]) * i, f = It(s.hip, c, d);
     if (t.shorts) {
-      const p = Math.hypot(s.knees.left.x - s.hip.x, s.knees.left.y - s.hip.y) || 1, g = (v) => CM(s.hip, s.knees[v], Math.min(0.95, (d + He.shortsBelow * i) / p)), m = (v) => {
+      const p = Math.hypot(s.knees.left.x - s.hip.x, s.knees.left.y - s.hip.y) || 1, g = (v) => BM(s.hip, s.knees[v], Math.min(0.95, (d + He.shortsBelow * i) / p)), m = (v) => {
         const { n: T } = ei(s.hip, s.knees[v]), A = s.knees[v === "left" ? "right" : "left"], P = T.x * (s.knees[v].x - A.x) + T.y * (s.knees[v].y - A.y) >= 0 ? 1 : -1;
         return { x: T.x * P, y: T.y * P };
       }, b = He.shortsSpread * i, k = It(g("left"), m("left"), b), y = It(g("left"), m("left"), -b * 0.6), w = It(g("right"), m("right"), b), x = It(g("right"), m("right"), -b * 0.6), E = e === "none" ? It(s.hip, a, 0.02 * i) : f, M = It(f, c, (e === "none" ? 0.05 : 0.04) * i), S = k.x < w.x ? -1 : 1;
       Dl(n, [It(E, l, h * S * 0.95), It(E, l, -h * S * 0.95), w, x, M, y, k], t.fill, o);
     }
-    const u = pp(s, t);
+    const u = vp(s, t);
     if (u && (Dl(n, u, t.fill, o), e === "kurta")) {
       const p = It(s.neck, c, 0.09 * i);
       Oe(n, [It(s.neck, l, -h * 0.45), p, It(s.neck, l, h * 0.45)], o);
     }
   };
 }
-function RM(t) {
+function qM(t) {
   const e = t.top ?? "shirt";
   return (n, s, r, o, i) => {
-    const a = s.height, l = s.shoulders[r], c = pp(s, t);
+    const a = s.height, l = s.shoulders[r], c = vp(s, t);
     if (c) {
       const h = e === "kurta", d = s.elbows[r], { u: f, n: u } = ei(l, d), p = Math.hypot(d.x - l.x, d.y - l.y), g = He.sleeve * a / 2, m = (h ? He.kurtaCuff : He.sleeve) * a / 2, b = It(l, f, -g), k = It(l, f, p * (h ? 1 : e === "dress" ? 0.3 : 0.45));
       n.save(), n.beginPath(), n.rect(-10 * a, -10 * a, 20 * a, 20 * a), c.forEach((y, w) => w === 0 ? n.moveTo(y.x, y.y) : n.lineTo(y.x, y.y)), n.closePath(), n.clip("evenodd"), Dl(n, [It(b, u, g), It(k, u, m), It(k, u, -m), It(b, u, -g)], t.fill, i), n.restore();
@@ -14825,14 +14991,14 @@ function RM(t) {
     if (t.fingers ?? !0) {
       const h = s.hands[r], d = s.handAngle[r];
       n.lineWidth = s.lineWidth * He.fingerLine;
-      for (const [f, u] of OM) {
+      for (const [f, u] of DM) {
         const p = d + f, g = He.finger * a * u;
         Oe(n, [h, { x: h.x + Math.cos(p) * g, y: h.y + Math.sin(p) * g }], i);
       }
     }
   };
 }
-function HM(t) {
+function YM(t) {
   return (e, n, s, r) => {
     const o = n.head, i = n.facing;
     if (e.lineWidth = n.lineWidth * 0.8, t.ears ?? !0)
@@ -14864,8 +15030,8 @@ function HM(t) {
     }
   };
 }
-function GE(t = {}, e = {}) {
-  const n = _M(t), s = RM(t), r = HM(t), o = (i, a) => a ? (...l) => (i(...l), a(...l)) : i;
+function s8(t = {}, e = {}) {
+  const n = zM(t), s = qM(t), r = YM(t), o = (i, a) => a ? (...l) => (i(...l), a(...l)) : i;
   return {
     ...e,
     body: o(n, e.body),
@@ -14873,11 +15039,11 @@ function GE(t = {}, e = {}) {
     overHead: o(r, e.overHead)
   };
 }
-const LM = { x: 0, y: 0, scale: 1, rotate: 0, shakeX: 0, shakeY: 0, shakeRotate: 0 };
-function UE(t) {
+const jM = { x: 0, y: 0, scale: 1, rotate: 0, shakeX: 0, shakeY: 0, shakeRotate: 0 };
+function r8(t) {
   const e = (n) => {
     const s = t?.get(n);
-    return typeof s == "number" ? s : LM[n];
+    return typeof s == "number" ? s : jM[n];
   };
   return {
     x: e("x"),
@@ -14889,18 +15055,18 @@ function UE(t) {
     shakeRotate: e("shakeRotate")
   };
 }
-function VE(t, e, n) {
+function o8(t, e, n) {
   const s = n.width / 2, r = n.height / 2, i = 1 + 2 * Math.max(Math.abs(e.shakeX), Math.abs(e.shakeY)) / Math.max(1, Math.min(n.width, n.height));
   t.translate(s + e.x + e.shakeX, r + e.y + e.shakeY), t.rotate((e.rotate + e.shakeRotate) * Math.PI / 180), t.scale(e.scale * i, e.scale * i), t.translate(-s, -r);
 }
-function JE(t, e, n) {
+function i8(t, e, n) {
   const s = e.width / 2, r = e.height / 2, o = (t.rotate + t.shakeRotate) * Math.PI / 180, i = (n.x - s) * t.scale, a = (n.y - r) * t.scale;
   return {
     x: s + t.x + t.shakeX + i * Math.cos(o) - a * Math.sin(o),
     y: r + t.y + t.shakeY + i * Math.sin(o) + a * Math.cos(o)
   };
 }
-function FM(t, e, n = {}, s) {
+function KM(t, e, n = {}, s) {
   const r = n.length ?? 240, o = 9, i = 28, a = r - 22;
   t.save(), t.translate(e.x, e.y), t.rotate((n.angle ?? -30) * Math.PI / 180), t.fillStyle = n.color ?? "#f4c542", t.fillRect(i, -o, a - i, 2 * o), t.fillStyle = "#e8b4a0", t.fillRect(a, -o, r - a, 2 * o), t.fillStyle = "#f1dcbf", t.beginPath(), t.moveTo(0, 0), t.lineTo(i, -o), t.lineTo(i, o), t.closePath(), t.fill(), t.fillStyle = n.outline ?? "#2f2f33", t.beginPath(), t.moveTo(0, 0), t.lineTo(i * 0.35, -o * 0.35), t.lineTo(i * 0.35, o * 0.35), t.closePath(), t.fill(), t.strokeStyle = n.outline ?? "#2f2f33", t.lineWidth = 3, t.lineJoin = "round", t.lineCap = "round";
   const l = [
@@ -14908,10 +15074,10 @@ function FM(t, e, n = {}, s) {
     [{ x: i, y: -o }, { x: i, y: o }],
     [{ x: a, y: -o }, { x: a, y: o }]
   ];
-  for (const c of l) kp(t, c, s);
+  for (const c of l) Ep(t, c, s);
   t.restore();
 }
-function yp(t, e, n = {}, s) {
+function xp(t, e, n = {}, s) {
   const r = n.length ?? 90, o = n.thickness ?? 34;
   t.save(), t.translate(e.x, e.y), t.rotate((n.angle ?? -35) * Math.PI / 180);
   const i = -o / 2;
@@ -14933,15 +15099,15 @@ function yp(t, e, n = {}, s) {
     }
   t.restore();
 }
-const bp = 150, WM = { pencil: 44, eraser: 30 };
-function wp(t, e, n = {}, s) {
-  const r = n.tool ?? "pencil", o = n.skin ?? "#f1c9a5", i = n.outline ?? "#2f2f33", a = n.scale ?? 1, l = Math.min(1, Math.max(0, n.lift ?? 0)), c = (n.angle ?? -30) * Math.PI / 180, h = s ? s.nudge(0.6) : { x: 0, y: 0 }, d = bp * a * (1 + 0.05 * l);
+const Sp = 150, XM = { pencil: 44, eraser: 30 };
+function Tp(t, e, n = {}, s) {
+  const r = n.tool ?? "pencil", o = n.skin ?? "#f1c9a5", i = n.outline ?? "#2f2f33", a = n.scale ?? 1, l = Math.min(1, Math.max(0, n.lift ?? 0)), c = (n.angle ?? -30) * Math.PI / 180, h = s ? s.nudge(0.6) : { x: 0, y: 0 }, d = Sp * a * (1 + 0.05 * l);
   l > 0 && (t.save(), t.fillStyle = i, t.globalAlpha = 0.15 * l, t.beginPath(), t.ellipse(e.x, e.y, 9 * a, 4 * a, 0, 0, Math.PI * 2), t.fill(), t.restore());
-  const f = { x: e.x + h.x + 6 * l * a, y: e.y + h.y - 18 * l * a }, u = Et.pencilGrip, p = (M) => {
-    const S = M.fingers.thumb, v = M.fingers.index, T = M.fingers.middle, A = vd([S.points[3], v.points[3], T.points[3]]), P = vd([S.points[1], v.points[0]]), I = (S.depths[3] + v.depths[3] + T.depths[3]) / 3;
+  const f = { x: e.x + h.x + 6 * l * a, y: e.y + h.y - 18 * l * a }, u = At.pencilGrip, p = (M) => {
+    const S = M.fingers.thumb, v = M.fingers.index, T = M.fingers.middle, A = Ad([S.points[3], v.points[3], T.points[3]]), P = Ad([S.points[1], v.points[0]]), I = (S.depths[3] + v.depths[3] + T.depths[3]) / 3;
     return { pinch: A, direction: Math.atan2(P.y - A.y, P.x - A.x), depth: I };
-  }, g = vl(u, { size: d }), m = c - p(g).direction, b = vl(u, { size: d, angle: m * 180 / Math.PI }), k = p(b), y = WM[r] * a, w = { x: k.pinch.x - Math.cos(c) * y, y: k.pinch.y - Math.sin(c) * y }, x = { x: f.x - w.x, y: f.y - w.y }, E = b.axes.up;
-  NM(t, x, { x: -E.x, y: -E.y }, d, n.arm ?? 300 * a, o, n.sleeve ?? "#5b7db1", i), kc(t, x, u, {
+  }, g = vl(u, { size: d }), m = c - p(g).direction, b = vl(u, { size: d, angle: m * 180 / Math.PI }), k = p(b), y = XM[r] * a, w = { x: k.pinch.x - Math.cos(c) * y, y: k.pinch.y - Math.sin(c) * y }, x = { x: f.x - w.x, y: f.y - w.y }, E = b.axes.up;
+  GM(t, x, { x: -E.x, y: -E.y }, d, n.arm ?? 300 * a, o, n.sleeve ?? "#5b7db1", i), kc(t, x, u, {
     size: d,
     angle: m * 180 / Math.PI,
     skin: o,
@@ -14950,28 +15116,28 @@ function wp(t, e, n = {}, s) {
     prop: {
       depth: k.depth,
       draw: () => {
-        t.save(), t.translate(f.x, f.y), t.scale(a, a), r === "eraser" ? yp(t, { x: 0, y: 0 }, { angle: c * 180 / Math.PI, outline: i }, s) : FM(t, { x: 0, y: 0 }, { angle: c * 180 / Math.PI, length: 190, outline: i }, s), t.restore();
+        t.save(), t.translate(f.x, f.y), t.scale(a, a), r === "eraser" ? xp(t, { x: 0, y: 0 }, { angle: c * 180 / Math.PI, outline: i }, s) : KM(t, { x: 0, y: 0 }, { angle: c * 180 / Math.PI, length: 190, outline: i }, s), t.restore();
       }
     }
   });
 }
-const vd = (t) => ({
+const Ad = (t) => ({
   x: t.reduce((e, n) => e + n.x, 0) / t.length,
   y: t.reduce((e, n) => e + n.y, 0) / t.length
 });
-function NM(t, e, n, s, r, o, i, a) {
+function GM(t, e, n, s, r, o, i, a) {
   const l = { x: -n.y, y: n.x }, c = s * 0.15, h = (g, m, b) => ({
     x: e.x + n.x * g + l.x * m * b,
     y: e.y + n.y * g + l.y * m * b
   }), d = h(r, 0, 0), f = (g) => {
     const m = t.createLinearGradient(e.x, e.y, d.x, d.y);
-    return m.addColorStop(0, g), m.addColorStop(0.6, g), m.addColorStop(1, DM(g)), m;
+    return m.addColorStop(0, g), m.addColorStop(0.6, g), m.addColorStop(1, UM(g)), m;
   }, u = Math.min(s * 0.55, r * 0.35);
-  t.save(), t.lineJoin = "round", t.lineCap = "round", t.lineWidth = 3 * (s / bp), t.beginPath(), t.moveTo(h(-s * 0.1, -1, c).x, h(-s * 0.1, -1, c).y), t.lineTo(h(u + 4, -1, c * 1.1).x, h(u + 4, -1, c * 1.1).y), t.lineTo(h(u + 4, 1, c * 1.1).x, h(u + 4, 1, c * 1.1).y), t.lineTo(h(-s * 0.1, 1, c).x, h(-s * 0.1, 1, c).y), t.closePath(), t.fillStyle = o, t.fill(), t.strokeStyle = a, t.beginPath(), t.moveTo(h(0, -1, c).x, h(0, -1, c).y), t.lineTo(h(u, -1, c * 1.1).x, h(u, -1, c * 1.1).y), t.moveTo(h(0, 1, c).x, h(0, 1, c).y), t.lineTo(h(u, 1, c * 1.1).x, h(u, 1, c * 1.1).y), t.stroke();
+  t.save(), t.lineJoin = "round", t.lineCap = "round", t.lineWidth = 3 * (s / Sp), t.beginPath(), t.moveTo(h(-s * 0.1, -1, c).x, h(-s * 0.1, -1, c).y), t.lineTo(h(u + 4, -1, c * 1.1).x, h(u + 4, -1, c * 1.1).y), t.lineTo(h(u + 4, 1, c * 1.1).x, h(u + 4, 1, c * 1.1).y), t.lineTo(h(-s * 0.1, 1, c).x, h(-s * 0.1, 1, c).y), t.closePath(), t.fillStyle = o, t.fill(), t.strokeStyle = a, t.beginPath(), t.moveTo(h(0, -1, c).x, h(0, -1, c).y), t.lineTo(h(u, -1, c * 1.1).x, h(u, -1, c * 1.1).y), t.moveTo(h(0, 1, c).x, h(0, 1, c).y), t.lineTo(h(u, 1, c * 1.1).x, h(u, 1, c * 1.1).y), t.stroke();
   const p = [h(u, -1, c * 1.3), h(r, -1, c * 1.5), h(r, 1, c * 1.5), h(u, 1, c * 1.3)];
   t.beginPath(), p.forEach((g, m) => m ? t.lineTo(g.x, g.y) : t.moveTo(g.x, g.y)), t.closePath(), t.fillStyle = f(i), t.fill(), t.strokeStyle = f(a), t.beginPath(), t.moveTo(p[1].x, p[1].y), t.lineTo(p[0].x, p[0].y), t.lineTo(p[3].x, p[3].y), t.lineTo(p[2].x, p[2].y), t.stroke(), t.restore();
 }
-function ZE(t, e, n = {}) {
+function a8(t, e, n = {}) {
   const s = n.offstage ?? { x: 2e3, y: 1400 }, r = n.enter ?? 450, o = n.exit ?? 450, i = n.linger ?? 1500, a = [...t].filter((g) => g.path.length > 0).sort((g, m) => g.start - m.start), l = (g) => g.tool ?? "pencil", c = (g) => {
     const m = Math.min(1, Math.max(0, g));
     return m * m * (3 - 2 * m);
@@ -14995,7 +15161,7 @@ function ZE(t, e, n = {}) {
   }
   return null;
 }
-function QE(t, e, n, s = 0.08, r = 32) {
+function l8(t, e, n, s = 0.08, r = 32) {
   const o = Math.PI * 2 * (1 + s), i = [];
   for (let a = 0; a <= r; a++) {
     const l = -Math.PI / 2 + o * a / r;
@@ -15003,7 +15169,7 @@ function QE(t, e, n, s = 0.08, r = 32) {
   }
   return i;
 }
-function t8(t) {
+function c8(t) {
   const { path: e } = t, n = e.map((a) => a.x), s = e.map((a) => a.y), r = Math.min(...n), o = Math.min(...s), i = t.hand === !1 ? void 0 : t.hand === !0 || t.hand === void 0 ? {} : t.hand;
   return {
     type: "custom",
@@ -15016,17 +15182,17 @@ function t8(t) {
       const h = Math.min(1, Math.max(0, Number(l.props?.draw ?? 0)));
       a.translate(-r, -o), a.strokeStyle = t.color ?? "#2f2f33", a.lineWidth = t.lineWidth ?? 5, a.lineCap = "round", a.lineJoin = "round";
       const d = t.sketch ? bl(a, t.sketch, c) : void 0;
-      h > 0 && (d ? t.smooth ? d.curve(e, h) : d.line(e, h) : kp(a, Wn(e, h))), i && h > 0 && h < 1 && wp(a, wc(e, h), i, d);
+      h > 0 && (d ? t.smooth ? d.curve(e, h) : d.line(e, h) : Ep(a, Wn(e, h))), i && h > 0 && h < 1 && Tp(a, wc(e, h), i, d);
     }
   };
 }
-function DM(t) {
+function UM(t) {
   const e = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(t.trim());
   if (!e) return "rgba(0, 0, 0, 0)";
   const n = e[1].length === 3 ? [...e[1]].map((i) => i + i).join("") : e[1], [s, r, o] = [0, 2, 4].map((i) => parseInt(n.slice(i, i + 2), 16));
   return `rgba(${s}, ${r}, ${o}, 0)`;
 }
-function kp(t, e, n) {
+function Ep(t, e, n) {
   if (!(e.length < 2)) {
     if (n) return n.line(e);
     t.beginPath(), t.moveTo(e[0].x, e[0].y);
@@ -15035,13 +15201,13 @@ function kp(t, e, n) {
   }
 }
 const oo = 1e5;
-function e8(t, e, n, s, r = 6) {
+function h8(t, e, n, s, r = 6) {
   const o = [], i = Math.max(1, Math.round(r));
   for (let a = 0; a <= i; a++)
     o.push({ x: a % 2 === 0 ? t : t + n, y: e + s * a / i });
   return o;
 }
-function vp(t, e, n, s) {
+function Ap(t, e, n, s) {
   if (s <= 0 || e.length === 0) return;
   const r = Wn(e, s), o = n / 2, i = (a) => {
     t.beginPath(), t.rect(-oo, -oo, 2 * oo, 2 * oo), a(), t.clip("evenodd");
@@ -15059,19 +15225,19 @@ function vp(t, e, n, s) {
     });
   }
 }
-function n8(t, e, n, s, r) {
-  t.save(), vp(t, e, n, s), r(), t.restore();
+function d8(t, e, n, s, r) {
+  t.save(), Ap(t, e, n, s), r(), t.restore();
 }
-function s8(t, e) {
+function f8(t, e) {
   const n = e.width ?? 40, s = e.hand === !0 ? {} : e.hand || void 0, r = e.eraser === !1 ? void 0 : e.eraser === !0 || e.eraser === void 0 ? {} : e.eraser;
   return {
     ...t,
     props: { ...t.props, erase: 0 },
     draw(o, i, a) {
       const l = Number(i.props?.erase ?? 0);
-      if (o.save(), vp(o, e.path, n, l), t.draw(o, i, a), o.restore(), !r || l <= 0 || l >= 1) return;
+      if (o.save(), Ap(o, e.path, n, l), t.draw(o, i, a), o.restore(), !r || l <= 0 || l >= 1) return;
       const c = wc(e.path, l);
-      s ? wp(o, c, { ...s, tool: "eraser" }) : yp(o, c, r);
+      s ? Tp(o, c, { ...s, tool: "eraser" }) : xp(o, c, r);
     }
   };
 }
@@ -15096,7 +15262,7 @@ function Fr() {
         id: `${n}-${s}`,
         target: n,
         property: s,
-        keyframes: BM(r)
+        keyframes: VM(r)
       }));
     }
   };
@@ -15116,10 +15282,10 @@ function Sr(t) {
   const e = [...t ?? []].sort((n, s) => n.time - s.time);
   return e.slice(1).flatMap((n, s) => n.value !== e[s].value ? [{ start: e[s].time, end: n.time }] : []);
 }
-function BM(t) {
+function VM(t) {
   return [...t].sort((n, s) => n.time - s.time).map((n) => ({ time: n.time, value: n.value, ...n.easing ? { easing: n.easing } : {} }));
 }
-const zM = 16e-4, qM = 0.6, Tn = 33;
+const JM = 16e-4, ZM = 0.6, Tn = 33;
 function Oi(t) {
   const e = (o, i) => `piece.${o.id}.${i}`, n = (o, i) => ({
     x: o.home.x + t.valueAt(e(o, "x"), i),
@@ -15138,7 +15304,7 @@ function Oi(t) {
         t.push(e(o, "x"), { time: a.time, value: a.x - o.home.x }), t.push(e(o, "y"), { time: a.time, value: a.y - o.home.y });
     },
     fling(o, i) {
-      const a = n(o, i.at), l = i.velocity ?? s(o, i.at) ?? { x: 0.5, y: -0.6 }, c = i.gravity ?? zM, h = i.duration ?? 900, d = (i.spin ?? qM) * (l.x < 0 ? -1 : 1), f = t.valueAt(e(o, "rotate"), i.at);
+      const a = n(o, i.at), l = i.velocity ?? s(o, i.at) ?? { x: 0.5, y: -0.6 }, c = i.gravity ?? JM, h = i.duration ?? 900, d = (i.spin ?? ZM) * (l.x < 0 ? -1 : 1), f = t.valueAt(e(o, "rotate"), i.at);
       r(o, i.at);
       for (let u = 0; u <= h; u += Tn) {
         const p = a.x + l.x * u, g = a.y + l.y * u + 0.5 * c * u * u;
@@ -15201,7 +15367,7 @@ function Mt(t, e, n, s) {
     height: s
   };
 }
-const YM = {
+const QM = {
   background: "#1e1e2e",
   gutter: "#6c7086",
   text: "#cdd6f4",
@@ -15232,12 +15398,12 @@ const YM = {
     move: "a token; { at, to: an anchor name or { x, y }, duration? }: move the word there",
     fling: "a token; { at, velocity?, spin?, gravity?, duration? }: throw or kick the word away on a spinning arc"
   }
-}, jM = 0.9, KM = 8;
-function r8(t) {
-  const e = { ...YM, ...t.theme }, n = t.code.replace(/\t/g, "    ").replace(/\n$/, "").split(`
+}, tx = 0.9, ex = 8;
+function u8(t) {
+  const e = { ...QM, ...t.theme }, n = t.code.replace(/\t/g, "    ").replace(/\n$/, "").split(`
 `), s = t.fontSize ?? 16, r = (t.lineHeight ?? 1.6) * s, o = (t.charWidth ?? 0.6) * s, i = t.padding ?? 12, a = t.lineNumbers === !1 ? 0 : (String(n.length).length + 2) * o, l = Math.max(1, ...n.map((H) => H.length)), c = t.width ?? i * 2 + a + l * o, h = i * 2 + n.length * r, d = t.x + i + a, f = new Set(t.hidden ?? []), u = t.language ?? "plain";
   if (!zl.includes(u)) throw new Error(`codePanel: ${dt("language", u, zl)}`);
-  const p = n.map((H) => VM(H, u).flatMap((z) => Array.from(z.text, () => e[z.kind]))), g = Fr(), m = Oi(g), b = [], k = /* @__PURE__ */ new Map(), y = [], w = [], x = (H) => {
+  const p = n.map((H) => ox(H, u).flatMap((z) => Array.from(z.text, () => e[z.kind]))), g = Fr(), m = Oi(g), b = [], k = /* @__PURE__ */ new Map(), y = [], w = [], x = (H) => {
     if (!Number.isInteger(H) || H < 1 || H > n.length) throw new Error(`codePanel: no line ${H} (it has ${n.length})`);
   }, E = g.tween, M = g.last, S = (H, z, K, _, X, nt = 300) => {
     x(H), E(`line.${H}.${z}`, K, _, X, nt);
@@ -15263,23 +15429,23 @@ function r8(t) {
       summary: `${n.length} lines of ${u} code. Its lines and words are places in the scene (line(), token(), spot()); its edits are methods that record tracks (tracks()).`,
       // Pieces and inserts add props as they are made; these describe them by pattern.
       get props() {
-        return GM(Object.keys(C));
+        return sx(Object.keys(C));
       },
-      actions: Mp
+      actions: $p
     },
     draw(H, z) {
       const K = z.props ?? {}, _ = (R) => Number(K[R] ?? C[R]), X = i + a, nt = (R) => i + (R - 1) * r - _(`line.${R}.shift`) * r;
-      H.fillStyle = e.background, Md(H, 0, 0, c, h, 8), H.fill(), H.font = `${s}px ${e.font}`, H.textBaseline = "middle", H.textAlign = "left";
+      H.fillStyle = e.background, $d(H, 0, 0, c, h, 8), H.fill(), H.font = `${s}px ${e.font}`, H.textBaseline = "middle", H.textAlign = "left";
       const $ = (R, q, G, N, W) => {
         const B = n[R - 1];
         for (let U = q; U < G; U++)
           B[U] !== " " && (H.fillStyle = p[R - 1][U], H.fillText(B[U], N + (U - q) * o, W));
       };
-      H.save(), Md(H, 0, 0, c, h, 8), H.clip(), n.forEach((R, q) => {
+      H.save(), $d(H, 0, 0, c, h, 8), H.clip(), n.forEach((R, q) => {
         const G = q + 1, N = _(`line.${G}.wipe`);
         if (N >= 1) return;
         const W = nt(G), B = W + r / 2, U = Math.max(1, R.length) * o, F = Math.round(_(`line.${G}.reveal`) * R.length), D = k.get(G) ?? { style: "wipe", from: "left" };
-        H.save(), N > 0 && XM(H, D, N, { left: X - a, top: W, width: a + U + o, height: r }, c);
+        H.save(), N > 0 && nx(H, D, N, { left: X - a, top: W, width: a + U + o, height: r }, c);
         const Z = _(`line.${G}.highlight`);
         Z > 0 && (H.globalAlpha *= Math.min(1, Z), H.fillStyle = e.highlight, H.fillRect(X - o / 2, W, U + o, r), H.globalAlpha /= Math.min(1, Z)), a > 0 && F > 0 && (H.fillStyle = e.gutter, H.textAlign = "right", H.fillText(String(G), X - o, B), H.textAlign = "left");
         const O = [
@@ -15479,21 +15645,21 @@ function r8(t) {
   };
   return V;
 }
-function XM(t, e, n, s, r) {
+function nx(t, e, n, s, r) {
   if (e.style === "wipe") {
     t.beginPath(), e.from === "right" ? t.rect(s.left, s.top, s.width * (1 - n), s.height) : t.rect(s.left + n * s.width, s.top, s.width * (1 - n), s.height), t.clip();
     return;
   }
-  const o = KM * n;
+  const o = ex * n;
   if (o > 0.2 && "filter" in t && (t.filter = `blur(${o.toFixed(1)}px)`), t.globalAlpha *= 1 - n, e.style === "fly") {
     const i = e.from === "right" ? -1 : 1;
-    t.translate(i * n * jM * r, 0), t.rotate(i * n * 0.08);
+    t.translate(i * n * tx * r, 0), t.rotate(i * n * 0.08);
   } else {
     const i = 1 + 0.08 * n, a = s.left + s.width / 2, l = s.top + s.height / 2;
     t.translate(a, l), t.scale(i, i), t.translate(-a, -l);
   }
 }
-const Mp = {
+const $p = {
   highlight: "highlight(n | n[], { at, duration?, on? }): tint lines (on: false clears)",
   strike: "strike(n | n[], { at, duration? }): strike lines through, left to right",
   remove: "remove(n | n[], { at, duration?, style?: wipe | fly | blur, from?: left | right, close? }): take lines away; the lines below close the gap",
@@ -15507,7 +15673,7 @@ const Mp = {
   drop: "drop(piece, n, column, { at, duration? }): put a piece into a line (into its own line it slides, the text closing behind it)",
   ride: "ride(tracks, figureId, { ground }): a figure’s tracks with it carried by the line it stands on"
 };
-function GM(t) {
+function sx(t) {
   const e = [
     [/^line\.\d+\.highlight$/, { description: "How much the line is tinted", unit: "0..1", min: 0, max: 1 }],
     [/^line\.\d+\.strike$/, { description: "How far the strike-through has drawn", unit: "0..1", min: 0, max: 1 }],
@@ -15528,7 +15694,7 @@ function GM(t) {
   }
   return n;
 }
-function Md(t, e, n, s, r, o) {
+function $d(t, e, n, s, r, o) {
   t.beginPath(), t.moveTo(e + o, n), t.arcTo(e + s, n, e + s, n + r, o), t.arcTo(e + s, n + r, e, n + r, o), t.arcTo(e, n + r, e, n, o), t.arcTo(e, n, e + s, n, o), t.closePath();
 }
 const ni = {
@@ -15541,7 +15707,7 @@ const ni = {
   plain: []
 };
 ni.typescript = [...ni.javascript, "enum", "interface", "type", "implements", "private", "public", "readonly", "keyof", "as", "declare", "namespace"];
-const zl = Object.keys(ni), UM = {
+const zl = Object.keys(ni), rx = {
   go: "//",
   rust: "//",
   csharp: "//",
@@ -15550,8 +15716,8 @@ const zl = Object.keys(ni), UM = {
   python: "#",
   plain: null
 };
-function VM(t, e) {
-  const n = new Set(ni[e]), s = UM[e], r = [], o = (a, l) => {
+function ox(t, e) {
+  const n = new Set(ni[e]), s = rx[e], r = [], o = (a, l) => {
     const c = r[r.length - 1];
     c && c.kind === l ? c.text += a : r.push({ text: a, kind: l });
   };
@@ -15611,7 +15777,7 @@ const Oa = '"Patrick Hand", "Segoe Print", "Bradley Hand", "Comic Sans MS", "Cha
     opacity: 1,
     rule: { color: "#c9d6ec", spacing: 1.55, margin: "#f0a3a3" }
   }
-}, xd = ["circle", "box", "underline", "arrow"], en = {
+}, Pd = ["circle", "box", "underline", "arrow"], en = {
   kind: "board",
   create: "whiteboard({ x, y, width, height, theme?: whiteboard | chalkboard | lines, fontSize?, items: [{ id, text, at: [x, y], size?, color?, hidden? } | { id, mark: circle | box | underline | arrow, around? | from?, to?, bend?, color?, hidden? }] })",
   anchors: {
@@ -15628,8 +15794,8 @@ const Oa = '"Patrick Hand", "Segoe Print", "Bradley Hand", "Comic Sans MS", "Cha
     move: "a term; { at, to: an anchor name or { x, y }, duration? }: move the term there",
     fling: "a term; { at, velocity?, spin?, gravity?, duration? }: throw or knock the term off on a spinning arc"
   }
-}, Sd = 90, Td = 300, JM = 0.3;
-function o8(t) {
+}, Id = 90, Od = 300, ix = 0.3;
+function g8(t) {
   const e = typeof t.theme == "string" ? t.theme : "whiteboard";
   if (!(e in io)) throw new Error(`whiteboard: ${dt("theme", e, Object.keys(io))}`);
   const n = typeof t.theme == "object" ? { ...io.whiteboard, ...t.theme } : io[e], s = t.fontSize ?? 28, r = t.charWidth ?? 0.55, o = (w) => w === void 0 ? n.ink : n.colors[w] ?? w, i = (w) => Mt(t.x + w.left, t.y + w.top, w.width, w.height), a = Fr(), l = Oi(a), c = {}, h = /* @__PURE__ */ new Map(), d = [], f = [], u = (w, x, E, M) => {
@@ -15676,11 +15842,11 @@ function o8(t) {
       h.set(w.id, { kind: "text", item: w, size: v, color: o(w.color), box: T }), c[`text.${w.id}.write`] = w.hidden ? 0 : 1, c[`text.${w.id}.erase`] = 0;
       continue;
     }
-    if (!xd.includes(w.mark)) throw new Error(`whiteboard: mark "${w.id}": ${dt("mark", w.mark, xd)}`);
+    if (!Pd.includes(w.mark)) throw new Error(`whiteboard: mark "${w.id}": ${dt("mark", w.mark, Pd)}`);
     const x = w.mark === "arrow" ? ["from", "to"] : ["around"];
     for (const v of x) if (typeof w[v] != "string") throw new Error(`whiteboard: ${w.mark} "${w.id}" needs \`${v}\`, a place on the board (an item before it)`);
-    const E = new Set([w.from, w.to].filter((v) => typeof v == "string").map((v) => v.split(":")[1])), M = w.mark === "arrow" ? [...h.values()].filter((v) => v.kind === "text" && !E.has(v.item.id)).map((v) => v.box) : [], S = ZM(w, m, s, M);
-    h.set(w.id, { kind: "mark", item: w, color: o(w.color), points: S, box: ex(S) }), c[`mark.${w.id}.draw`] = w.hidden ? 0 : 1, c[`mark.${w.id}.erase`] = 0;
+    const E = new Set([w.from, w.to].filter((v) => typeof v == "string").map((v) => v.split(":")[1])), M = w.mark === "arrow" ? [...h.values()].filter((v) => v.kind === "text" && !E.has(v.item.id)).map((v) => v.box) : [], S = ax(w, m, s, M);
+    h.set(w.id, { kind: "mark", item: w, color: o(w.color), points: S, box: hx(S) }), c[`mark.${w.id}.draw`] = w.hidden ? 0 : 1, c[`mark.${w.id}.erase`] = 0;
   }
   const b = (w) => d.filter((x) => x.item === w), k = {
     type: "custom",
@@ -15693,14 +15859,14 @@ function o8(t) {
       kind: "whiteboard",
       summary: `A board with ${h.size} items. Its texts, terms and marks are places in the scene (anchor()); its edits record tracks (edit(), tracks()).`,
       get props() {
-        return nx(Object.keys(c));
+        return dx(Object.keys(c));
       },
       actions: en.edits
     },
     draw(w, x) {
       const E = x.props ?? {}, M = (S) => Number(E[S] ?? c[S] ?? 0);
-      if (w.save(), w.fillStyle = n.background, $d(w, 0, 0, t.width, t.height, 10), w.fill(), w.lineWidth = Math.max(4, t.width * 0.012), w.strokeStyle = n.frame, w.stroke(), n.rule) {
-        w.save(), w.beginPath(), $d(w, 0, 0, t.width, t.height, 10), w.clip(), w.lineWidth = 1, w.strokeStyle = n.rule.color;
+      if (w.save(), w.fillStyle = n.background, Rd(w, 0, 0, t.width, t.height, 10), w.fill(), w.lineWidth = Math.max(4, t.width * 0.012), w.strokeStyle = n.frame, w.stroke(), n.rule) {
+        w.save(), w.beginPath(), Rd(w, 0, 0, t.width, t.height, 10), w.clip(), w.lineWidth = 1, w.strokeStyle = n.rule.color;
         const S = s * (n.rule.spacing ?? 1.55);
         for (let v = S; v < t.height; v += S)
           w.beginPath(), w.moveTo(0, v), w.lineTo(t.width, v), w.stroke();
@@ -15714,14 +15880,14 @@ function o8(t) {
           for (let A = 0; A < Math.ceil(T); A++)
             S.item.text[A] === " " || v.some((P) => A >= P.column && A < P.column + P.text.length) || (w.globalAlpha = n.opacity * Math.min(1, T - A), w.fillText(S.item.text[A], S.box.left + (A + 0.5) * S.size * r, S.box.y));
         } else
-          Ad(w, S.points, M(`mark.${S.item.id}.draw`), S.color, s * n.stroke, S.item.mark === "arrow");
+          _d(w, S.points, M(`mark.${S.item.id}.draw`), S.color, s * n.stroke, S.item.mark === "arrow");
         w.restore();
       }
       for (const S of f) {
         const v = M(`strike.${S.id}.draw`);
         if (v <= 0) continue;
         const { box: T } = S, A = T.height * 0.15;
-        Ad(w, [{ x: T.left - 3, y: T.y + A }, { x: T.right + 3, y: T.y - A }], v, n.colors.red ?? n.ink, s * n.stroke * 0.8, !1);
+        _d(w, [{ x: T.left - 3, y: T.y + A }, { x: T.right + 3, y: T.y - A }], v, n.colors.red ?? n.ink, s * n.stroke * 0.8, !1);
       }
       for (const S of d) {
         const v = h.get(S.item), T = v.size * r;
@@ -15776,12 +15942,12 @@ function o8(t) {
         if (S.some((A) => A.anchor.kind === "term")) {
           if (v(["term"], !0), typeof E.text != "string") throw new Error("whiteboard.edit: write into a term needs `text` (the new text)");
           const A = T();
-          return A.written = E.text, a.tween(`piece.${A.id}.write`, 0, 1, { duration: Math.max(Td, E.text.length * Sd), ...E }), y;
+          return A.written = E.text, a.tween(`piece.${A.id}.write`, 0, 1, { duration: Math.max(Od, E.text.length * Id), ...E }), y;
         }
         v(["text"]);
         for (const { anchor: A } of S) {
           const P = A.id, I = h.get(P).item.text;
-          a.tween(`text.${P}.write`, 0, 1, { duration: Math.max(Td, I.length * Sd), ...E });
+          a.tween(`text.${P}.write`, 0, 1, { duration: Math.max(Od, I.length * Id), ...E });
         }
         return y;
       }
@@ -15832,14 +15998,14 @@ function o8(t) {
   };
   return y;
 }
-function ZM(t, e, n, s = []) {
-  const r = ve(ie(t.id)), o = (g) => (r.next() * 2 - 1) * g, i = n * JM;
+function ax(t, e, n, s = []) {
+  const r = ve(ie(t.id)), o = (g) => (r.next() * 2 - 1) * g, i = n * ix;
   if (t.mark === "arrow") {
-    const g = e(t.from), m = e(t.to), b = Ed(g, m, i * 0.6), k = Ed(m, g, i * 0.6), y = Math.hypot(k.x - b.x, k.y - b.y), w = tx(b, k);
+    const g = e(t.from), m = e(t.to), b = Cd(g, m, i * 0.6), k = Cd(m, g, i * 0.6), y = Math.hypot(k.x - b.x, k.y - b.y), w = cx(b, k);
     let x = y * (0.06 + o(0.04));
     if (t.bend !== void 0) x = y * t.bend;
     else {
-      const S = QM(b, k, w, s, i);
+      const S = lx(b, k, w, s, i);
       S !== 0 && (x = S);
     }
     const E = { x: (b.x + k.x) / 2 + w.x * x, y: (b.y + k.y) / 2 + w.y * x }, M = [];
@@ -15869,7 +16035,7 @@ function ZM(t, e, n, s = []) {
   }
   return p;
 }
-function QM(t, e, n, s, r) {
+function lx(t, e, n, s, r) {
   const o = Math.hypot(e.x - t.x, e.y - t.y);
   if (o < 1e-6) return 0;
   const i = { x: (e.x - t.x) / o, y: (e.y - t.y) / o };
@@ -15885,21 +16051,21 @@ function QM(t, e, n, s, r) {
   }
   return a === 0 && l === 0 ? 0 : a <= -l ? 2 * (a + r) : 2 * (l - r);
 }
-function Ed(t, e, n) {
+function Cd(t, e, n) {
   const s = e.x - t.x, r = e.y - t.y;
   if (s === 0 && r === 0) return { x: t.x, y: t.y };
   const o = Math.min(s === 0 ? 1 / 0 : (t.width / 2 + n) / Math.abs(s), r === 0 ? 1 / 0 : (t.height / 2 + n) / Math.abs(r));
   return { x: t.x + s * o, y: t.y + r * o };
 }
-function tx(t, e) {
+function cx(t, e) {
   const n = Math.hypot(e.x - t.x, e.y - t.y) || 1;
   return { x: -(e.y - t.y) / n, y: (e.x - t.x) / n };
 }
-function ex(t) {
+function hx(t) {
   const e = t.map((o) => o.x), n = t.map((o) => o.y), s = Math.min(...e), r = Math.min(...n);
   return Mt(s, r, Math.max(...e) - s, Math.max(...n) - r);
 }
-function Ad(t, e, n, s, r, o) {
+function _d(t, e, n, s, r, o) {
   if (n <= 0 || e.length < 2) return;
   const i = [0];
   for (let p = 1; p < e.length; p++) i.push(i[p - 1] + Math.hypot(e[p].x - e[p - 1].x, e[p].y - e[p - 1].y));
@@ -15926,10 +16092,10 @@ function Ca(t, e, n) {
   const s = 8;
   t.beginPath(), t.rect(e.left - s + n * (e.width + s * 2), e.top - s * 4, (1 - n) * (e.width + s * 2), e.height + s * 8), t.clip();
 }
-function $d(t, e, n, s, r, o) {
+function Rd(t, e, n, s, r, o) {
   t.beginPath(), t.moveTo(e + o, n), t.arcTo(e + s, n, e + s, n + r, o), t.arcTo(e + s, n + r, e, n + r, o), t.arcTo(e, n + r, e, n, o), t.arcTo(e, n, e + s, n, o), t.closePath();
 }
-function nx(t) {
+function dx(t) {
   const e = [
     [/^text\..+\.write$/, { description: "How much of the text is written", unit: "0..1", min: 0, max: 1 }],
     [/^(text|mark)\..+\.erase$/, { description: "How far it has been wiped off, left to right", unit: "0..1", min: 0, max: 1 }],
@@ -15947,7 +16113,7 @@ function nx(t) {
   }
   return n;
 }
-const Pd = ["bar", "line", "pie", "donut"], Id = 'system-ui, -apple-system, "Segoe UI", sans-serif', ao = {
+const Hd = ["bar", "line", "pie", "donut"], Ld = 'system-ui, -apple-system, "Segoe UI", sans-serif', ao = {
   light: {
     background: "#ffffff",
     text: "#3b4252",
@@ -15955,7 +16121,7 @@ const Pd = ["bar", "line", "pie", "donut"], Id = 'system-ui, -apple-system, "Seg
     color: "#4c7bd9",
     highlight: "#e8833a",
     palette: ["#4c7bd9", "#3fa66b", "#b05cc9", "#d9c04c", "#4cb8c4", "#d95c6f", "#8a7a5a", "#6b7a99"],
-    font: Id
+    font: Ld
   },
   dark: {
     background: "#1e2230",
@@ -15964,7 +16130,7 @@ const Pd = ["bar", "line", "pie", "donut"], Id = 'system-ui, -apple-system, "Seg
     color: "#89b4fa",
     highlight: "#fab387",
     palette: ["#89b4fa", "#a6e3a1", "#cba6f7", "#f9e2af", "#94e2d5", "#f38ba8", "#b4a58a", "#9399b2"],
-    font: Id
+    font: Ld
   }
 }, hs = {
   kind: "chart",
@@ -15984,9 +16150,9 @@ const Pd = ["bar", "line", "pie", "donut"], Id = 'system-ui, -apple-system, "Seg
     highlight: "bar, point or slice anchors; { at, duration?, on? }: colour it out (on: false clears)",
     pull: "slice anchors; { at, duration?, on? }: pull the slice out from the centre (on: false puts it back)"
   }
-}, sx = 600, rx = 500, ox = 200, ix = 400, ax = 0.14, lx = Math.PI * 2;
-function i8(t) {
-  if (!Pd.includes(t.kind)) throw new Error(`chart: ${dt("kind", t.kind, Pd)}`);
+}, fx = 600, ux = 500, gx = 200, px = 400, mx = 0.14, yx = Math.PI * 2;
+function p8(t) {
+  if (!Hd.includes(t.kind)) throw new Error(`chart: ${dt("kind", t.kind, Hd)}`);
   const e = typeof t.theme == "string" ? t.theme : "light";
   if (!(e in ao)) throw new Error(`chart: ${dt("theme", e, Object.keys(ao))}`);
   const n = typeof t.theme == "object" ? { ...ao.light, ...t.theme } : ao[e];
@@ -16011,7 +16177,7 @@ function i8(t) {
     for (const j of i) d(O, j);
     h.add(O.id);
   }
-  const f = s === "bar" ? "bar" : s === "line" ? "point" : "slice", u = Math.max(...t.data.flatMap((O) => i.map((j) => d(O, j)))), p = r ? t.data.reduce((O, j) => O + d(j, i[0]), 0) : t.max ?? cx(u * 1.1);
+  const f = s === "bar" ? "bar" : s === "line" ? "point" : "slice", u = Math.max(...t.data.flatMap((O) => i.map((j) => d(O, j)))), p = r ? t.data.reduce((O, j) => O + d(j, i[0]), 0) : t.max ?? bx(u * 1.1);
   if (!r && !(p > 0)) throw new Error(`chart: \`max\` must be above 0 (got ${p})`);
   const g = Math.max(10, Math.min(16, t.height / 20)), m = o && t.legend !== !1, b = r ? void 0 : t.axis?.x, k = r ? void 0 : t.axis?.y, y = t.title ? g * 2.3 : g * 0.5, w = {
     left: g * 3.6 + (k ? g * 1.5 : 0),
@@ -16038,7 +16204,7 @@ function i8(t) {
     const j = i[0].id, et = t.data.map((st) => Math.max(0, O(_(st.id, j, "value"))) * Math.max(0, Math.min(1, O(_(st.id, j, "show"))))), it = et.reduce((st, Q) => st + Q, 0), rt = /* @__PURE__ */ new Map();
     let at = -Math.PI / 2;
     return t.data.forEach((st, Q) => {
-      const ot = it > 0 ? lx * et[Q] / it : 0, ct = at + ot / 2, ft = Math.max(0, Math.min(1, O(_(st.id, j, "pull")))) * Y.r * ax;
+      const ot = it > 0 ? yx * et[Q] / it : 0, ct = at + ot / 2, ft = Math.max(0, Math.min(1, O(_(st.id, j, "pull")))) * Y.r * mx;
       rt.set(st.id, {
         start: at,
         sweep: ot,
@@ -16095,16 +16261,16 @@ function i8(t) {
     about: {
       kind: `${s} chart`,
       summary: `A ${s} chart of ${t.data.length} values (${t.data.map((O) => O.id).join(", ")})${o ? ` in ${i.length} series (${i.map((O) => O.id).join(", ")})` : ""}${r ? "" : `, scaled to ${p}`}. Its ${f}s and labels are places in the scene (anchor()); its edits record tracks (edit(), tracks()).`,
-      props: Object.fromEntries(Object.keys(K).map((O) => [O, fx(O)])),
+      props: Object.fromEntries(Object.keys(K).map((O) => [O, vx(O)])),
       actions: hs.edits
     },
     draw(O, j) {
       const et = j.props ?? {}, it = (st) => Number(et[st] ?? K[st] ?? 0);
-      if (O.save(), O.fillStyle = n.background, Od(O, 0, 0, t.width, t.height, 8), O.fill(), O.font = `${g}px ${n.font}`, O.textBaseline = "middle", t.title && (O.fillStyle = n.text, O.textAlign = "left", O.font = `600 ${g * 1.2}px ${n.font}`, O.fillText(t.title, r ? g : w.left, g * 1.5), O.font = `${g}px ${n.font}`), m) {
+      if (O.save(), O.fillStyle = n.background, Fd(O, 0, 0, t.width, t.height, 8), O.fill(), O.font = `${g}px ${n.font}`, O.textBaseline = "middle", t.title && (O.fillStyle = n.text, O.textAlign = "left", O.font = `600 ${g * 1.2}px ${n.font}`, O.fillText(t.title, r ? g : w.left, g * 1.5), O.font = `${g}px ${n.font}`), m) {
         O.textAlign = "left";
         for (const st of i) {
           const Q = V.get(st.id);
-          O.fillStyle = c(st.id), Od(O, Q.left, Q.top + g * 0.25, g * 0.9, g * 0.9, 2), O.fill(), O.fillStyle = n.text, O.fillText(st.label ?? st.id, Q.left + g * 1.3, Q.top + Q.height / 2);
+          O.fillStyle = c(st.id), Fd(O, Q.left, Q.top + g * 0.25, g * 0.9, g * 0.9, 2), O.fill(), O.fillStyle = n.text, O.fillText(st.label ?? st.id, Q.left + g * 1.3, Q.top + Q.height / 2);
         }
       }
       if (r) {
@@ -16114,7 +16280,7 @@ function i8(t) {
       O.lineWidth = 1, O.textAlign = "right";
       for (let st = 0; st <= 4; st++) {
         const Q = w.bottom - x * st / 4;
-        O.strokeStyle = n.grid, O.beginPath(), O.moveTo(w.left, Q), O.lineTo(w.right, Q), O.stroke(), O.fillStyle = n.text, O.globalAlpha = 0.7, O.fillText(hx(p * st / 4), w.left - g * 0.5, Q), O.globalAlpha = 1;
+        O.strokeStyle = n.grid, O.beginPath(), O.moveTo(w.left, Q), O.lineTo(w.right, Q), O.stroke(), O.fillStyle = n.text, O.globalAlpha = 0.7, O.fillText(wx(p * st / 4), w.left - g * 0.5, Q), O.globalAlpha = 1;
       }
       (k || b) && (O.fillStyle = n.text, O.textAlign = "center", O.globalAlpha = 0.85, k && (O.save(), O.translate(g * 0.9, (w.top + w.bottom) / 2), O.rotate(-Math.PI / 2), O.fillText(k, 0, 0), O.restore()), b && O.fillText(b, (w.left + w.right) / 2, w.bottom + g * 2.3), O.globalAlpha = 1);
       const rt = (st, Q) => it(_(st, Q, "value")) * (s === "bar" ? it(_(st, Q, "show")) : 1) * T, at = (st, Q) => _a(c(Q), n.highlight, it(_(st, Q, "highlight")));
@@ -16137,7 +16303,7 @@ function i8(t) {
       for (const st of t.data) {
         for (const Q of i) {
           const ot = s === "bar" ? C(st.id, Q.id) : P(st.id), ct = rt(st.id, Q.id), ft = it(_(st.id, Q.id, "show"));
-          if (O.fillStyle = at(st.id, Q.id), s === "bar" ? ct > 0.5 && (dx(O, ot - S / 2, w.bottom - ct, S, ct, Math.min(6, S / 4)), O.fill()) : ft > 0 && (O.beginPath(), O.arc(ot, w.bottom - ct, v * Math.min(1, ft * 1.5) * (1 + 0.3 * it(_(st.id, Q.id, "highlight"))), 0, Math.PI * 2), O.fill()), t.values !== !1 && ft > 0) {
+          if (O.fillStyle = at(st.id, Q.id), s === "bar" ? ct > 0.5 && (kx(O, ot - S / 2, w.bottom - ct, S, ct, Math.min(6, S / 4)), O.fill()) : ft > 0 && (O.beginPath(), O.arc(ot, w.bottom - ct, v * Math.min(1, ft * 1.5) * (1 + 0.3 * it(_(st.id, Q.id, "highlight"))), 0, Math.PI * 2), O.fill()), t.values !== !1 && ft > 0) {
             O.globalAlpha = Math.min(1, ft * 2), O.font = `600 ${o ? g * 0.85 : g}px ${n.font}`, O.fillStyle = _a(n.text, n.highlight, it(_(st.id, Q.id, "highlight")));
             const yt = w.bottom - ct - (s === "line" ? v : 0) - g * 0.95;
             O.fillText(B(it(_(st.id, Q.id, "value"))), ot, yt), O.font = `${g}px ${n.font}`, O.globalAlpha = 1;
@@ -16199,8 +16365,8 @@ function i8(t) {
         const Q = (ot) => _(at, st, ot);
         if (O === "set") {
           if (typeof et.value != "number" || !Number.isFinite(et.value)) throw new Error("chart.edit: set needs `value`, a number");
-          H.tween(Q("value"), X(Q("value"), et.at), et.value, et, sx);
-        } else O === "show" ? H.tween(Q("show"), X(Q("show"), et.at), et.on === !1 ? 0 : 1, et, rx) : O === "pull" ? H.tween(Q("pull"), X(Q("pull"), et.at), et.on === !1 ? 0 : 1, et, ix) : H.tween(Q("highlight"), X(Q("highlight"), et.at), et.on === !1 ? 0 : 1, et, ox);
+          H.tween(Q("value"), X(Q("value"), et.at), et.value, et, fx);
+        } else O === "show" ? H.tween(Q("show"), X(Q("show"), et.at), et.on === !1 ? 0 : 1, et, ux) : O === "pull" ? H.tween(Q("pull"), X(Q("pull"), et.at), et.on === !1 ? 0 : 1, et, px) : H.tween(Q("highlight"), X(Q("highlight"), et.at), et.on === !1 ? 0 : 1, et, gx);
       }
       return Z;
     },
@@ -16227,13 +16393,13 @@ function i8(t) {
   };
   return Z;
 }
-function cx(t) {
+function bx(t) {
   if (!(t > 0)) return 1;
   const e = 10 ** Math.floor(Math.log10(t));
   for (const n of [1, 2, 2.5, 5, 10]) if (n * e >= t - 1e-9) return n * e;
   return 10 * e;
 }
-function hx(t) {
+function wx(t) {
   return Number.isInteger(t) ? String(t) : String(Number(t.toFixed(2)));
 }
 function _a(t, e, n) {
@@ -16244,17 +16410,17 @@ function _a(t, e, n) {
   const [r, o] = [s(t), s(e)];
   return `#${r.map((i, a) => Math.round(i + (o[a] - i) * n).toString(16).padStart(2, "0")).join("")}`;
 }
-function Od(t, e, n, s, r, o) {
+function Fd(t, e, n, s, r, o) {
   t.beginPath(), t.moveTo(e + o, n), t.arcTo(e + s, n, e + s, n + r, o), t.arcTo(e + s, n + r, e, n + r, o), t.arcTo(e, n + r, e, n, o), t.arcTo(e, n, e + s, n, o), t.closePath();
 }
-function dx(t, e, n, s, r, o) {
+function kx(t, e, n, s, r, o) {
   const i = Math.min(o, r);
   t.beginPath(), t.moveTo(e, n + r), t.lineTo(e, n + i), t.arcTo(e, n, e + i, n, i), t.lineTo(e + s - i, n), t.arcTo(e + s, n, e + s, n + i, i), t.lineTo(e + s, n + r), t.closePath();
 }
-function fx(t) {
+function vx(t) {
   return t.endsWith(".value") ? { description: "Its value (the bar’s height, the point’s, or the slice’s share, and its value label)", unit: "value" } : t.endsWith(".show") ? { description: "How much of it is shown: a bar grown in from the axis, the line drawn out to the point, a slice opened", unit: "0..1", min: 0, max: 1 } : t.endsWith(".pull") ? { description: "How far the slice is pulled out from the centre", unit: "0..1", min: 0, max: 1 } : t.startsWith("piece.") ? { description: t.endsWith(".opacity") ? "The loose slice’s opacity" : t.endsWith(".rotate") ? "The loose slice’s turn, degrees" : "The loose slice’s offset from home, px", unit: t.endsWith(".rotate") ? "degrees" : t.endsWith(".opacity") ? "0..1" : "px" } : { description: "How much it is coloured out", unit: "0..1", min: 0, max: 1 };
 }
-function Cd() {
+function Wd() {
   return {
     torso: [{ at: 0, width: 0.083 }, { at: 0.25, width: 0.08 }, { at: 0.5, width: 0.075 }, { at: 0.8, width: 0.085 }, { at: 1, width: 0.023 }],
     arm: [{ at: 0, width: 0.026 }, { at: 0.3, width: 0.024 }, { at: 0.5, width: 0.018 }, { at: 0.7, width: 0.021 }, { at: 1, width: 0.012 }],
@@ -16304,7 +16470,7 @@ const si = {
     legLength: 0.82,
     armLength: 0.8,
     handSize: 0.074,
-    body: Cd(),
+    body: Wd(),
     hair: { style: "softSweep", color: "#38291f" },
     ears: !0,
     face: { style: "anime", shape: "round", eyeScale: 1, eyeAspect: 1.1, nose: !0, iris: "#6a472d" },
@@ -16321,19 +16487,19 @@ const si = {
     legLength: 0.82,
     armLength: 0.8,
     handSize: 0.074,
-    body: Cd(),
+    body: Wd(),
     hair: { style: "flowingBob", color: "#38291f" },
     ears: !0,
     face: { style: "anime", shape: "round", eyeScale: 1, eyeAspect: 1.1, nose: !0, iris: "#6a472d", lashes: !0 },
     outfit: { shirt: "#ae7396", trousers: "#648769", sleeves: "short", bottom: "skirt" }
   }
 };
-function a8(t, e = {}) {
+function m8(t, e = {}) {
   if (!Object.prototype.hasOwnProperty.call(si, t)) throw new Error(`softCartoonCharacter: unknown actor '${t}'`);
   const n = si[t], s = { ...n.body };
   return e.body?.measurements !== void 0 && delete s.torso, Lr({ ...n, ...e, body: { ...s, ...e.body }, face: { ...n.face, ...e.face } });
 }
-const ux = {
+const Mx = {
   animeBoy: {
     label: "Anime boy",
     group: "anime",
@@ -16495,7 +16661,7 @@ const ux = {
       outfit: { shirt: "#6d9b93", trousers: "#66597a", sleeves: "long", over: "cardigan", overColor: "#6d9b93", shoes: "boots" }
     }
   }
-}, gx = {
+}, xx = {
   mangaYoungMan: {
     label: "Manga young man",
     group: "manga",
@@ -16580,7 +16746,7 @@ const ux = {
       outfit: { shirt: "#b65e7c", trousers: "#31405b", sleeves: "long", collar: !0, shoes: "boots" }
     }
   }
-}, px = {
+}, Sx = {
   beanMan: {
     label: "Bean man",
     group: "bean",
@@ -16623,7 +16789,7 @@ const ux = {
     scale: 0.96,
     options: { figure: "bean", hair: { style: "lowBun", color: "#1f1f1f" }, bean: { torso: 1.05, shirt: "#7c2d12", sleeves: "short", skirt: "#c2410c", drape: "#ea580c", bangles: "#d4a017", shoes: "#7c2d12" } }
   }
-}, xp = {
+}, Pp = {
   boy: {
     label: "Boy",
     group: "family",
@@ -16715,12 +16881,12 @@ const ux = {
     scale: 0.97,
     options: { build: "stocky", hair: { style: "shoulderStraight", color: je.blond }, hat: "sunHat", ears: !0, outfit: { shirt: "#d64535", trousers: "#4f6b3a", sleeves: "long" } }
   },
-  ...ux,
-  ...gx,
-  ...px
+  ...Mx,
+  ...xx,
+  ...Sx
 };
-function l8(t, e = 300, n = {}) {
-  const s = xp[t];
+function y8(t, e = 300, n = {}) {
+  const s = Pp[t];
   if (!s) throw new Error(`castMember: unknown cast member '${t}'`);
   return { ...s.options, height: Math.round(e * s.scale), ...n };
 }
@@ -16730,11 +16896,11 @@ const ri = {
   fistBump: { height: 0.55, spacing: 0.44, lean: 6 },
   handOver: { height: 0.52, spacing: 0.46, lean: 8 }
 };
-function c8(t, e, n) {
+function b8(t, e, n) {
   return ri[t].spacing * Math.min(e.height, n.height);
 }
-const _d = 0.075;
-function h8(t, e, n, s = {}) {
+const Nd = 0.075;
+function w8(t, e, n, s = {}) {
   const r = ri[t];
   if (!r) throw new Error(`meetHands: unknown meeting '${t}' (one of ${Object.keys(ri).join(", ")})`);
   const [o, i] = e.x <= n.x ? [e, n] : [n, e], a = s.view === "side", l = Math.min(o.character.height, i.character.height), c = { x: (o.x + i.x) / 2, y: -(s.height ?? r.height) * l }, h = (m, b) => {
@@ -16744,22 +16910,22 @@ function h8(t, e, n, s = {}) {
       y = hn(m.character, y, E, { x: c.x + M - m.x, y: c.y, depth: S });
     };
     if (t === "handOver") {
-      const E = _d * l;
+      const E = Nd * l;
       x("arm.left", -w * E * 0.9, E), x("arm.right", -w * E * 0.9, -E);
     } else
       x("arm.right", 0, 0);
     return t === "fistBump" && (y = { ...y, "hand.right.index.curl": 1, "hand.right.middle.curl": 1, "hand.right.ring.curl": 1, "hand.right.pinky.curl": 1 }), y;
   }, d = h(o, !0), f = h(i, !1), u = 0.03 * l, p = (m, b) => {
-    const k = Ae(m.character, b), y = t === "handOver" ? ["hand.left", "hand.right"] : ["hand.right"], w = t === "handOver" ? _d * l + u : u;
+    const k = Ae(m.character, b), y = t === "handOver" ? ["hand.left", "hand.right"] : ["hand.right"], w = t === "handOver" ? Nd * l + u : u;
     return y.every((x) => Math.abs(k.points[x].y - c.y) < u && Math.abs(k.points[x].x + m.x - c.x) < w);
   }, g = p(o, d) && p(i, f);
   return e.x <= n.x ? { a: d, b: f, point: c, reached: g } : { a: f, b: d, point: c, reached: g };
 }
 const ql = { spacing: 0.3, lean: 10, tilt: 8 };
-function d8(t, e) {
+function k8(t, e) {
   return ql.spacing * Math.min(t.height, e.height);
 }
-function f8(t, e, n = {}) {
+function v8(t, e, n = {}) {
   const [s, r] = t.x <= e.x ? [t, e] : [e, t], o = n.view === "side", i = Math.min(s.character.height, r.character.height), a = (p, g, m) => ({
     over: { x: g.x - m * 0.02 * i - p.x, y: -0.72 * i, depth: -0.08 * i },
     round: { x: g.x - m * 0.04 * i - p.x, y: -0.5 * i, depth: 0.06 * i }
@@ -16775,15 +16941,15 @@ function f8(t, e, n = {}) {
   return t.x <= e.x ? { a: c, b: h, reached: u } : { a: h, b: c, reached: u };
 }
 const ds = { spacing: 0.32, low: 0.3, high: 0.5, helperLean: 40, helperBend: 16 };
-function u8(t, e) {
+function M8(t, e) {
   return ds.spacing * Math.min(t.height, e.height);
 }
-function g8(t, e, n, s = {}) {
+function x8(t, e, n, s = {}) {
   const r = Math.max(0, Math.min(1, n)), o = s.view === "side", i = t.x <= e.x, a = Math.min(t.character.height, e.character.height), l = { x: (t.x + e.x) / 2, y: -(ds.low + (ds.high - ds.low) * r) * a }, c = (m) => m ? o ? 1 : 0.62 : o ? 3 : 3.38;
   let h = { ...lt, ...t.pose, turn: c(i), lean: (t.pose?.lean ?? 0) + ds.helperLean * (1 - r) + 4, bend: (t.pose?.bend ?? 0) + ds.helperBend * (1 - r), "head.nod": 18 * (1 - r) };
   h = hn(t.character, h, "arm.right", { x: l.x - t.x, y: l.y });
   const d = { ...Re.sitFloor, ...e.pose, turn: c(!i) }, f = { ...lt, ...e.pose, turn: c(!i) };
-  let u = Ug(d, f, r);
+  let u = ep(d, f, r);
   u = hn(e.character, u, "arm.right", { x: l.x - e.x, y: l.y });
   const p = 0.04 * a, g = (m, b) => {
     const k = Ae(m.character, b).points["hand.right"];
@@ -16791,18 +16957,18 @@ function g8(t, e, n, s = {}) {
   };
   return { helper: h, sitter: u, point: l, reached: g(t, h) && g(e, u) };
 }
-const Rd = Object.freeze({
+const Dd = Object.freeze({
   everyday: Object.freeze({ shirt: "#bc7050", trousers: "#495a67", sleeves: "short", bottom: "trousers", collar: !1, tie: null }),
   formal: Object.freeze({ top: "shirt", shirt: "#f4ede2", trousers: "#394653", sleeves: "long", bottom: "trousers", trouserStyle: "plain", collar: !0, tie: "#804453" }),
   casual: Object.freeze({ top: "tshirt", shirt: "#648a83", trousers: "#426683", sleeves: "short", bottom: "trousers", trouserStyle: "jeans", collar: !1, tie: null })
 });
-function mx(t, e = {}) {
-  if (!Object.prototype.hasOwnProperty.call(Rd, t)) throw new Error(`outfitPreset: unknown category '${t}'`);
-  const n = { ...Rd[t], ...e };
+function Tx(t, e = {}) {
+  if (!Object.prototype.hasOwnProperty.call(Dd, t)) throw new Error(`outfitPreset: unknown category '${t}'`);
+  const n = { ...Dd[t], ...e };
   return e.top && e.top !== "shirt" && (n.collar = e.collar ?? !1, n.tie = e.tie ?? null), n.top === "dress" && (n.bottom = "skirt"), n;
 }
-const yx = 0.7, bx = 50, wx = 1.2, kx = 0.8, vx = 3, Mx = 30, xx = 0.8, Sx = 0.6, Ra = (t, e) => Math.max(-e, Math.min(e, t)), Tx = ["hair.swing", "hair.trail", "hair.lift"];
-function Ex(t, e) {
+const Ex = 0.7, Ax = 50, $x = 1.2, Px = 0.8, Ix = 3, Ox = 30, Cx = 0.8, _x = 0.6, Ra = (t, e) => Math.max(-e, Math.min(e, t)), Rx = ["hair.swing", "hair.trail", "hair.lift"];
+function Hx(t, e) {
   const n = e.start ?? 0, s = e.amount ?? 1, r = Math.max(1e-6, e.headRadius);
   let o = NaN, i = { x: 0, y: 0, turn: 0 };
   const a = (u) => (u !== o && (i = t(u), o = u), i), l = (u) => {
@@ -16810,19 +16976,19 @@ function Ex(t, e) {
     return p.turn * 90 + (p.headTurn ?? 0);
   }, c = { start: n, end: e.end, step: e.step, stiffness: e.stiffness ?? 70, damping: e.damping ?? 6 }, h = yo(l, c), d = yo((u) => a(u).x, c), f = yo((u) => a(u).y, c);
   return h.map((u, p) => {
-    const g = a(u.time), m = u.value - l(u.time), b = d[p].value - g.x - (e.wind ?? 0) * yx * r, k = f[p].value - g.y, y = Math.sin(g.turn * Math.PI / 2), w = Math.cos(g.turn * Math.PI / 2), x = m * vx + b * w / r * Mx, E = -b * y / r * xx, M = -k / r * Sx;
+    const g = a(u.time), m = u.value - l(u.time), b = d[p].value - g.x - (e.wind ?? 0) * Ex * r, k = f[p].value - g.y, y = Math.sin(g.turn * Math.PI / 2), w = Math.cos(g.turn * Math.PI / 2), x = m * Ix + b * w / r * Ox, E = -b * y / r * Cx, M = -k / r * _x;
     return {
       time: u.time,
-      swing: Ra(x * s, bx),
-      trail: Ra(E * s, wx),
-      lift: Ra(M * s, kx)
+      swing: Ra(x * s, Ax),
+      trail: Ra(E * s, $x),
+      lift: Ra(M * s, Px)
     };
   });
 }
-function p8(t, e) {
+function S8(t, e) {
   if (t.length === 0) return { "hair.swing": 0, "hair.trail": 0, "hair.lift": 0 };
-  if (e <= t[0].time) return Hd(t[0]);
-  if (e >= t[t.length - 1].time) return Hd(t[t.length - 1]);
+  if (e <= t[0].time) return Bd(t[0]);
+  if (e >= t[t.length - 1].time) return Bd(t[t.length - 1]);
   let n = 0, s = t.length - 1;
   for (; s - n > 1; ) {
     const a = n + s >> 1;
@@ -16835,10 +17001,10 @@ function p8(t, e) {
     "hair.lift": r.lift + (o.lift - r.lift) * i
   };
 }
-const Hd = (t) => ({ "hair.swing": t.swing, "hair.trail": t.trail, "hair.lift": t.lift }), es = 16, Ax = 1500;
-function m8(t, e, n, s = {}) {
+const Bd = (t) => ({ "hair.swing": t.swing, "hair.trail": t.trail, "hair.lift": t.lift }), es = 16, Lx = 1500;
+function T8(t, e, n, s = {}) {
   const r = n.head.hair;
-  if (!r || !m5(r)) return [];
+  if (!r || !T5(r)) return [];
   const o = e.filter((k) => k.target === t), i = o.reduce((k, y) => y.keyframes.reduce((w, x) => Math.max(w, x.time), k), 0), a = lt, l = /* @__PURE__ */ new Set(["x", "y", "turn", "head.turn"]), c = new Wt({ id: `${t}-hair-follow`, tracks: o.filter((k) => l.has(k.property)) }), h = (k, y, w) => {
     const x = c.getStateAtTime(k).values.get(t)?.get(y);
     return typeof x == "number" ? x : w;
@@ -16855,7 +17021,7 @@ function m8(t, e, n, s = {}) {
   }, g = (k) => {
     const y = Math.floor(k / es), w = k / es - y, x = p(y * es), E = p((y + 1) * es);
     return { x: x.x + (E.x - x.x) * w, y: x.y + (E.y - x.y) * w };
-  }, m = Ex(
+  }, m = Hx(
     (k) => {
       const y = g(k);
       return {
@@ -16867,7 +17033,7 @@ function m8(t, e, n, s = {}) {
     },
     {
       start: 0,
-      end: i + (s.settle ?? Ax),
+      end: i + (s.settle ?? Lx),
       headRadius: Ae(n, lt).head.rx,
       step: s.step,
       stiffness: s.stiffness,
@@ -16876,7 +17042,7 @@ function m8(t, e, n, s = {}) {
       wind: s.wind
     }
   ), b = [];
-  for (const k of Tx) {
+  for (const k of Rx) {
     const y = k.slice(5);
     let w = m.map((E) => ({ time: E.time, value: E[y] }));
     if (w.every((E) => Math.abs(E.value) < 1e-3)) continue;
@@ -16951,31 +17117,31 @@ const vs = {
     jumpSquash: 0
   }
 };
-function Sp(t) {
+function Ip(t) {
   if (t === void 0) return vs.full;
   if (typeof t == "string") return vs[t];
   const { base: e, ...n } = t;
   return { ...vs[e ?? "full"], ...n };
 }
-const Yl = 160, $x = 120, Px = 700, Ha = 60, Ix = 90, lo = 3200, Ms = 1, An = 1e-6;
+const Yl = 160, Fx = 120, Wx = 700, Ha = 60, Nx = 90, lo = 3200, Ms = 1, An = 1e-6;
 function Uc(t, e, n = {}) {
-  const s = Sp(n.style), r = n.seed ?? 1, o = {};
+  const s = Ip(n.style), r = n.seed ?? 1, o = {};
   if (t.length === 0) return o;
   const i = Object.keys(t[0].pose).filter((d) => t.some((f) => Math.abs(f.pose[d] - t[0].pose[d]) > An));
-  for (const d of i) o[d] = Ox(d, t, e, s, r);
+  for (const d of i) o[d] = Dx(d, t, e, s, r);
   const a = e.blink, l = a !== void 0 && i.includes(a);
   if (s.blinks && a !== void 0 && !l && a in t[0].pose) {
-    const d = Cx(t, e, s, r, t[0].pose[a]);
+    const d = Bx(t, e, s, r, t[0].pose[a]);
     d.length > 0 && (o[a] = d);
   }
   const { lift: c, stretch: h } = e;
   if (s.jumpSquash > 0 && c && h && i.includes(c) && !i.includes(h) && h in t[0].pose) {
-    const d = _x(t, c, t[0].pose[h], s.jumpSquash);
+    const d = zx(t, c, t[0].pose[h], s.jumpSquash);
     d.length > 0 && (o[h] = d);
   }
   return o;
 }
-function Ox(t, e, n, s, r) {
+function Dx(t, e, n, s, r) {
   const o = n.eyes.includes(t), i = n.limits[t], a = i !== void 0, l = o ? -s.eyeLead : (n.depth[t] ?? 1) * s.overlap, c = (u) => {
     const p = (e[u].time - e[u - 1].time) / 2;
     return Math.max(-p, Math.min(p, l));
@@ -16994,7 +17160,7 @@ function Ox(t, e, n, s, r) {
       const A = p.time + (y ? c(u) : 0);
       if (u === e.length - 1)
         Math.abs(f - m) > An && d(Math.max(A, k + Yl), m, "ease-in-out"), f = m;
-      else if (y && a && s.drift > 0 && n.drift.includes(t) && A - k >= Px) {
+      else if (y && a && s.drift > 0 && n.drift.includes(t) && A - k >= Wx) {
         const P = ie(`${r}:${t}:${u}`) % 2 === 0 ? 1 : -1;
         f = m + P * s.drift * i, d(A, f, "ease-in-out");
       }
@@ -17019,7 +17185,7 @@ function Ox(t, e, n, s, r) {
       d(P, A, "ease-in-out"), s.hold > 0 && d(P + M * s.hold, A);
     }
     const v = u + 1 < e.length ? e[u + 1].time - p.time : 1 / 0, T = Math.min(s.settle, v / 2);
-    if (a && s.overshoot > 0 && i > 0 && M >= $x && T > Ms) {
+    if (a && s.overshoot > 0 && i > 0 && M >= Fx && T > Ms) {
       const A = Math.min(Math.abs(b) * s.overshoot, i);
       d(E, m + S * A, p.easing ?? s.actionEase), d(E + T, m, s.settleEase);
     } else
@@ -17028,8 +17194,8 @@ function Ox(t, e, n, s, r) {
   }
   return h;
 }
-function Cx(t, e, n, s, r) {
-  const o = [], i = Ha + Ix;
+function Bx(t, e, n, s, r) {
+  const o = [], i = Ha + Nx;
   for (let u = 1; u < t.length; u++) {
     const p = t[u - 1].pose, g = t[u].pose;
     Object.entries(e.headTurns).some(([b, k]) => Math.abs((g[b] ?? 0) - (p[b] ?? 0)) > k) && t[u].act !== !1 && o.push(Math.max(t[0].time, t[u - 1].time - n.eyeLead));
@@ -17049,7 +17215,7 @@ function Cx(t, e, n, s, r) {
   }
   return f.length > 1 ? f : [];
 }
-function _x(t, e, n, s) {
+function zx(t, e, n, s) {
   const r = n * (1 - 0.18 * s), o = n * (1 + 0.14 * s), i = [{ time: t[0].time, value: n }], a = (l, c, h) => {
     const d = i[i.length - 1];
     l <= d.time + Ms || i.push({ time: l, value: c, ...h ? { easing: h } : {} });
@@ -17067,7 +17233,7 @@ function _x(t, e, n, s) {
   }
   return i.length > 1 ? i : [];
 }
-const Rx = {
+const qx = {
   depth: {
     lean: 0,
     bend: 0,
@@ -17133,13 +17299,13 @@ const Rx = {
   lift: "rise",
   stretch: "stretch"
 };
-function Hx(t) {
+function Yx(t) {
   return /^(turn|lean|bend|side|lift|roll|stretch)$/.test(t) ? { depth: 0, limit: { turn: 0.06, lean: 10, bend: 10, side: 8, lift: 0, roll: 25, stretch: 0.08 }[t] } : /^leg\.\w+\.(swing|spread|rotate)$/.test(t) ? { depth: 0, limit: 12 } : /^head\./.test(t) ? { depth: 1, limit: 12 } : /^arm\.\w+\.(swing|spread)$/.test(t) ? { depth: 1, limit: 20 } : /^leg\.\w+\.knee$/.test(t) ? { depth: 1, limit: 15 } : /^(brow\.|browTilt$)/.test(t) ? { depth: 1, limit: t === "browTilt" ? void 0 : 0.25 } : /^eye\./.test(t) ? { depth: 1, limit: 0.15 } : /^arm\.\w+\.(elbow|bend)$/.test(t) ? { depth: 2, limit: 18 } : /^leg\.\w+\.(ankle|toeOut)$/.test(t) ? { depth: 2, limit: 10 } : /^(mouth|smile|mouthWidth)$/.test(t) ? { depth: 2 } : /^hand\./.test(t) ? { depth: 3 } : { depth: 1 };
 }
-function Lx() {
+function jx() {
   const t = {}, e = {};
   for (const n of Object.keys(lt)) {
-    const s = Hx(n);
+    const s = Yx(n);
     t[n] = s.depth, s.limit !== void 0 && (e[n] = s.limit);
   }
   return {
@@ -17153,24 +17319,24 @@ function Lx() {
     stretch: "stretch"
   };
 }
-const Fx = Lx();
-function Tp(t, e) {
+const Kx = jx();
+function Op(t, e) {
   return Object.entries(e).map(([n, s]) => ({ id: `${t}-${n}`, target: t, property: n, keyframes: s }));
 }
-function Wx(t, e, n = {}) {
+function Xx(t, e, n = {}) {
   const s = vc(e), r = e.map((o, i) => ({ time: o.time, pose: { ...s[i] }, easing: o.easing, act: o.act }));
-  return Tp(t, Uc(r, n.rig ?? Rx, n));
+  return Op(t, Uc(r, n.rig ?? qx, n));
 }
-function Nx(t, e, n = {}) {
-  const s = n.rest ?? lt, r = Jg(e, s), o = e.map((i, a) => ({ time: i.time, pose: { ...s, ...r[a] }, easing: i.easing, act: i.act }));
-  return Tp(t, Uc(o, n.rig ?? Fx, n));
+function Gx(t, e, n = {}) {
+  const s = n.rest ?? lt, r = sp(e, s), o = e.map((i, a) => ({ time: i.time, pose: { ...s, ...r[a] }, easing: i.easing, act: i.act }));
+  return Op(t, Uc(o, n.rig ?? Kx, n));
 }
-const Ld = xt.shocked, Dx = xt.scared, Nn = {
+const zd = xt.shocked, Ux = xt.scared, Nn = {
   /** The classic take: squash down in a squint, then shoot up stretched with eyes popping, hang, and land squashed. */
   take: (t) => [
     { after: 140, pose: { stretch: 0.8, bend: 10, lean: t.lean - 4, leftShoulder: 8, rightShoulder: 8, leftEye: 0.35, rightEye: 0.35, leftBrow: -0.6, rightBrow: -0.6, mouth: 0 }, easing: "ease-in-out" },
     { after: 260, pose: { stretch: 0.78 } },
-    { after: 360, pose: { rise: 0.22, stretch: 1.35, bend: -14, leftShoulder: 150, rightShoulder: 150, leftElbow: 35, rightElbow: 35, leftHip: 22, rightHip: 22, leftKnee: 45, rightKnee: 45, ...Ld, headTilt: 0 }, easing: "ease-out-cubic" },
+    { after: 360, pose: { rise: 0.22, stretch: 1.35, bend: -14, leftShoulder: 150, rightShoulder: 150, leftElbow: 35, rightElbow: 35, leftHip: 22, rightHip: 22, leftKnee: 45, rightKnee: 45, ...zd, headTilt: 0 }, easing: "ease-out-cubic" },
     { after: 720, pose: { rise: 0.25, stretch: 1.25, bend: -10, leftShoulder: 140, rightShoulder: 140 }, easing: "ease-in-out" },
     { after: 900, pose: { rise: 0, stretch: 0.74, bend: 12, leftShoulder: 70, rightShoulder: 70, leftHip: 18, rightHip: 18, leftKnee: 30, rightKnee: 30 }, easing: "ease-in-quad" },
     { after: 1060, pose: { stretch: 1.06, bend: -3, leftShoulder: 60, rightShoulder: 60, leftHip: t.leftHip, rightHip: t.rightHip, leftKnee: t.leftKnee, rightKnee: t.rightKnee }, easing: "ease-out" },
@@ -17181,7 +17347,7 @@ const Ld = xt.shocked, Dx = xt.scared, Nn = {
     { after: 160, pose: { lookX: 1, lookY: 0 }, easing: "ease-out" },
     { after: 520, pose: { lookX: -0.6, headTilt: t.headTilt - 4, smile: 0.6, mouth: 0 }, easing: "ease-in-out" },
     { after: 1100, pose: { lookX: -0.6 } },
-    { after: 1180, pose: { bend: t.bend - 10, headTilt: t.headTilt + 10, rise: 0.05, stretch: 1.18, ...Ld, lookX: 1, lookY: 0 }, easing: "ease-out-cubic" },
+    { after: 1180, pose: { bend: t.bend - 10, headTilt: t.headTilt + 10, rise: 0.05, stretch: 1.18, ...zd, lookX: 1, lookY: 0 }, easing: "ease-out-cubic" },
     { after: 1360, pose: { rise: 0, stretch: 0.88, bend: t.bend + 4, headTilt: t.headTilt + 4 }, easing: "ease-in-quad" },
     { after: 1560, pose: { stretch: t.stretch, bend: t.bend, headTilt: t.headTilt }, easing: { type: "elastic", mode: "out", amplitude: 1, period: 0.35 } }
   ],
@@ -17199,7 +17365,7 @@ const Ld = xt.shocked, Dx = xt.scared, Nn = {
   ],
   /** A frightened shiver: small, fast shakes with wide eyes, then still. */
   tremble: (t) => {
-    const e = [{ after: 80, pose: { ...Dx, bend: t.bend + 8, leftShoulder: 40, rightShoulder: 40, leftElbow: 110, rightElbow: 110, stretch: 0.94 }, easing: "ease-out" }];
+    const e = [{ after: 80, pose: { ...Ux, bend: t.bend + 8, leftShoulder: 40, rightShoulder: 40, leftElbow: 110, rightElbow: 110, stretch: 0.94 }, easing: "ease-out" }];
     for (let n = 1; n <= 14; n++) e.push({ after: 80 + n * 45, pose: { lean: t.lean + (n % 2 === 0 ? 2.5 : -2.5), headTilt: t.headTilt + (n % 2 === 0 ? -2 : 2) } });
     return e.push({ after: 755, pose: { lean: t.lean, headTilt: t.headTilt, bend: t.bend } }), e;
   },
@@ -17209,11 +17375,11 @@ const Ld = xt.shocked, Dx = xt.scared, Nn = {
     { after: 900, pose: { ...we.sad, bend: 18, stretch: 0.92, lean: t.lean + 5, turn: t.turn, sit: t.sit }, easing: "ease-in-out" }
   ]
 };
-function Fd(t, e) {
+function qd(t, e) {
   const n = typeof e.from == "string" ? we[e.from] : e.from ?? ht;
-  return Ep(Nn[t](n), { ...e, from: n });
+  return Cp(Nn[t](n), { ...e, from: n });
 }
-function Ep(t, e) {
+function Cp(t, e) {
   const n = e.speed ?? 1;
   let s = e.from;
   return [
@@ -17225,7 +17391,7 @@ function oi(t, e = 1) {
   const n = Nn[t](ht);
   return n[n.length - 1].after * e;
 }
-function Bx(t, e, n = {}) {
+function Vx(t, e, n = {}) {
   if (e.length < 2) return;
   const s = Math.max(1, Math.round(n.lines ?? 3)), r = n.spacing ?? 5, o = n.lineWidth ?? 2, i = n.opacity ?? 0.7;
   t.save(), t.strokeStyle = n.color ?? "#222", t.lineCap = "round";
@@ -17238,7 +17404,7 @@ function Bx(t, e, n = {}) {
   }
   t.restore();
 }
-const zx = {
+const Jx = {
   hands: [
     { name: "left hand", at: (t) => t.hands.left },
     { name: "right hand", at: (t) => t.hands.right }
@@ -17253,7 +17419,7 @@ const zx = {
     { name: "neck", at: (t) => t.neck }
   ]
 };
-function y8(t, e, n, s, r = {}) {
+function E8(t, e, n, s, r = {}) {
   const o = n.stateAt;
   if (!o) return;
   const i = r.length ?? 120, a = Math.max(2, Math.round(r.samples ?? 8)), l = Math.max(0, n.time - i);
@@ -17261,9 +17427,9 @@ function y8(t, e, n, s, r = {}) {
   const c = [];
   for (let u = 0; u < a; u++) {
     const p = l + (n.time - l) * u / (a - 1);
-    c.push(tg(e, { time: p, state: o(p) }, s).joints);
+    c.push(ig(e, { time: p, state: o(p) }, s).joints);
   }
-  const h = c[c.length - 1].height, d = (r.threshold ?? 1.2) * h, f = (r.parts ?? ["hands", "toes", "head"]).flatMap((u) => zx[u]);
+  const h = c[c.length - 1].height, d = (r.threshold ?? 1.2) * h, f = (r.parts ?? ["hands", "toes", "head"]).flatMap((u) => Jx[u]);
   for (const u of f) {
     const p = c.map(u.at);
     let g = 0;
@@ -17271,10 +17437,10 @@ function y8(t, e, n, s, r = {}) {
     const m = g / ((n.time - l) / 1e3);
     if (m <= d) continue;
     const b = Math.min(1, (m - d) / (d * 0.5));
-    Bx(t, p, { ...r, opacity: (r.opacity ?? 0.7) * b, spacing: r.spacing ?? h * 0.02 });
+    Vx(t, p, { ...r, opacity: (r.opacity ?? 0.7) * b, spacing: r.spacing ?? h * 0.02 });
   }
 }
-function qx(t, e, n, s = {}) {
+function Zx(t, e, n, s = {}) {
   if (n <= 0 || n >= 1) return;
   const r = s.size ?? 40, o = s.seed ?? 1, i = 0.45 + 0.55 * (1 - (1 - n) ** 3);
   t.save(), t.strokeStyle = s.color ?? "#555", t.lineWidth = Math.max(1, r * 0.03), t.globalAlpha = Math.min(1, n / 0.08) * (1 - n);
@@ -17284,17 +17450,17 @@ function qx(t, e, n, s = {}) {
   }
   t.restore();
 }
-function b8(t, e, n, s = {}) {
+function A8(t, e, n, s = {}) {
   if (n <= 0 || n >= 1) return;
   const r = s.size ?? 40, o = 5, i = 1 - (1 - n) ** 2;
   t.save(), t.strokeStyle = s.color ?? "#222", t.lineWidth = Math.max(1, r * 0.035), t.lineJoin = "round", t.globalAlpha = n < 0.7 ? 1 : (1 - n) / 0.3;
   for (let a = 0; a < o; a++) {
     const l = -Math.PI / 2 + (a - (o - 1) / 2) * Math.PI / (o + 1), c = r * (0.3 + 0.7 * i), h = e.x + Math.cos(l) * c, d = e.y + Math.sin(l) * c;
-    Yx(t, h, d, r * 0.14, n * Math.PI + a), t.stroke();
+    Qx(t, h, d, r * 0.14, n * Math.PI + a), t.stroke();
   }
   t.restore();
 }
-function Yx(t, e, n, s, r) {
+function Qx(t, e, n, s, r) {
   t.beginPath();
   for (let o = 0; o < 10; o++) {
     const i = o % 2 === 0 ? s : s * 0.45, a = r + o * Math.PI / 5 - Math.PI / 2, l = e + Math.cos(a) * i, c = n + Math.sin(a) * i;
@@ -17319,7 +17485,7 @@ const _i = {
   write: { summary: "Reaches a pen to the spot and writes along it left to right (moving along when it is wide).", needs: ["target"] },
   push: { summary: "Sets both hands on the target’s near side and walks it along until its centre is at `to`.", needs: ["target", "to"] }
 };
-function Ap(t = {}) {
+function _p(t = {}) {
   return [
     ...Object.keys(se),
     ...Object.keys(we),
@@ -17329,15 +17495,15 @@ function Ap(t = {}) {
     ...Object.keys(t.actions ?? {})
   ];
 }
-function $p(t = {}) {
-  const e = new Set(Ap()), n = [];
+function Rp(t = {}) {
+  const e = new Set(_p()), n = [];
   for (const s of [...Object.keys(t.actions ?? {}), ...Object.keys(t.gaits ?? {})])
     e.has(s) && n.push(`Custom action or gait "${s}" has the name of a built-in one; give it its own name.`);
   for (const s of Object.keys(t.actions ?? {}))
     t.gaits && s in t.gaits && n.push(`"${s}" is both a custom action and a custom gait.`);
   return n;
 }
-function Pp(t = {}) {
+function Hp(t = {}) {
   const e = {};
   for (const n of Object.keys(se)) e[n] = `Walks to \`to\` in the ${n} gait, feet planted, turning round first if needed.`;
   for (const n of Object.keys(we)) e[n] = `Moves into the ${n} pose and holds it.`;
@@ -17347,7 +17513,7 @@ function Pp(t = {}) {
   for (const [n, s] of Object.entries(t.actions ?? {})) e[n] = s.summary;
   return e;
 }
-const jl = ["do", "at", "for", "to", "toward", "mood", "say", "pose", "target", "onto"], jx = {
+const jl = ["do", "at", "for", "to", "toward", "mood", "say", "pose", "target", "onto"], t3 = {
   action: "do",
   type: "do",
   verb: "do",
@@ -17376,9 +17542,9 @@ const jl = ["do", "at", "for", "to", "toward", "mood", "say", "pose", "target", 
   at_target: "target"
 }, co = ["viewer", "ahead", "back"], pn = (t) => typeof t == "number" && Number.isFinite(t);
 function ii(t, e = {}) {
-  const n = $p(e).map((l) => ({ level: "error", beat: -1, message: l }));
+  const n = Rp(e).map((l) => ({ level: "error", beat: -1, message: l }));
   if (!Array.isArray(t)) return [...n, { level: "error", beat: -1, message: `Beats must be an array of { do: … } objects (got ${typeof t}).` }];
-  const s = Ap(e), r = (l) => l in se || l in (e.gaits ?? {}), o = Object.keys(xt), i = Object.keys(ht);
+  const s = _p(e), r = (l) => l in se || l in (e.gaits ?? {}), o = Object.keys(xt), i = Object.keys(ht);
   let a = -1 / 0;
   return t.forEach((l, c) => {
     const h = (g) => n.push({ level: "error", beat: c, message: g }), d = (g) => n.push({ level: "warning", beat: c, message: g });
@@ -17388,7 +17554,7 @@ function ii(t, e = {}) {
     }
     const f = l;
     for (const g of Object.keys(f))
-      jl.includes(g) || h(dt("beat field", g, jl, jx[g.toLowerCase()]));
+      jl.includes(g) || h(dt("beat field", g, jl, t3[g.toLowerCase()]));
     const u = f.do;
     if (u === void 0) {
       h(`A beat needs \`do\` (what happens). Actions: ${s.join(", ")}`);
@@ -17422,29 +17588,29 @@ function ii(t, e = {}) {
     }
   }), n;
 }
-function Wd(t, e = {}, n = "scriptTracks") {
+function Yd(t, e = {}, n = "scriptTracks") {
   const s = ii(t, e).filter((r) => r.level === "error");
   if (s.length !== 0)
     throw new Error(`${n}: ${s.length} problem(s) in the beats:
 ${s.map((r) => `  ${r.beat >= 0 ? `beat ${r.beat}: ` : ""}${r.message}`).join(`
 `)}`);
 }
-Iw(Pp);
-function w8(t) {
+Lw(Hp);
+function $8(t) {
   const e = "steps" in t && typeof t.steps == "function", n = "beats" in t && typeof t.beats == "function";
   if (e === n) throw new Error("defineAction: give either `steps: (from, beat) => [...]` or `beats: (beat) => [...]`");
   if (!t.summary) throw new Error("defineAction: give a `summary`: one line on what the figure does");
   return t;
 }
-function k8(t) {
+function P8(t) {
   for (const e of ["swing", "knee", "arm", "elbow", "lean"])
     if (typeof t[e] != "number") throw new Error(`defineGait: \`${e}\` must be a number (degrees)`);
   if (t.cycle !== void 0 && !(t.cycle > 0)) throw new Error("defineGait: `cycle` is ms per two steps, above 0");
   return t;
 }
-const Nd = 8;
+const jd = 8;
 function Vc(t, e = {}, n = 0) {
-  if (n > Nd) throw new Error(`scriptTracks: custom actions nest more than ${Nd} deep (does one build itself?)`);
+  if (n > jd) throw new Error(`scriptTracks: custom actions nest more than ${jd} deep (does one build itself?)`);
   return t.flatMap((s) => {
     const r = e[s.do];
     if (!r || !("beats" in r)) return [s];
@@ -17454,10 +17620,10 @@ function Vc(t, e = {}, n = 0) {
     return Vc(o, e, n + 1);
   });
 }
-function Kx(t) {
+function e3(t) {
   return t.length === 0 ? 0 : Math.max(...t.map((e) => e.after));
 }
-const Dd = {
+const Kd = {
   walk: 1e3,
   bouncy: 900,
   doubleBounce: 1100,
@@ -17466,16 +17632,16 @@ const Dd = {
   tired: 1500,
   shove: 1300,
   run: 560
-}, Xx = 450, Gx = 2.4, Ux = 160, Bd = 2.5, Vx = 200, Jx = 340, Zx = 1.1, zd = [380, 900], Qx = 0.35, ho = 300, La = 150, t3 = 260, e3 = 1.2, Fa = 160, qd = 400, js = 300, n3 = 450, Yd = 500, Wa = 350, jd = 150, s3 = 120, Na = 180, Kd = 420, r3 = 300, Xd = 300, o3 = 140, Da = 150, Gd = 450, i3 = 450, Ba = 150, Ud = 350, Vd = 400, a3 = 12, l3 = 600, Jd = 90, Zd = 400, c3 = 200, h3 = 0.09, Qd = 350, qe = 450, za = 1200, d3 = 700, ns = 320, Ye = 220, f3 = 65, u3 = 700, tf = (t) => t in Nn, g3 = (t) => t in we;
-function p3(t) {
-  return Math.max(u3, Array.from(t).length * f3);
+}, n3 = 450, s3 = 2.4, r3 = 160, Xd = 2.5, o3 = 200, i3 = 340, a3 = 1.1, Gd = [380, 900], l3 = 0.35, ho = 300, La = 150, c3 = 260, h3 = 1.2, Fa = 160, Ud = 400, js = 300, d3 = 450, Vd = 500, Wa = 350, Jd = 150, f3 = 120, Na = 180, Zd = 420, u3 = 300, Qd = 300, g3 = 140, Da = 150, tf = 450, p3 = 450, Ba = 150, ef = 350, nf = 400, m3 = 12, y3 = 600, sf = 90, rf = 400, b3 = 200, w3 = 0.09, of = 350, qe = 450, za = 1200, k3 = 700, ns = 320, Ye = 220, v3 = 65, M3 = 700, af = (t) => t in Nn, x3 = (t) => t in we;
+function S3(t) {
+  return Math.max(M3, Array.from(t).length * v3);
 }
 function Jc(t, e, n = {}) {
   const s = { actions: n.actions, gaits: n.gaits };
-  Wd(e, s);
+  Yd(e, s);
   const r = n.gait ?? "walk", o = Vc(e, n.actions).map((_) => _.do === "go" ? { ..._, do: r } : _);
-  Wd(o, s, "scriptTracks (after expanding custom actions)");
-  const i = (_) => se[_] ?? n.gaits?.[_], a = (_) => Dd[_] ?? n.gaits?.[_]?.cycle ?? 1e3, l = (_) => {
+  Yd(o, s, "scriptTracks (after expanding custom actions)");
+  const i = (_) => se[_] ?? n.gaits?.[_], a = (_) => Kd[_] ?? n.gaits?.[_]?.cycle ?? 1e3, l = (_) => {
     const X = n.actions?.[_];
     return X && "steps" in X ? X : void 0;
   }, c = n.from ?? 0, h = n.ground ?? 0, d = n.height ?? 300;
@@ -17515,19 +17681,19 @@ function Jc(t, e, n = {}) {
       const N = _.to ?? f, W = N === f ? p : C(N);
       let B = X;
       W !== p ? B = I(X, W, _.mood) : g.turn < 1 && (B = X + Ye, P(B, { turn: 1 }, _.mood));
-      const U = Fd("windUp", { at: B, from: _.mood ? Mn(g, _.mood) : g });
+      const U = qd("windUp", { at: B, from: _.mood ? Mn(g, _.mood) : g });
       k.push(...U), g = U[U.length - 1].pose;
-      const F = B + oi("windUp"), D = F + Xx, Z = D + Math.max(Ux, Math.abs(N - f) / Gx);
-      M.push({ time: F, value: "run" }), E.push({ time: F, value: 0 }, { time: F + 80, value: 1, easing: "ease-out" }, { time: Z, value: 1 }, { time: Z + 120, value: 0 }), x.push({ time: F, value: m }, { time: D, value: m + Bd, easing: "ease-in" }), m += Bd + (Z - D) / Dd.run * 1.5, x.push({ time: Z, value: m }), y.push({ time: D, value: f - c }, { time: Z, value: N - c, easing: "ease-in" }), A.push({ kind: "dust", time: D, x: f, y: u, length: 900 }), f = N, P(Z, {}), nt = Z;
+      const F = B + oi("windUp"), D = F + n3, Z = D + Math.max(r3, Math.abs(N - f) / s3);
+      M.push({ time: F, value: "run" }), E.push({ time: F, value: 0 }, { time: F + 80, value: 1, easing: "ease-out" }, { time: Z, value: 1 }, { time: Z + 120, value: 0 }), x.push({ time: F, value: m }, { time: D, value: m + Xd, easing: "ease-in" }), m += Xd + (Z - D) / Kd.run * 1.5, x.push({ time: Z, value: m }), y.push({ time: D, value: f - c }, { time: Z, value: N - c, easing: "ease-in" }), A.push({ kind: "dust", time: D, x: f, y: u, length: 900 }), f = N, P(Z, {}), nt = Z;
     } else if (_.do === "leap") {
       const N = _.to ?? f, W = _.onto ?? u;
       let B = N === f ? X : L(X, N, _.mood);
       g.turn < 1 && (B += Ye, P(B, { turn: 1 }, _.mood));
       const U = { leftShoulder: 35, rightShoulder: 35, leftElbow: -50, rightElbow: -50 };
-      P(B + Vx, { stretch: 0.75, bend: 12, leftHip: 22, rightHip: 22, ...U }, _.mood, !1);
-      const F = B + Jx;
+      P(B + o3, { stretch: 0.75, bend: 12, leftHip: 22, rightHip: 22, ...U }, _.mood, !1);
+      const F = B + i3;
       P(F - 40, { stretch: 0.72 }, void 0, !1), P(F, { stretch: 1.2, bend: -6, leftShoulder: 140, rightShoulder: 140, leftElbow: 20, rightElbow: 20, leftHip: 4, rightHip: 4 }, void 0, !1);
-      const D = Math.hypot(N - f, W - u), Z = _.for ?? Math.min(zd[1], Math.max(zd[0], 300 + D * Zx)), O = Math.min(u, W) - Qx * d, j = Math.sqrt(u - O), et = Math.sqrt(W - O), it = F + Z * j / (j + et), rt = F + Z;
+      const D = Math.hypot(N - f, W - u), Z = _.for ?? Math.min(Gd[1], Math.max(Gd[0], 300 + D * a3)), O = Math.min(u, W) - l3 * d, j = Math.sqrt(u - O), et = Math.sqrt(W - O), it = F + Z * j / (j + et), rt = F + Z;
       P(it, { stretch: 1, bend: 4, leftHip: -55, leftKnee: -80, rightHip: 55, rightKnee: 80, leftShoulder: 110, rightShoulder: 110 }, void 0, !1), P(rt, { stretch: 0.72, bend: 12, leftShoulder: 75, rightShoulder: 75, leftElbow: 0, rightElbow: 0, leftHip: 18, rightHip: 18, leftKnee: 0, rightKnee: 0 }, void 0, !1), P(rt + 180, { stretch: 1.05, bend: -3 }, void 0, !1), P(rt + 340, { stretch: 1, bend: 0, leftHip: ht.leftHip, rightHip: ht.rightHip, leftShoulder: ht.leftShoulder, rightShoulder: ht.rightShoulder, leftElbow: ht.leftElbow, rightElbow: ht.rightElbow }, void 0, !1), y.push({ time: F, value: f - c }, { time: rt, value: N - c }), w.push(
         { time: F, value: u - h },
         { time: it, value: O - h, easing: "ease-out-quad" },
@@ -17535,7 +17701,7 @@ function Jc(t, e, n = {}) {
       ), f = N, u = W, A.push({ kind: "dust", time: rt, x: f, y: u, length: 500 }), nt = rt + 340, $ = rt;
     } else if (_.do === "point" && _.target) {
       const N = _.target, W = L(X, N.x, _.mood), B = { ...g, ..._.mood ? xt[_.mood] : {}, turn: Math.max(g.turn, 0.6), rightElbow: 0, rightWrist: 0, ...q }, U = Ce(B, { height: d, facing: p }).head.center, F = Math.abs(N.x - (f + U.x)), D = N.y - (u + U.y), Z = W + qe;
-      P(Z, { ...B, rightShoulder: Y(B, N.x, N.y), lookX: 1, lookY: m3(D / Math.max(1, Math.hypot(F, D))) * 0.8 }), nt = Z + (_.for ?? za), $ = Z, R = nt;
+      P(Z, { ...B, rightShoulder: Y(B, N.x, N.y), lookX: 1, lookY: T3(D / Math.max(1, Math.hypot(F, D))) * 0.8 }), nt = Z + (_.for ?? za), $ = Z, R = nt;
     } else if (_.do === "swipe") {
       const N = _.target ?? { x: f + p * d * 0.5, y: u - d * 0.6 }, W = C(N.x), B = L(X, N.x, _.mood), U = W === 1 ? N.left ?? N.x : N.right ?? N.x, F = W === 1 ? N.right ?? N.x : N.left ?? N.x, D = { ...g, turn: 1, lean: -10, bend: -8, rightElbow: 40, lookX: 1, ...q };
       P(B + ho, { ...D, rightShoulder: Y(D, f - p * d * 0.3, u - d * 1.1) }, _.mood, !1);
@@ -17543,8 +17709,8 @@ function Jc(t, e, n = {}) {
       H(B, J(Z, U, N.y, "arm"), ho + La), P(B + ho + La, { lean: -12 }, void 0, !1);
       const j = B + ho + La + 80;
       P(j, { ...Z, rightShoulder: Y(Z, U, N.y) }, void 0, !1);
-      const et = j + (_.for ?? Math.max(t3, Math.abs(F - U) / e3));
-      y.push({ time: j, value: f - c }), f = J(O, F, N.y, "arm"), y.push({ time: et, value: f - c }), P(et, { ...O, rightShoulder: Y(O, F, N.y) }, void 0, !1), P(et + Fa, { lean: 16, bend: 14, rightShoulder: Y(g, F + W * d * 0.4, N.y + d * 0.25) }, void 0, !1), P(et + Fa + qd, { lean: 0, bend: 0, rightShoulder: ht.rightShoulder, rightElbow: ht.rightElbow }), nt = et + Fa + qd, $ = j, R = et;
+      const et = j + (_.for ?? Math.max(c3, Math.abs(F - U) / h3));
+      y.push({ time: j, value: f - c }), f = J(O, F, N.y, "arm"), y.push({ time: et, value: f - c }), P(et, { ...O, rightShoulder: Y(O, F, N.y) }, void 0, !1), P(et + Fa, { lean: 16, bend: 14, rightShoulder: Y(g, F + W * d * 0.4, N.y + d * 0.25) }, void 0, !1), P(et + Fa + Ud, { lean: 0, bend: 0, rightShoulder: ht.rightShoulder, rightElbow: ht.rightElbow }), nt = et + Fa + Ud, $ = j, R = et;
     } else if (_.do === "grab" && _.target) {
       const N = _.target, W = L(X, N.x, _.mood), B = N.y > u - d * 0.5, U = {
         ...g,
@@ -17556,18 +17722,18 @@ function Jc(t, e, n = {}) {
         lookX: 1,
         lookY: B ? 0.8 : 0,
         ...q
-      }, D = H(W, J(U, N.x, N.y, "arm"), js) + n3;
-      P(D, { ...U, rightShoulder: Y(U, N.x, N.y) }, _.mood, !1), P(D + 120, {}, void 0, !1), P(D + Yd, { bend: 0, lean: -3, stretch: 1, rightShoulder: 165, rightElbow: 20, lookY: -0.6 }), nt = D + Yd + 150, $ = D;
+      }, D = H(W, J(U, N.x, N.y, "arm"), js) + d3;
+      P(D, { ...U, rightShoulder: Y(U, N.x, N.y) }, _.mood, !1), P(D + 120, {}, void 0, !1), P(D + Vd, { bend: 0, lean: -3, stretch: 1, rightShoulder: 165, rightElbow: 20, lookY: -0.6 }), nt = D + Vd + 150, $ = D;
     } else if (_.do === "throw") {
       const N = _.target?.x ?? _.to ?? f + p * d, W = L(X, N, _.mood), B = { ...g, turn: 1, lean: -12, bend: -10, rightElbow: 60, stretch: 0.95, lookX: 1, lookY: -0.3, ...q };
-      P(W + Wa, { ...B, rightShoulder: Y(B, f - p * d * 0.4, u - d * 1.05) }, _.mood, !1), P(W + Wa + jd, { lean: -14 }, void 0, !1);
-      const U = W + Wa + jd + s3, F = { ...g, lean: 14, bend: 12, rightElbow: 0, stretch: 1.04 };
-      k.push({ time: U, pose: g = { ...F, rightShoulder: Y(F, f + p * d, u - d * 1.1) }, easing: "ease-in", act: !1 }), P(U + Na, { lean: 18, bend: 14, rightShoulder: 55, stretch: 1 }, void 0, !1), P(U + Na + Kd, { lean: 0, bend: 0, rightShoulder: ht.rightShoulder, rightElbow: ht.rightElbow, lookY: 0 }), nt = U + Na + Kd, $ = U, R = U;
+      P(W + Wa, { ...B, rightShoulder: Y(B, f - p * d * 0.4, u - d * 1.05) }, _.mood, !1), P(W + Wa + Jd, { lean: -14 }, void 0, !1);
+      const U = W + Wa + Jd + f3, F = { ...g, lean: 14, bend: 12, rightElbow: 0, stretch: 1.04 };
+      k.push({ time: U, pose: g = { ...F, rightShoulder: Y(F, f + p * d, u - d * 1.1) }, easing: "ease-in", act: !1 }), P(U + Na, { lean: 18, bend: 14, rightShoulder: 55, stretch: 1 }, void 0, !1), P(U + Na + Zd, { lean: 0, bend: 0, rightShoulder: ht.rightShoulder, rightElbow: ht.rightElbow, lookY: 0 }), nt = U + Na + Zd, $ = U, R = U;
     } else if (_.do === "kick" && _.target) {
-      const N = _.target, W = L(X, N.x, _.mood), B = { ...g, turn: 1, lean: -12, bend: -6, rightKnee: 0, leftShoulder: 100, rightShoulder: 70 }, U = H(W, J(B, N.x, N.y, "leg"), r3), F = { leftShoulder: 70, rightShoulder: 50, leftElbow: -20, rightElbow: 20 };
-      P(U + Xd, { turn: 1, lean: 8, bend: 6, rightHip: -40, rightKnee: 80, lookX: 1, lookY: 0.7, ...F, ...q }, _.mood, !1);
-      const D = U + Xd + o3, Z = Y(B, N.x, N.y, "leg");
-      k.push({ time: D, pose: g = { ...g, ...B, rightHip: Z }, easing: "ease-in", act: !1 }), P(D + Da, { lean: -15, rightHip: Z + 20 }, void 0, !1), P(D + Da + Gd, {
+      const N = _.target, W = L(X, N.x, _.mood), B = { ...g, turn: 1, lean: -12, bend: -6, rightKnee: 0, leftShoulder: 100, rightShoulder: 70 }, U = H(W, J(B, N.x, N.y, "leg"), u3), F = { leftShoulder: 70, rightShoulder: 50, leftElbow: -20, rightElbow: 20 };
+      P(U + Qd, { turn: 1, lean: 8, bend: 6, rightHip: -40, rightKnee: 80, lookX: 1, lookY: 0.7, ...F, ...q }, _.mood, !1);
+      const D = U + Qd + g3, Z = Y(B, N.x, N.y, "leg");
+      k.push({ time: D, pose: g = { ...g, ...B, rightHip: Z }, easing: "ease-in", act: !1 }), P(D + Da, { lean: -15, rightHip: Z + 20 }, void 0, !1), P(D + Da + tf, {
         lean: 0,
         bend: 0,
         rightHip: ht.rightHip,
@@ -17577,39 +17743,39 @@ function Jc(t, e, n = {}) {
         leftElbow: ht.leftElbow,
         rightElbow: ht.rightElbow,
         lookY: 0
-      }), nt = D + Da + Gd, $ = D;
+      }), nt = D + Da + tf, $ = D;
     } else if (_.do === "put" && _.target) {
-      const N = _.target, W = L(X, N.x, _.mood), B = N.y > u - d * 0.5, U = { ...g, turn: 1, rightElbow: 0, rightWrist: 0, bend: B ? 35 : 0, lean: B ? 12 : 0, stretch: B ? 0.75 : 1, lookX: 1, lookY: B ? 0.8 : 0, ...q }, D = H(W, J(U, N.x, N.y, "arm"), js) + i3;
-      P(D, { ...U, rightShoulder: Y(U, N.x, N.y) }, _.mood, !1), P(D + Ba, {}, void 0, !1), P(D + Ba + Ud, { bend: 0, lean: 0, stretch: 1, rightShoulder: ht.rightShoulder, rightElbow: ht.rightElbow, lookY: 0 }), nt = D + Ba + Ud, $ = D;
+      const N = _.target, W = L(X, N.x, _.mood), B = N.y > u - d * 0.5, U = { ...g, turn: 1, rightElbow: 0, rightWrist: 0, bend: B ? 35 : 0, lean: B ? 12 : 0, stretch: B ? 0.75 : 1, lookX: 1, lookY: B ? 0.8 : 0, ...q }, D = H(W, J(U, N.x, N.y, "arm"), js) + p3;
+      P(D, { ...U, rightShoulder: Y(U, N.x, N.y) }, _.mood, !1), P(D + Ba, {}, void 0, !1), P(D + Ba + ef, { bend: 0, lean: 0, stretch: 1, rightShoulder: ht.rightShoulder, rightElbow: ht.rightElbow, lookY: 0 }), nt = D + Ba + ef, $ = D;
     } else if (_.do === "write" && _.target) {
       const N = _.target, W = N.left ?? N.x, B = N.right ?? N.x, U = L(X, (W + B) / 2, _.mood), F = { ...g, turn: 1, rightElbow: 0, rightWrist: 0, ...xt.thinking, lookX: 1, lookY: 0, ...q }, D = (st) => J(F, st, N.y, "arm") + p * d * 0.08, Z = (st) => {
         const Q = tt({ ...F, ...V(F, st, N.y), rightWrist: 0 });
         return Math.hypot(Q.x - st, Q.y - N.y) < 2;
-      }, O = p === 1 ? W : B, j = H(U, D((W + B) / 2), js), et = !Z(W) || !Z(B), it = et ? H(j, D(W), js) + Vd : j + Vd;
+      }, O = p === 1 ? W : B, j = H(U, D((W + B) / 2), js), et = !Z(W) || !Z(B), it = et ? H(j, D(W), js) + nf : j + nf;
       P(it, { ...F, ...V(F, et ? W : O, N.y) }, _.mood, !1);
-      const rt = _.for ?? Math.max(l3, Math.abs(B - W) * a3);
+      const rt = _.for ?? Math.max(y3, Math.abs(B - W) * m3);
       et && y.push({ time: it, value: f - c });
-      for (let st = Jd, Q = 0; st <= rt; st += Jd, Q++) {
+      for (let st = sf, Q = 0; st <= rt; st += sf, Q++) {
         const ot = W + (B - W) * Math.min(st, rt) / rt;
         et && (f = D(ot), y.push({ time: it + st, value: f - c }));
         const ct = (Q % 2 === 0 ? -1 : 1) * d * 0.02;
         P(it + st, V(F, ot, N.y + ct), void 0, !1);
       }
       const at = it + rt;
-      P(at, V(F, B, N.y), void 0, !1), P(at + Zd, { rightShoulder: ht.rightShoulder, rightElbow: ht.rightElbow, ...xt.happy }), nt = at + Zd, $ = it, R = at;
+      P(at, V(F, B, N.y), void 0, !1), P(at + rf, { rightShoulder: ht.rightShoulder, rightElbow: ht.rightElbow, ...xt.happy }), nt = at + rf, $ = it, R = at;
     } else if (_.do === "push" && _.target) {
-      const N = _.target, W = _.to ?? N.x, B = L(X, f + (W >= N.x ? 1 : -1), _.mood), U = p === 1 ? N.left ?? N.x : N.right ?? N.x, F = { ...g, turn: 1, lean: 16, bend: 8, rightWrist: 0, leftWrist: 0, lookX: 1, ...q }, D = J(F, U, N.y, "arm"), Z = H(B, D + p * d * 0.06, js), O = V(F, U, N.y), j = { ...F, ...O, leftShoulder: -O.rightShoulder, leftElbow: -O.rightElbow }, et = Z + c3;
+      const N = _.target, W = _.to ?? N.x, B = L(X, f + (W >= N.x ? 1 : -1), _.mood), U = p === 1 ? N.left ?? N.x : N.right ?? N.x, F = { ...g, turn: 1, lean: 16, bend: 8, rightWrist: 0, leftWrist: 0, lookX: 1, ...q }, D = J(F, U, N.y, "arm"), Z = H(B, D + p * d * 0.06, js), O = V(F, U, N.y), j = { ...F, ...O, leftShoulder: -O.rightShoulder, leftElbow: -O.rightElbow }, et = Z + b3;
       P(et, j, _.mood, !1);
-      const it = Math.abs(W - N.x), rt = et + (_.for ?? Math.max(600, it / h3)), at = it / Ml("shove", d);
-      M.push({ time: et, value: "shove" }), E.push({ time: et, value: 0 }, { time: et + Ye, value: 1, easing: "ease-out" }, { time: rt - Ye, value: 1 }, { time: rt, value: 0, easing: "ease-in" }), x.push({ time: et, value: m }, { time: rt, value: m + at }), m += at, y.push({ time: et, value: f - c }, { time: rt, value: f + (W - N.x) - c }), f += W - N.x, P(rt, {}, void 0, !1), P(rt + Qd, { lean: 0, bend: 0, rightShoulder: ht.rightShoulder, leftShoulder: ht.leftShoulder, rightElbow: ht.rightElbow, leftElbow: ht.leftElbow }), nt = rt + Qd, $ = et, R = rt;
+      const it = Math.abs(W - N.x), rt = et + (_.for ?? Math.max(600, it / w3)), at = it / Ml("shove", d);
+      M.push({ time: et, value: "shove" }), E.push({ time: et, value: 0 }, { time: et + Ye, value: 1, easing: "ease-out" }, { time: rt - Ye, value: 1 }, { time: rt, value: 0, easing: "ease-in" }), x.push({ time: et, value: m }, { time: rt, value: m + at }), m += at, y.push({ time: et, value: f - c }, { time: rt, value: f + (W - N.x) - c }), f += W - N.x, P(rt, {}, void 0, !1), P(rt + of, { lean: 0, bend: 0, rightShoulder: ht.rightShoulder, leftShoulder: ht.leftShoulder, rightElbow: ht.rightElbow, leftElbow: ht.leftElbow }), nt = rt + of, $ = et, R = rt;
     } else if (G) {
-      const N = _.mood ? Mn(g, _.mood) : g, W = G.steps(N, _), B = Ep(W, { at: X, from: N });
-      k.push(...B), g = B[B.length - 1].pose, nt = X + Math.max(Kx(W), _.for ?? 0);
-    } else if (tf(_.do)) {
-      const N = Fd(_.do, { at: X, from: _.mood ? Mn(g, _.mood) : g });
+      const N = _.mood ? Mn(g, _.mood) : g, W = G.steps(N, _), B = Cp(W, { at: X, from: N });
+      k.push(...B), g = B[B.length - 1].pose, nt = X + Math.max(e3(W), _.for ?? 0);
+    } else if (af(_.do)) {
+      const N = qd(_.do, { at: X, from: _.mood ? Mn(g, _.mood) : g });
       k.push(...N), g = N[N.length - 1].pose, nt = X + oi(_.do), _.do === "take" && A.push({ kind: "dust", time: X + 900, x: f, y: u, length: 500 }), _.do === "land" && A.push({ kind: "dust", time: X + 120, x: f, y: u, length: 500 });
     } else if (_.do === "look" || _.do === "face") {
-      const N = _.toward ?? "viewer", W = _.for ?? d3;
+      const N = _.toward ?? "viewer", W = _.for ?? k3;
       if (N === "viewer") P(X + qe, { turn: 0, lookX: 0, lookY: 0, ...q }, _.mood);
       else if (N === "ahead") P(X + qe, { turn: _.do === "face" ? 1 : 0.6, lookX: 1, ...q }, _.mood);
       else if (N === "back") P(X + qe, { turn: 0.2, lookX: -1, ...q }, _.mood);
@@ -17618,20 +17784,20 @@ function Jc(t, e, n = {}) {
         B !== p && _.do === "face" ? (I(X, B, _.mood), P(X + ns + 1, { lookX: 1, ...q })) : B !== p ? P(X + qe, { turn: 0.25, lookX: -1, ...q }, _.mood) : P(X + qe, { turn: _.do === "face" ? 1 : 0.6, lookX: 1, ...q }, _.mood);
       }
       nt = X + Math.max(W, qe);
-    } else if (g3(_.do) || _.do === "stand") {
+    } else if (x3(_.do) || _.do === "stand") {
       const N = _.do === "stand" ? n.rest ?? ht : we[_.do], W = N.turn !== ht.turn ? N.turn : g.turn, B = _.mood ? xt[_.mood] : { lookX: g.lookX, lookY: g.lookY };
       P(X + qe, { ...N, turn: W, ...B, ...q }), nt = X + (_.for ?? za);
     } else {
-      const N = _.for ?? (_.say ? p3(_.say) : za);
+      const N = _.for ?? (_.say ? S3(_.say) : za);
       (_.mood || _.pose) && P(X + Math.min(qe, N / 2), q, _.mood), nt = X + N;
     }
     if (_.say) {
-      const N = i(_.do) || tf(_.do) || G ? X : X + Math.min(150, (nt - X) / 4), W = i(_.do) ? nt : Math.max(N + 200, nt - 100);
-      v.push({ text: _.say, start: N, end: W }), _.do === "say" && w3(k, g, N, W);
+      const N = i(_.do) || af(_.do) || G ? X : X + Math.min(150, (nt - X) / 4), W = i(_.do) ? nt : Math.max(N + 200, nt - 100);
+      v.push({ text: _.say, start: N, end: W }), _.do === "say" && $3(k, g, N, W);
     }
     _.onto !== void 0 && _.do !== "leap" && _.onto !== u && (w.push({ time: X, value: u - h }, { time: nt, value: _.onto - h, easing: "ease-in-out" }), u = _.onto), nt > k[k.length - 1].time && k.push({ time: nt, pose: g }), T.push({ start: X, end: nt, ...$ !== void 0 ? { contact: $ } : {}, ...R !== void 0 ? { release: R } : {} }), b = nt;
   }
-  const z = Wx(t, b3(k), n), K = [
+  const z = Xx(t, A3(k), n), K = [
     { id: `${t}-x`, target: t, property: "x", keyframes: y },
     { id: `${t}-y`, target: t, property: "y", keyframes: w },
     { id: `${t}-walk`, target: t, property: "walk", keyframes: x },
@@ -17651,16 +17817,16 @@ function Jc(t, e, n = {}) {
     effects: A
   };
 }
-const m3 = (t) => Math.max(-1, Math.min(1, t)), y3 = 30;
-function b3(t) {
+const T3 = (t) => Math.max(-1, Math.min(1, t)), E3 = 30;
+function A3(t) {
   const e = [];
   for (const n of t) {
     const s = e[e.length - 1];
-    s && n.time - s.time < y3 ? e[e.length - 1] = { ...n, time: s.time } : e.push(n);
+    s && n.time - s.time < E3 ? e[e.length - 1] = { ...n, time: s.time } : e.push(n);
   }
   return e;
 }
-function w3(t, e, n, s) {
+function $3(t, e, n, s) {
   const o = t.filter((l) => l.time > n), i = t.filter((l) => l.time <= n), a = [];
   for (let l = n + 520, c = 0; l < s - 520 / 2; l += 520, c++) {
     const h = c % 2 === 0 ? 3 : -2;
@@ -17668,24 +17834,24 @@ function w3(t, e, n, s) {
   }
   a.length > 0 && a.push({ time: s, pose: e }), t.length = 0, t.push(...i, ...a.filter((l) => !o.some((c) => Math.abs(c.time - l.time) < 60)), ...o), t.sort((l, c) => l.time - c.time);
 }
-function Ip(t, e, n) {
-  const s = new Wt({ id: `${t}-hand`, tracks: e.filter((l) => l.target === t) }), r = Qu({ x: n.x, y: n.y, style: n.style, cast: n.cast }), o = n.side ?? "right", i = n.every ?? 33, a = [];
+function Lp(t, e, n) {
+  const s = new Wt({ id: `${t}-hand`, tracks: e.filter((l) => l.target === t) }), r = og({ x: n.x, y: n.y, style: n.style, cast: n.cast }), o = n.side ?? "right", i = n.every ?? 33, a = [];
   for (let l = n.start; ; l = Math.min(n.end, l + i)) {
-    const { joints: c } = tg(r, { time: l, state: s.getStateAtTime(l) }, t), h = c.hands[o], d = c.fingertips[o];
+    const { joints: c } = ig(r, { time: l, state: s.getStateAtTime(l) }, t), h = c.hands[o], d = c.fingertips[o];
     if (a.push({ time: l, x: (h.x + d.x) / 2, y: (h.y + d.y) / 2 }), l >= n.end) break;
   }
   return a;
 }
-const dr = ["start", "contact", "release", "end"], k3 = ["surface", "edit", "anchor", "at", "until"], v3 = ["carry"], Ao = (t) => !!t && typeof t == "object" && !Array.isArray(t) && "surface" in t && "anchor" in t, M3 = (t) => t.then === void 0 ? [] : Array.isArray(t.then) ? t.then : [t.then];
-function v8(t, e, n, s = {}) {
-  const r = x3(n, e, s).filter((f) => f.level === "error");
+const dr = ["start", "contact", "release", "end"], P3 = ["surface", "edit", "anchor", "at", "until"], I3 = ["carry"], Ao = (t) => !!t && typeof t == "object" && !Array.isArray(t) && "surface" in t && "anchor" in t, O3 = (t) => t.then === void 0 ? [] : Array.isArray(t.then) ? t.then : [t.then];
+function I8(t, e, n, s = {}) {
+  const r = C3(n, e, s).filter((f) => f.level === "error");
   if (r.length > 0)
     throw new Error(`surfaceScript: ${r.length} problem(s) in the beats:
 ${r.map((f) => `  ${f.beat >= 0 ? `beat ${f.beat}: ` : ""}${f.message}`).join(`
 `)}`);
-  const o = n.map((f) => Op(f, e)), i = Jc(t, o, s), a = S3(o, i.beats, s), l = s.ground ?? 0, c = (f) => s.ride === !1 ? f : Object.values(e).reduce((u, p) => p.ride(u, t, { ground: l }), f);
+  const o = n.map((f) => Fp(f, e)), i = Jc(t, o, s), a = _3(o, i.beats, s), l = s.ground ?? 0, c = (f) => s.ride === !1 ? f : Object.values(e).reduce((u, p) => p.ride(u, t, { ground: l }), f);
   n.forEach((f, u) => {
-    for (const p of M3(f)) {
+    for (const p of O3(f)) {
       const g = (w) => new Error(`surfaceScript: beat ${u} (${f.do}), ${p.edit} on ${p.surface}: ${w}`), m = (w, x) => {
         const E = typeof w == "object" ? w.beat : u, M = (typeof w == "object" ? w.at : w) ?? x ?? "start", S = a[E][M];
         if (S === void 0) {
@@ -17697,7 +17863,7 @@ ${r.map((f) => `  ${f.beat >= 0 ? `beat ${f.beat}: ` : ""}${f.message}`).join(`
       if (y !== void 0 && y < k) throw g(`it ends (${y} ms) before it starts (${k} ms)`);
       try {
         if (p.edit === "carry") {
-          const x = b.piece(p.anchor), E = Ip(t, c(i.tracks), {
+          const x = b.piece(p.anchor), E = Lp(t, c(i.tracks), {
             x: s.from ?? 0,
             y: l,
             style: s.figureStyle ?? (s.height ? { height: s.height } : void 0),
@@ -17708,7 +17874,7 @@ ${r.map((f) => `  ${f.beat >= 0 ? `beat ${f.beat}: ` : ""}${f.message}`).join(`
           b.follow(x, E);
           continue;
         }
-        const w = Object.fromEntries(Object.entries(p).filter(([x]) => !k3.includes(x)));
+        const w = Object.fromEntries(Object.entries(p).filter(([x]) => !P3.includes(x)));
         b.edit(p.edit, p.anchor, { ...w, at: k, ...y !== void 0 ? { duration: y - k } : {} });
       } catch (w) {
         throw g(w.message);
@@ -17718,7 +17884,7 @@ ${r.map((f) => `  ${f.beat >= 0 ? `beat ${f.beat}: ` : ""}${f.message}`).join(`
   const h = c(i.tracks), d = Object.entries(e).flatMap(([f, u]) => u.tracks(f));
   return { ...i, tracks: [...h, ...d], figureTracks: h };
 }
-function x3(t, e, n = {}) {
+function C3(t, e, n = {}) {
   if (!Array.isArray(t)) return ii(t, n);
   const s = [], r = Object.keys(e), o = (c, h, d) => {
     const f = typeof h == "string" ? e[h] : void 0;
@@ -17757,7 +17923,7 @@ function x3(t, e, n = {}) {
       }
       const p = u, g = o(h, p.surface, "`then`");
       if (!g) return;
-      const m = `\`then\` (${String(p.edit)} on ${String(p.surface)})`, b = [...Object.keys(g.about.edits), ...v3];
+      const m = `\`then\` (${String(p.edit)} on ${String(p.surface)})`, b = [...Object.keys(g.about.edits), ...I3];
       if (typeof p.edit != "string" || !b.includes(p.edit)) {
         s.push({ level: "error", beat: h, message: `\`then\`: ${dt("edit", p.edit, b)}` });
         return;
@@ -17766,10 +17932,10 @@ function x3(t, e, n = {}) {
       p.edit === "carry" && typeof p.anchor != "string" && s.push({ level: "error", beat: h, message: `${m}: \`carry\` takes one anchor, the piece it carries.` }), p.edit === "carry" && p.until === void 0 && s.push({ level: "error", beat: h, message: `${m}: \`carry\` needs \`until\` (when it lets go, such as { beat: ${h + 1}, at: 'release' }).` }), p.at !== void 0 && a(h, p.at, `${m} \`at\``), p.until !== void 0 && a(h, p.until, `${m} \`until\``), p.until !== void 0 && p.duration !== void 0 && s.push({ level: "error", beat: h, message: `${m}: give \`until\` or \`duration\`, not both.` });
     });
   });
-  const l = t.map((c) => c && typeof c == "object" && !Array.isArray(c) ? Op(c, e, !0) : c);
+  const l = t.map((c) => c && typeof c == "object" && !Array.isArray(c) ? Fp(c, e, !0) : c);
   return [...ii(l, n), ...s];
 }
-function Op(t, e, n = !1) {
+function Fp(t, e, n = !1) {
   const { then: s, ...r } = t, o = (a) => {
     try {
       return e[a.surface].anchor(a.anchor, 0);
@@ -17780,7 +17946,7 @@ function Op(t, e, n = !1) {
   }, i = { ...r };
   return Ao(t.target) && (i.target = o(t.target)), Ao(t.to) && (i.to = o(t.to).x), Ao(t.onto) && (i.onto = o(t.onto).top), i;
 }
-function S3(t, e, n) {
+function _3(t, e, n) {
   let s = 0;
   return t.map((r) => {
     const o = Vc([r], n.actions).length, i = e.slice(s, s + o);
@@ -17794,8 +17960,8 @@ function S3(t, e, n) {
     };
   });
 }
-function M8(t) {
-  const e = { actions: t.actions, gaits: t.gaits }, n = $p(e);
+function O8(t) {
+  const e = { actions: t.actions, gaits: t.gaits }, n = Rp(e);
   if (n.length > 0) throw new Error(`persona "${t.name}": ${n.join(" ")}`);
   const s = [...Object.keys(se), ...Object.keys(t.gaits ?? {})], r = t.gait ?? "walk";
   if (!s.includes(r)) throw new Error(`persona "${t.name}": ${dt("gait", r, s)}`);
@@ -17810,7 +17976,7 @@ function M8(t) {
     cast: e,
     rest: l,
     height: i,
-    figure: (d) => Qu({ x: d.x, y: d.y, pose: l, style: { ...c, ...d.facing ? { facing: d.facing } : {} }, cast: e }),
+    figure: (d) => og({ x: d.x, y: d.y, pose: l, style: { ...c, ...d.facing ? { facing: d.facing } : {} }, cast: e }),
     script: (d, f, u = {}) => Jc(d, f, {
       ...e,
       from: u.from,
@@ -17824,7 +17990,7 @@ function M8(t) {
       energy: t.energy
     }),
     check: (d) => ii(d, e),
-    handPath: (d, f, u) => Ip(d, f, { ...u, style: c, cast: e }),
+    handPath: (d, f, u) => Lp(d, f, { ...u, style: c, cast: e }),
     describe: () => ({
       name: t.name,
       summary: h,
@@ -17835,40 +18001,40 @@ function M8(t) {
         ...t.mood ? { mood: t.mood } : {},
         stance: typeof t.stance == "string" ? t.stance : t.stance ? "custom" : "rest"
       },
-      actions: Pp(e),
+      actions: Hp(e),
       own: { actions: Object.keys(t.actions ?? {}), gaits: Object.keys(t.gaits ?? {}) }
     })
   };
 }
-const T3 = /* @__PURE__ */ new Set(["x", "y", "walking", "gait"]), ef = 0.215 + 0.205;
-function E3(t, e, n = 1) {
-  const { points: s } = Ae(t, lt), r = s["hip.left"], o = s["knee.left"], i = s["ankle.left"], a = r && o && i ? Math.hypot(o.x - r.x, o.y - r.y) + Math.hypot(i.x - o.x, i.y - o.y) : ef * t.height;
-  return Hc(e, a / ef, n);
+const R3 = /* @__PURE__ */ new Set(["x", "y", "walking", "gait"]), lf = 0.215 + 0.205;
+function H3(t, e, n = 1) {
+  const { points: s } = Ae(t, lt), r = s["hip.left"], o = s["knee.left"], i = s["ankle.left"], a = r && o && i ? Math.hypot(o.x - r.x, o.y - r.y) + Math.hypot(i.x - o.x, i.y - o.y) : lf * t.height;
+  return Hc(e, a / lf, n);
 }
-function x8(t, e, n, s = {}) {
-  const r = Jc(t, n, { ...s, height: e.height, reach: s.reach ?? A3(e) }), o = r.tracks.find((b) => b.property === "facing")?.keyframes ?? [], i = (b) => {
+function C8(t, e, n, s = {}) {
+  const r = Jc(t, n, { ...s, height: e.height, reach: s.reach ?? L3(e) }), o = r.tracks.find((b) => b.property === "facing")?.keyframes ?? [], i = (b) => {
     let k = s.facing ?? 1;
     for (const y of o) y.time <= b && (k = y.value);
     return k;
   }, a = vc(r.keys), l = r.keys.map((b, k) => {
-    const y = jv(a[k]);
+    const y = tM(a[k]);
     return {
       time: b.time,
-      pose: i(b.time) < 0 ? Tk(y) : y,
+      pose: i(b.time) < 0 ? Rk(y) : y,
       ...b.easing ? { easing: b.easing } : {},
       ...b.act === !1 ? { act: !1 } : {}
     };
   }), { rest: c, start: h, ...d } = s;
-  I3(l, a, n, r, e, i, s);
-  const f = Nx(t, l, d), u = Kc(t, f, r.lines, { energy: s.energy }), p = r.tracks.filter((b) => T3.has(b.property)), g = r.tracks.find((b) => b.property === "walk");
-  return { tracks: g ? [...u, ...p, L3(t, g, r.tracks, e, s)] : [...u, ...p], duration: r.duration, lines: r.lines, keys: l, beats: r.beats, effects: r.effects };
+  N3(l, a, n, r, e, i, s);
+  const f = Gx(t, l, d), u = Kc(t, f, r.lines, { energy: s.energy }), p = r.tracks.filter((b) => R3.has(b.property)), g = r.tracks.find((b) => b.property === "walk");
+  return { tracks: g ? [...u, ...p, j3(t, g, r.tracks, e, s)] : [...u, ...p], duration: r.duration, lines: r.lines, keys: l, beats: r.beats, effects: r.effects };
 }
-function A3(t) {
+function L3(t) {
   const e = kt({ "arm.left.spread": 90, "arm.left.elbow": 0, "arm.left.bend": 0, "leg.left.knee": 0 }), n = Ae(t, e).points, s = Math.hypot(n["hand.left"].x - n["shoulder.left"].x, n["hand.left"].y - n["shoulder.left"].y), r = Math.hypot(n["toe.left"].x - n["hip.left"].x, n["toe.left"].y - n["hip.left"].y), o = Ce({ ...ht, rightShoulder: 90, rightElbow: 0, rightWrist: 0 }, { height: t.height, facing: 1 }), i = Ce({ ...ht, rightHip: 90, rightKnee: 0 }, { height: t.height, facing: 1 }), a = { x: (o.hands.right.x + o.fingertips.right.x) / 2, y: (o.hands.right.y + o.fingertips.right.y) / 2 }, l = Math.hypot(a.x - o.shoulders.right.x, a.y - o.shoulders.right.y), c = Math.hypot(i.feet.right.x - i.hip.x, i.feet.right.y - i.hip.y);
   return { arm: l > 0 ? s / l : 1, leg: c > 0 ? r / c : 1 };
 }
-const $3 = { point: "arm", grab: "arm", put: "arm", write: "arm", swipe: "arm", push: "arm", kick: "leg" }, P3 = /* @__PURE__ */ new Set(["point", "grab", "put", "kick"]);
-function I3(t, e, n, s, r, o, i) {
+const F3 = { point: "arm", grab: "arm", put: "arm", write: "arm", swipe: "arm", push: "arm", kick: "leg" }, W3 = /* @__PURE__ */ new Set(["point", "grab", "put", "kick"]);
+function N3(t, e, n, s, r, o, i) {
   const a = s.beats;
   if (n.length !== a.length) return;
   const l = new Wt({ id: "placed", tracks: s.tracks.filter((h) => h.property === "x" || h.property === "y") }), c = (h) => {
@@ -17876,17 +18042,17 @@ function I3(t, e, n, s, r, o, i) {
     return { x: (i.from ?? 0) + Number(d?.get("x") ?? 0), y: (i.ground ?? 0) + Number(d?.get("y") ?? 0) };
   };
   n.forEach((h, d) => {
-    const f = $3[h.do], u = a[d];
+    const f = F3[h.do], u = a[d];
     if (!f || u.contact === void 0 || h.do !== "swipe" && !h.target) return;
     const p = u.contact, g = u.release ?? u.contact;
     t.forEach((m, b) => {
       if (m.time < p - 1 || m.time > g + 1) return;
-      const k = o(m.time), y = Ce(e[b], { height: r.height, facing: k < 0 ? -1 : 1 }), w = c(m.time), x = P3.has(h.do) && h.target ? { x: h.target.x - w.x, y: h.target.y - w.y } : void 0, E = { x: (y.hands.right.x + y.fingertips.right.x) / 2, y: (y.hands.right.y + y.fingertips.right.y) / 2 }, M = x ?? (f === "arm" ? E : y.toes.right), S = k < 0 ? "right" : "left", v = `${f}.${S}`;
+      const k = o(m.time), y = Ce(e[b], { height: r.height, facing: k < 0 ? -1 : 1 }), w = c(m.time), x = W3.has(h.do) && h.target ? { x: h.target.x - w.x, y: h.target.y - w.y } : void 0, E = { x: (y.hands.right.x + y.fingertips.right.x) / 2, y: (y.hands.right.y + y.fingertips.right.y) / 2 }, M = x ?? (f === "arm" ? E : y.toes.right), S = k < 0 ? "right" : "left", v = `${f}.${S}`;
       let T = m.pose;
       if (h.do === "point")
         T = hn(r, T, v, M);
       else if (f === "arm")
-        T = hn(r, H3(r, T, S, M), v, M);
+        T = hn(r, Y3(r, T, S, M), v, M);
       else
         for (let A = 0; A < 3; A++) {
           const P = Ae(r, T).points, I = P[`ankle.${S}`], C = P[`toe.${S}`];
@@ -17896,23 +18062,23 @@ function I3(t, e, n, s, r, o, i) {
     });
   });
 }
-function O3(t, e) {
+function D3(t, e) {
   const n = kt({ [`arm.${e}.spread`]: 90, [`arm.${e}.elbow`]: 0, [`arm.${e}.bend`]: 0 }), s = Ae(t, n).points;
   return Math.hypot(s[`hand.${e}`].x - s[`shoulder.${e}`].x, s[`hand.${e}`].y - s[`shoulder.${e}`].y);
 }
-const C3 = 5, _3 = 4, R3 = 8;
-function H3(t, e, n, s) {
-  const r = O3(t, n) * 0.9, o = (a) => {
+const B3 = 5, z3 = 4, q3 = 8;
+function Y3(t, e, n, s) {
+  const r = D3(t, n) * 0.9, o = (a) => {
     const l = Ae(t, a).points[`shoulder.${n}`];
     return Math.hypot(s.x - l.x, s.y - l.y) <= r;
   };
   if (o(e)) return e;
   let i = e;
-  for (let a = 1; a <= R3; a++)
-    if (i = { ...e, lean: (e.lean ?? 0) + C3 * a, bend: (e.bend ?? 0) + _3 * a }, o(i)) return i;
+  for (let a = 1; a <= q3; a++)
+    if (i = { ...e, lean: (e.lean ?? 0) + B3 * a, bend: (e.bend ?? 0) + z3 * a }, o(i)) return i;
   return i;
 }
-function L3(t, e, n, s, r) {
+function j3(t, e, n, s, r) {
   const o = n.find((d) => d.property === "gait"), i = o ? new Wt({ id: `${t}-gait-of`, tracks: [o] }) : void 0, a = (d) => {
     const f = i?.getStateAtTime(d).values.get(t)?.get("gait");
     if (typeof f == "string")
@@ -17921,7 +18087,7 @@ function L3(t, e, n, s, r) {
   let h = l[0]?.value ?? 0;
   return l.forEach((d, f) => {
     if (f > 0) {
-      const u = l[f - 1], p = a((u.time + d.time) / 2), g = Ml(p, s.height), m = E3(s, p);
+      const u = l[f - 1], p = a((u.time + d.time) / 2), g = Ml(p, s.height), m = H3(s, p);
       h += (d.value - u.value) * (m > 0 ? g / m : 1);
     } else
       h = d.value;
@@ -17938,19 +18104,19 @@ function Ri(t) {
   const n = 1.70158, s = e - 1;
   return 1 + (n + 1) * s * s * s + n * s * s;
 }
-function F3(t, e, n, s = 300, r = 300) {
+function K3(t, e, n, s = 300, r = 300) {
   return t >= e && t <= e + n ? $e(oe(t, e, s)) * (1 - $e(oe(t, e + n - r, r))) : 0;
 }
 function We(t, e) {
   const n = Xt(e), s = t.trim(), r = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s)?.[1];
   if (r) {
     const i = r.length === 3 ? [...r].map((h) => h + h).join("") : r, [a, l, c] = [0, 2, 4].map((h) => parseInt(i.slice(h, h + 2), 16));
-    return `rgba(${a},${l},${c},${nf(n)})`;
+    return `rgba(${a},${l},${c},${cf(n)})`;
   }
   const o = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(s);
-  return o ? `rgba(${o[1]},${o[2]},${o[3]},${nf(n * (o[4] === void 0 ? 1 : Number(o[4])))})` : s;
+  return o ? `rgba(${o[1]},${o[2]},${o[3]},${cf(n * (o[4] === void 0 ? 1 : Number(o[4])))})` : s;
 }
-const nf = (t) => Math.round(t * 1e3) / 1e3;
+const cf = (t) => Math.round(t * 1e3) / 1e3;
 function Zc(t, e, n) {
   const s = [];
   for (const r of e.split(`
@@ -17969,7 +18135,7 @@ function ke(t, e, n, s, r, o) {
   t.beginPath(), t.moveTo(e + i, n), t.lineTo(e + s - i, n), t.quadraticCurveTo(e + s, n, e + s, n + i), t.lineTo(e + s, n + r - i), t.quadraticCurveTo(e + s, n + r, e + s - i, n + r), t.lineTo(e + i, n + r), t.quadraticCurveTo(e, n + r, e, n + r - i), t.lineTo(e, n + i), t.quadraticCurveTo(e, n, e + i, n), t.closePath();
 }
 const Jt = (t, e, n) => `${e} ${Math.round(t)}px ${n}`, Dn = "system-ui, sans-serif";
-function S8(t, e, n) {
+function _8(t, e, n) {
   const { x: s, y: r, width: o, height: i } = n, a = Math.max(0, Math.round(n.drops ?? 70));
   if (a === 0 || o <= 0 || i <= 0) return;
   const l = n.speed ?? 900, c = n.length ?? 34, h = n.slant ?? -8, d = ve(n.seed ?? 1), f = i + c * 2;
@@ -17980,7 +18146,7 @@ function S8(t, e, n) {
   }
   t.stroke(), t.restore();
 }
-function T8(t, e) {
+function R8(t, e) {
   const { x: n, y: s, width: r, height: o } = e, i = e.slope ?? 0.35, a = Math.max(4, e.spacing ?? 52), l = e.band ?? 24, c = r * i, h = Math.floor((-Math.max(0, c) - l) / a) - 1, d = Math.ceil((o - Math.min(0, c)) / a) + 1;
   t.save(), t.beginPath(), t.rect(n, s, r, o), t.clip(), t.fillStyle = We(e.color ?? "rgb(255,240,210)", e.opacity ?? 0.12), t.beginPath();
   for (let f = h; f <= d; f++) {
@@ -17989,7 +18155,7 @@ function T8(t, e) {
   }
   t.fill(), t.restore();
 }
-function W3(t) {
+function X3(t) {
   const e = t.angle * Math.PI / 180, n = Math.cos(e), s = Math.sin(e), r = { x: t.x + n * t.length, y: t.y + s * t.length };
   return [
     { x: t.x, y: t.y },
@@ -17997,10 +18163,10 @@ function W3(t) {
     { x: r.x + s * t.width, y: r.y - n * t.width }
   ];
 }
-function E8(t, e) {
+function H8(t, e) {
   const n = Xt(e.amount);
   if (n <= 0) return;
-  const s = e.bounds ?? { x: -1e5, y: -1e5, width: 2e5, height: 2e5 }, r = e.color ?? "rgb(4,6,10)", o = (e.cones ?? []).map(W3), i = (a) => {
+  const s = e.bounds ?? { x: -1e5, y: -1e5, width: 2e5, height: 2e5 }, r = e.color ?? "rgb(4,6,10)", o = (e.cones ?? []).map(X3), i = (a) => {
     t.moveTo(a[0].x, a[0].y), t.lineTo(a[1].x, a[1].y), t.lineTo(a[2].x, a[2].y), t.closePath();
   };
   t.save(), t.beginPath(), t.rect(s.x, s.y, s.width, s.height);
@@ -18012,43 +18178,43 @@ function E8(t, e) {
     t.beginPath(), i(a), t.fillStyle = We(r, 0.35 * n), t.fill(), e.beam !== null && (t.fillStyle = We(e.beam ?? "rgb(255,236,190)", (e.beamOpacity ?? 0.08) * n), t.fill());
   t.restore();
 }
-function A8(t, e) {
+function L8(t, e) {
   const { x: n, y: s, radius: r } = e;
   if (!(r > 0)) return;
   const o = e.color ?? "rgb(245,185,66)", i = t.createRadialGradient(n, s, 0, n, s, r);
   i.addColorStop(0, We(o, e.opacity ?? 0.5)), i.addColorStop(1, We(o, 0)), t.save(), t.fillStyle = i, t.fillRect(n - r, s - r, 2 * r, 2 * r), t.restore();
 }
-function $8(t, e) {
+function F8(t, e) {
   const n = e.x ?? 0, s = e.y ?? 0, r = n + e.width / 2, o = s + e.height / 2, i = Math.hypot(e.width, e.height) / 2, a = e.color ?? "rgb(0,0,0)", l = t.createRadialGradient(r, o, i * (e.inner ?? 0.38), r, o, i * (e.outer ?? 1.05));
   l.addColorStop(0, We(a, 0)), l.addColorStop(1, We(a, e.opacity ?? 0.55)), t.save(), t.fillStyle = l, t.fillRect(n, s, e.width, e.height), t.restore();
 }
-function P8(t, e, n = 170) {
+function W8(t, e, n = 170) {
   let s = 0;
   for (const r of e) s = Math.max(s, 1 - Math.abs(t - r) / Math.max(1, n));
   return Xt(s);
 }
-function I8(t, e = 0.18) {
+function N8(t, e = 0.18) {
   const n = t / 1e3;
   return Math.sin(n * 40) * Math.sin(n * 13) > 0.3 ? e : 0;
 }
-const Rs = "#d7263d", Cp = "#f5b942", Qc = "#efe6d2", Yn = "#111111";
-function N3(t, e) {
+const Rs = "#d7263d", Wp = "#f5b942", Qc = "#efe6d2", Yn = "#111111";
+function G3(t, e) {
   const n = e.duration ?? 3e3;
   return t >= e.at && t <= e.at + n ? { opacity: Xt(Ri(oe(t, e.at, 300))) * (1 - $e(oe(t, e.at + n - 400, 400))), scale: 1 + 0.08 * Math.sin((t - e.at) / 1e3 * 7) } : { opacity: 0, scale: 1 };
 }
-function O8(t, e, n) {
-  const { opacity: s, scale: r } = N3(e, n);
+function D8(t, e, n) {
+  const { opacity: s, scale: r } = G3(e, n);
   if (s <= 0) return 0;
   const o = n.radius ?? 46, i = n.lineWidth ?? 6, { x: a, y: l } = n;
   return t.save(), t.globalAlpha *= Math.min(1, s), t.strokeStyle = n.color ?? Rs, t.lineWidth = i, t.beginPath(), t.arc(a, l, o * r, 0, Math.PI * 2), t.stroke(), t.lineWidth = i * 10 / 6, t.lineCap = "round", t.beginPath(), t.moveTo(a + o * 0.72 * r, l + o * 0.72 * r), t.lineTo(a + o * 1.35, l + o * 1.35), t.stroke(), t.restore(), s;
 }
-function C8(t, e) {
+function B8(t, e) {
   const n = e.ink ?? Yn, s = e.color ?? "#b91c1c";
   t.save(), t.translate(e.x, e.y), t.rotate((e.angle ?? 0) * Math.PI / 180);
   const r = e.scale ?? 1;
   t.scale(r, r), t.lineJoin = "round", t.strokeStyle = n, t.lineWidth = 3, t.fillStyle = s, ke(t, -34, -30, 26, 10, 3), t.fill(), t.stroke(), ke(t, -34, -24, 68, 48, 4), t.fill(), t.stroke(), t.strokeStyle = "#fca5a5", t.lineCap = "round", t.beginPath(), t.moveTo(-22, -6), t.lineTo(22, -6), t.stroke(), e.label && (t.fillStyle = e.labelColor ?? Qc, t.font = Jt(13, 800, e.font ?? Dn), t.textAlign = "center", t.textBaseline = "middle", t.fillText(e.label, 0, 9, 60)), t.restore();
 }
-function _8(t, e) {
+function z8(t, e) {
   const n = e.radius ?? 52, s = e.ink ?? Yn, { x: r, y: o } = e;
   t.save(), t.lineCap = "round", t.beginPath(), t.arc(r, o, n, 0, Math.PI * 2), t.fillStyle = e.face ?? "#f5f0e1", t.fill(), t.strokeStyle = s, t.lineWidth = n * 0.115, t.stroke(), t.lineWidth = n * 0.058, t.beginPath();
   for (let c = 0; c < 12; c++) {
@@ -18058,21 +18224,21 @@ function _8(t, e) {
   t.stroke();
   const i = (c, h, d) => {
     t.lineWidth = d, t.beginPath(), t.moveTo(r, o), t.lineTo(r + Math.sin(c) * h, o - Math.cos(c) * h), t.stroke();
-  }, { hour: a, minute: l } = D3(e.hours, e.minutes);
+  }, { hour: a, minute: l } = U3(e.hours, e.minutes);
   i(a, n * 0.5, n * 0.115), i(l, n * 0.77, n * 0.077), t.restore();
 }
-function D3(t, e) {
+function U3(t, e) {
   const n = (e % 60 + 60) % 60;
   return { hour: ((t % 12 + 12) % 12 + n / 60) / 12 * Math.PI * 2, minute: n / 60 * Math.PI * 2 };
 }
-function R8(t, e, n) {
-  const s = n.size ?? 30, r = n.color ?? Cp;
+function q8(t, e, n) {
+  const s = n.size ?? 30, r = n.color ?? Wp;
   t.save(), t.font = Jt(s, 800, n.font ?? Dn);
   const o = t.measureText(n.text).width + s * 1.66, i = s * 1.87;
   return t.globalAlpha *= $e(oe(e, n.at ?? 100, 400)), ke(t, n.x, n.y, o, i, 6), t.fillStyle = n.background ?? "#000000", t.fill(), t.strokeStyle = r, t.lineWidth = 3, t.stroke(), t.fillStyle = r, t.textAlign = "center", t.textBaseline = "middle", t.fillText(n.text, n.x + o / 2, n.y + i / 2 + s * 0.04), t.restore(), o;
 }
-function H8(t, e, n) {
-  const s = F3(e, n.at, n.duration ?? 2600, 250, 300);
+function Y8(t, e, n) {
+  const s = K3(e, n.at, n.duration ?? 2600, 250, 300);
   if (s <= 0) return 0;
   const r = n.frame ?? { width: 1920, height: 1080 }, o = n.nameSize ?? 64, i = n.roleSize ?? 30, a = n.font ?? Dn, l = n.side === "left" || n.side === "right" ? n.side : n.anchor.x < r.width * 0.57 ? "right" : "left";
   t.save();
@@ -18087,11 +18253,11 @@ function H8(t, e, n) {
   const k = n.role ? g + o * 1.1 + o * 0.22 : g + m / 2 + o * 0.35;
   return t.fillText(n.name, b + u, k), n.role && (t.font = Jt(i, 700, a), t.fillStyle = Qc, t.fillText(n.role, b + u, k + i * 1.45)), t.restore(), s;
 }
-function B3(t, e, n, s) {
+function V3(t, e, n, s) {
   const r = $e(oe(t, e - 50, 300)) * (1 - $e(oe(t, n, 250))), o = s ?? Math.min(1600, Math.max(0, n - e) * 0.5);
   return { opacity: t < e - 50 || t > n + 250 ? 0 : r, reveal: oe(t, e, o) };
 }
-function z3(t, e) {
+function J3(t, e) {
   const n = t.reduce((r, o) => r + o.split(" ").filter(Boolean).length, 0);
   let s = Math.round(Xt(e) * n);
   return t.map((r) => {
@@ -18099,8 +18265,8 @@ function z3(t, e) {
     return s -= o.length, i.join(" ");
   });
 }
-function L8(t, e, n) {
-  const { opacity: s, reveal: r } = B3(e, n.start, n.end, n.typeDuration);
+function j8(t, e, n) {
+  const { opacity: s, reveal: r } = V3(e, n.start, n.end, n.typeDuration);
   if (s <= 0 || !n.text) return 0;
   const o = n.x ?? 150, i = n.width ?? 1620, a = n.bottom ?? 1040, l = n.size ?? 42, c = n.font ?? Dn, h = n.ink ?? Yn, d = l * 1.29;
   t.save(), t.font = Jt(l, 700, c);
@@ -18111,13 +18277,13 @@ function L8(t, e, n) {
     ke(t, o, u - l * 0.72, g, l * 0.86, 4), t.fillStyle = n.tagColor ?? Rs, t.fill(), t.lineWidth = 3, t.stroke(), t.fillStyle = "#ffffff", t.textAlign = "center", t.textBaseline = "middle", t.fillText(n.speaker, o + g / 2, u - l * 0.29);
   }
   t.font = Jt(l, 700, c), t.fillStyle = h, t.textBaseline = "alphabetic";
-  const p = z3(f, r);
+  const p = J3(f, r);
   return f.forEach((g, m) => {
     const b = t.measureText(g).width;
     t.textAlign = "left", t.fillText(p[m], o + i / 2 - b / 2, u + l * 1.38 + m * d);
   }), t.restore(), s;
 }
-function F8(t, e, n) {
+function K8(t, e, n) {
   const s = n.start - 50, r = n.end + 300, o = Ri(oe(e, s, 280)) * (1 - $e(oe(e, r, 220)));
   if (!(e >= s && e <= r + 220) || o <= 0.01) return 0;
   const i = n.size ?? 40, a = n.font ?? Dn, l = n.ink ?? Yn, c = n.fill ?? "#ffffff", h = n.bounds ?? { x: 40, y: 40, width: 1840 }, d = n.tail;
@@ -18142,7 +18308,7 @@ const Kl = ["photo", "note"], Xl = {
   scribble: "a zigzag back and forth across the card (scribbled out)",
   circle: "a loose ring round the card (this one)"
 };
-function W8(t) {
+function X8(t) {
   const e = t.seed ?? 1, n = ve(e), s = /* @__PURE__ */ new Set(), r = t.cards.map((c) => {
     if (!c.id) throw new Error("caseBoard: every card needs an id");
     if (s.has(c.id)) throw new Error(`caseBoard: two cards have the id "${c.id}"`);
@@ -18205,7 +18371,7 @@ function qa(t, e) {
     height: n.height
   };
 }
-function _p(t, e) {
+function Np(t, e) {
   const n = th(t, e.on), s = n.width / 2 - 10, r = 8, o = n.height - 8, i = (a, l) => $o(t, n, { x: a, y: l });
   if (e.kind === "cross") return [[i(-s, r), i(s, o)], [i(s, r), i(-s, o)]];
   if (e.kind === "strike") return [[i(-s, o), i(s, r)]];
@@ -18218,35 +18384,35 @@ function _p(t, e) {
     return i(Math.cos(c) * (s + 30) * h, n.height / 2 + Math.sin(c) * (n.height / 2 + 26) * h);
   })];
 }
-function Rp(t, e) {
-  const n = t.map($u), s = n.reduce((o, i) => o + i, 0) || 1;
+function Dp(t, e) {
+  const n = t.map(Ru), s = n.reduce((o, i) => o + i, 0) || 1;
   let r = e * s;
   return n.map((o) => {
     const i = o > 0 ? Math.min(1, Math.max(0, r / o)) : 1;
     return r -= o, i;
   });
 }
-function q3(t, e) {
+function Z3(t, e) {
   let n = null;
   for (const s of t.marks) {
     if (e <= s.at || e >= s.at + s.duration) continue;
-    const r = _p(t, s), o = Rp(r, $e(oe(e, s.at, s.duration))), i = Math.max(0, o.findIndex((l) => l < 1)), a = Wn(r[i], o[i]);
+    const r = Np(t, s), o = Dp(r, $e(oe(e, s.at, s.duration))), i = Math.max(0, o.findIndex((l) => l < 1)), a = Wn(r[i], o[i]);
     n = a[a.length - 1];
   }
   return n;
 }
-function Y3(t, e, n, s = {}) {
+function Q3(t, e, n, s = {}) {
   const r = s.radius ?? 11;
   t.save(), t.beginPath(), t.arc(e, n, r, 0, Math.PI * 2), t.fillStyle = s.color ?? Rs, t.fill(), t.lineWidth = 3, t.strokeStyle = s.ink ?? Yn, t.stroke(), t.beginPath(), t.arc(e - r * 0.27, n - r * 0.27, r * 0.27, 0, Math.PI * 2), t.fillStyle = "#fca5a5", t.fill(), t.restore();
 }
-function j3(t, e, n, s = {}) {
+function tS(t, e, n, s = {}) {
   if (n <= 0 || e.length < 2) return null;
   const r = Wn(e, n);
   t.save(), t.strokeStyle = s.color ?? Rs, t.lineWidth = s.width ?? 16, t.lineCap = "round", t.lineJoin = "round", t.beginPath(), t.moveTo(r[0].x, r[0].y);
   for (const o of r.slice(1)) t.lineTo(o.x, o.y);
   return t.stroke(), t.restore(), r[r.length - 1];
 }
-function N8(t, e, n, s = {}) {
+function G8(t, e, n, s = {}) {
   const { x: r, y: o, width: i, height: a, ink: l } = e;
   t.save(), ke(t, r, o, i, a, 10), t.fillStyle = e.cork, t.fill(), t.save(), t.clip();
   const c = ve(e.seed + 7);
@@ -18279,18 +18445,18 @@ function N8(t, e, n, s = {}) {
       const x = Zc(t, w, p - 20), E = s.drawCard ? k + 8 : (g - x.length * 30) / 2;
       x.forEach((M, S) => t.fillText(M, 0, E + 24 + S * 30, p - 12));
     }
-    f.highlight && n >= f.highlight.at && n <= f.highlight.at + f.highlight.duration && (t.strokeStyle = Cp, t.lineWidth = 8, t.globalAlpha *= 0.6 + 0.4 * Math.sin((n - f.highlight.at) / 1e3 * 6), t.strokeRect(-p / 2 - 8, -8, p + 16, g + 16)), t.restore();
+    f.highlight && n >= f.highlight.at && n <= f.highlight.at + f.highlight.duration && (t.strokeStyle = Wp, t.lineWidth = 8, t.globalAlpha *= 0.6 + 0.4 * Math.sin((n - f.highlight.at) / 1e3 * 6), t.strokeRect(-p / 2 - 8, -8, p + 16, g + 16)), t.restore();
     const y = qa(e, f.id).pin;
-    Y3(t, y.x, y.y - 40 * (1 - Math.min(1, u)), { ink: l });
+    Q3(t, y.x, y.y - 40 * (1 - Math.min(1, u)), { ink: l });
   }
   for (const f of e.marks) {
     if (n <= f.at) continue;
-    const u = _p(e, f), p = Rp(u, $e(oe(n, f.at, f.duration)));
-    u.forEach((g, m) => j3(t, g, p[m], { color: f.color, width: f.width }));
+    const u = Np(e, f), p = Dp(u, $e(oe(n, f.at, f.duration)));
+    u.forEach((g, m) => tS(t, g, p[m], { color: f.color, width: f.width }));
   }
-  return t.restore(), q3(e, n);
+  return t.restore(), Z3(e, n);
 }
-const K3 = {
+const eS = {
   atmosphere: {
     "drawRain(ctx, time, { x, y, width, height, drops?, opacity?, color?, speed?, length?, slant?, lineWidth?, seed? })": "rain streaks falling in a box (a window, the frame), clipped to it; seeded, a pure function of time",
     "drawBlinds(ctx, { x, y, width, height, opacity?, slope?, spacing?, band?, color? })": "key light through venetian blinds: slanted bright bands",
@@ -18342,7 +18508,7 @@ function Gl(t, e, n = 1) {
   const [s, r, o] = Hi(t), i = Math.max(-1, Math.min(1, e)), a = (l) => i < 0 ? l * (1 + i) : l + (255 - l) * i;
   return Li([a(s), a(r), a(o)], n);
 }
-const X3 = $e;
+const nS = $e;
 function Te(t, e) {
   const n = Math.sin(t * 12.9898 + e * 78.233) * 43758.5453;
   return n - Math.floor(n);
@@ -18356,14 +18522,14 @@ const er = {
   sunset: ["#fb7185", "#f59e0b"],
   ocean: ["#0ea5e9", "#0b2e6b"]
 };
-function D8(t, e) {
+function U8(t, e) {
   const n = e.sky ? er[e.sky] : void 0;
   if (e.sky && !n)
     throw new Error(`drawSkyGradient: unknown sky "${e.sky}" (one of ${Object.keys(er).join(", ")})`);
   const s = e.top ?? n?.[0] ?? er.space[0], r = e.bottom ?? n?.[1] ?? er.space[1], o = t.createLinearGradient(0, 0, 0, e.height);
   o.addColorStop(0, s), o.addColorStop(1, r), t.save(), t.fillStyle = o, t.fillRect(0, 0, e.width, e.height), t.restore();
 }
-function B8(t, e, n) {
+function V8(t, e, n) {
   const { width: s, height: r } = n, o = Math.max(0, Math.round(n.count ?? 70));
   if (o === 0 || s <= 0 || r <= 0) return;
   const [i, a, l] = Hi(n.color ?? "#ffffff"), c = n.opacity ?? 0.7, h = n.size ?? 3, d = n.drift ?? { x: 0, y: -14 }, f = n.offset ?? { x: 0, y: 0 }, u = n.seed ?? 1, p = e / 1e3;
@@ -18374,7 +18540,7 @@ function B8(t, e, n) {
   }
   t.restore();
 }
-function z8(t, e, n) {
+function J8(t, e, n) {
   const { width: s, height: r } = n, o = Math.max(0, Math.round(n.count ?? 7));
   if (o === 0 || s <= 0 || r <= 0) return;
   const [i, a, l] = Hi(n.color ?? "#ffffff"), c = n.opacity ?? 0.1, h = n.minRadius ?? 60, d = Math.max(h, n.maxRadius ?? 190), f = n.drift ?? 8, u = n.offset ?? { x: 0, y: 0 }, p = n.seed ?? 3, g = e / 1e3;
@@ -18386,22 +18552,22 @@ function z8(t, e, n) {
   t.restore();
 }
 const Ul = (t, e) => (t % e + e) % e;
-function q8(t, e, n = 1) {
+function Z8(t, e, n = 1) {
   return Xt(0.5 + 0.5 * Math.sin(t / 1e3 * (1.1 + 2.3 * Te(e, n + 2)) + e));
 }
-function Y8(t, e) {
+function Q8(t, e) {
   const { x: n, y: s, radius: r, color: o } = e;
   if (!(r > 0.3)) return;
   const i = e.light ?? { x: -0.35, y: -0.45 }, a = Xt(e.shadow ?? 0.28), l = Xt(e.opacity ?? 1);
   t.save(), t.beginPath(), t.arc(n, s, r, 0, Math.PI * 2), t.fillStyle = Gl(o, 0, l), t.fill(), a > 0 && (t.clip(), t.beginPath(), t.rect(n - 2 * r, s - 2 * r, 4 * r, 4 * r), t.arc(n + i.x * r * 0.45, s + i.y * r * 0.45, r * 1.02, 0, Math.PI * 2, !0), t.fillStyle = Gl(o, -0.35, l * a / 0.28), t.fill("evenodd")), t.restore(), (e.highlight ?? !0) && r > 4 && (t.save(), t.translate(n + i.x * r * 0.5, s + i.y * r * 0.5), t.scale(1, 0.7), t.beginPath(), t.arc(0, 0, r * 0.22, 0, Math.PI * 2), t.fillStyle = `rgba(255,255,255,${0.55 * l})`, t.fill(), t.restore());
 }
-function G3(t) {
+function sS(t) {
   const { x: e, y: n, size: s } = t, r = s * Math.sqrt(3) / 2 * 0.6, o = s / 2 * 0.6, i = n - s * 0.55, a = [[e, i - o], [e + r, i], [e, i + o], [e - r, i]], l = s * 1.1, c = [a[3], a[2], [a[2][0], a[2][1] + l], [a[3][0], a[3][1] + l]], h = [a[2], a[1], [a[1][0], a[1][1] + l], [a[2][0], a[2][1] + l]];
   return { top: a, left: c, right: h };
 }
-function j8(t, e) {
+function tA(t, e) {
   if (!(e.size > 0)) return;
-  const n = Xt(e.opacity ?? 1), s = G3(e);
+  const n = Xt(e.opacity ?? 1), s = sS(e);
   t.save();
   for (const [o, i] of [[s.left, -0.12], [s.right, -0.3], [s.top, 0]])
     t.beginPath(), o.forEach(([a, l], c) => c === 0 ? t.moveTo(a, l) : t.lineTo(a, l)), t.closePath(), t.fillStyle = Gl(e.color, i, n), t.fill();
@@ -18412,7 +18578,7 @@ function j8(t, e) {
   }
   t.restore();
 }
-function K8(t, e, n) {
+function eA(t, e, n) {
   const s = Math.max(0, Math.round(n.dots ?? 420));
   if (s === 0 || !(n.radius > 0)) return;
   const [r, o, i] = Hi(n.color ?? "#38bdf8"), a = n.opacity ?? 0.55, l = n.dot ?? 2.6, c = n.squash ?? 1, h = n.seed ?? 7, d = e / 1e3;
@@ -18425,30 +18591,30 @@ function K8(t, e, n) {
   }
   t.restore();
 }
-function X8(t, e) {
-  if (Hp(e, "zoomAt"), e.some((s) => !(s.value > 0))) throw new Error("zoomAt: zoom values must be > 0");
+function nA(t, e) {
+  if (Bp(e, "zoomAt"), e.some((s) => !(s.value > 0))) throw new Error("zoomAt: zoom values must be > 0");
   if (t <= e[0].time) return e[0].value;
   if (t >= e[e.length - 1].time) return e[e.length - 1].value;
   const n = e.map((s) => ({ time: s.time, value: Math.log(s.value) }));
-  return Math.exp(U3(t, n));
+  return Math.exp(rS(t, n));
 }
-function U3(t, e) {
-  if (Hp(e, "depthAt"), t <= e[0].time) return e[0].value;
+function rS(t, e) {
+  if (Bp(e, "depthAt"), t <= e[0].time) return e[0].value;
   for (let n = 1; n < e.length; n++) {
     const s = e[n - 1], r = e[n];
     if (t <= r.time) {
-      const o = r.time > s.time ? X3((t - s.time) / (r.time - s.time)) : 1;
+      const o = r.time > s.time ? nS((t - s.time) / (r.time - s.time)) : 1;
       return s.value + (r.value - s.value) * o;
     }
   }
   return e[e.length - 1].value;
 }
-function Hp(t, e) {
+function Bp(t, e) {
   if (t.length === 0) throw new Error(`${e}: give at least one key`);
   for (let n = 1; n < t.length; n++)
     if (t[n].time < t[n - 1].time) throw new Error(`${e}: keys must be in time order (key ${n} is earlier than key ${n - 1})`);
 }
-function V3(t) {
+function oS(t) {
   const e = t.factor ?? 14;
   if (!(e > 1)) throw new Error("drawZoomLevels: factor must be > 1");
   const n = t.portalRadius ?? 520, s = Math.hypot(t.width, t.height) / 2, r = [];
@@ -18460,12 +18626,12 @@ function V3(t) {
   const o = r.findIndex((a) => a.level > 0 && a.portal > s), i = r.reduce((a, l, c) => l.level > 0 && l.portal > s ? c : a, o);
   return i >= 0 ? r.slice(i) : r;
 }
-function G8(t, e, n) {
-  const s = n.center ?? { x: n.width / 2, y: n.height / 2 }, r = V3({ ...n, levelCount: n.levels.length });
+function sA(t, e, n) {
+  const s = n.center ?? { x: n.width / 2, y: n.height / 2 }, r = oS({ ...n, levelCount: n.levels.length });
   for (const { level: o, scale: i, portal: a } of r)
-    t.save(), Number.isFinite(a) && a < Math.hypot(n.width, n.height) && (t.beginPath(), t.arc(s.x, s.y, a, 0, Math.PI * 2), t.clip()), t.translate(s.x, s.y), t.scale(i, i), t.translate(-s.x, -s.y), n.levels[o](t, e), t.restore(), Number.isFinite(a) && n.rim !== null && J3(t, s.x, s.y, a, n.rim ?? "#ffffff", n.rimWidth ?? 5);
+    t.save(), Number.isFinite(a) && a < Math.hypot(n.width, n.height) && (t.beginPath(), t.arc(s.x, s.y, a, 0, Math.PI * 2), t.clip()), t.translate(s.x, s.y), t.scale(i, i), t.translate(-s.x, -s.y), n.levels[o](t, e), t.restore(), Number.isFinite(a) && n.rim !== null && iS(t, s.x, s.y, a, n.rim ?? "#ffffff", n.rimWidth ?? 5);
 }
-function J3(t, e, n, s, r = "#ffffff", o = 5) {
+function iS(t, e, n, s, r = "#ffffff", o = 5) {
   if (s > 2) {
     t.save();
     for (const [i, a] of [[3.2, 0.12], [2, 0.22], [1, 0.95]])
@@ -18473,18 +18639,18 @@ function J3(t, e, n, s, r = "#ffffff", o = 5) {
     t.restore();
   }
 }
-function U8(t, e, n = 0.35) {
+function rA(t, e, n = 0.35) {
   return Xt(1 - Math.abs(t - (e + n)) * 1.5);
 }
-function Z3(t, e = 2) {
+function aS(t, e = 2) {
   if (!(e >= 1)) throw new Error("captionChunks: wordsPerChunk must be at least 1");
   const n = t.split(/\s+/).filter(Boolean), s = [];
   for (let r = 0; r < n.length; r += e) s.push(n.slice(r, r + e).join(" "));
   return s;
 }
-function Q3(t, e, n = 2, s = 150) {
+function lS(t, e, n = 2, s = 150) {
   if (e < t.start || e > t.end + s) return null;
-  const r = Z3(t.text, n);
+  const r = aS(t.text, n);
   if (r.length === 0) return null;
   const o = r.map((h) => [...h].length + 2), i = o.reduce((h, d) => h + d, 0), a = Math.max(1, t.end - t.start), l = Xt((e - t.start) / a) * i;
   let c = 0;
@@ -18492,15 +18658,15 @@ function Q3(t, e, n = 2, s = 150) {
     if (c += o[h], l <= c) return r[h];
   return r[r.length - 1];
 }
-function V8(t, e, n) {
+function oA(t, e, n) {
   const s = n.lines.find((a) => e >= a.start && e <= a.end + 150);
   if (!s) return null;
-  const r = Q3(s, e, n.wordsPerChunk ?? 2);
+  const r = lS(s, e, n.wordsPerChunk ?? 2);
   if (!r) return null;
   const o = n.lowercase === !1 ? r : r.toLocaleLowerCase(), i = n.size ?? 48;
   return t.save(), t.font = `bold ${i}px ${n.font ?? "sans-serif"}`, t.textAlign = "center", t.textBaseline = "alphabetic", n.shadow !== null && (t.fillStyle = n.shadow ?? "rgba(5,5,20,0.9)", t.fillText(o, n.x + i * 0.06, n.y + i * 0.08)), t.fillStyle = n.color ?? "#ffffff", t.fillText(o, n.x, n.y), t.restore(), o;
 }
-function J8(t, e, n) {
+function iA(t, e, n) {
   const s = n.at === void 0 ? 1 : Ri((e - n.at) / (n.pop ?? 300));
   if (!(s > 0)) return 0;
   const r = n.size ?? 34;
@@ -18508,10 +18674,10 @@ function J8(t, e, n) {
   const o = t.measureText(n.text).width + r * 0.9, i = r * 1.45;
   return t.translate(n.x, n.y), t.scale(s, s), t.fillStyle = n.fill ?? "#fde047", ke(t, -o / 2, -i / 2, o, i, r * 0.3), t.fill(), t.fillStyle = n.color ?? "#0f0f1e", t.textAlign = "center", t.textBaseline = "middle", t.fillText(n.text, 0, r * 0.04), t.restore(), o;
 }
-function Z8(t, e) {
+function aA(t, e) {
   t.save(), t.font = `600 ${e.size ?? 26}px ${e.font ?? "sans-serif"}`, t.textAlign = "right", t.fillStyle = e.color ?? "#ffffff", t.fillText(e.text, e.x, e.y), t.restore();
 }
-const tS = {
+const cS = {
   depth: {
     "drawSkyGradient(ctx, { width, height, sky?, top?, bottom? })": "a flat saturated gradient sky filling the frame (one per scene)",
     "drawDust(ctx, time, { width, height, count?, color?, opacity?, size?, drift?, offset?, seed? })": "twinkling specks in three parallax depths, wrapping round the frame (offset = camera shift)",
@@ -18541,7 +18707,7 @@ const tS = {
   },
   skies: Object.keys(er),
   sounds: "from tinyfly/headless: soundWhoosh, soundPop, soundThud, soundShimmer, soundTick, soundClick, soundPad (Float32Array samples for mixAudio / renderMix layers)"
-}, pt = ["rect", "circle", "text", "line", "path", "image", "custom"], eS = ["rect", "circle", "line", "path"], eh = {
+}, pt = ["rect", "circle", "text", "line", "path", "image", "custom"], hS = ["rect", "circle", "line", "path"], eh = {
   x: { description: "Moves it right by this much from where it was placed (an offset; the target’s own x is its place)", unit: "px", types: pt },
   y: { description: "Moves it down by this much from where it was placed (an offset)", unit: "px", types: pt },
   opacity: { description: "How opaque it is", unit: "0..1", min: 0, max: 1, types: pt },
@@ -18573,7 +18739,7 @@ const tS = {
   shadowBlur: { description: "Drop shadow softness", unit: "px", min: 0, types: pt },
   shadowColor: { description: "Drop shadow colour", kind: "color", types: pt },
   shine: { description: "A highlight sweeping across the fill", unit: "0..1 (progress)", min: 0, max: 1, types: pt },
-  drawOn: { description: "How much of the outline is drawn, for drawing a shape on; the fill appears when it is complete", unit: "0..1", min: 0, max: 1, types: eS },
+  drawOn: { description: "How much of the outline is drawn, for drawing a shape on; the fill appears when it is complete", unit: "0..1", min: 0, max: 1, types: hS },
   width: { description: "Box width", unit: "px", min: 0, types: ["rect", "image"] },
   height: { description: "Box height", unit: "px", min: 0, types: ["rect", "image"] },
   borderRadius: { description: "Rounded corners", unit: "px", min: 0, types: ["rect", "image"] },
@@ -18586,7 +18752,7 @@ const tS = {
   fontWeight: { description: "Font weight", unit: "100..900", min: 100, max: 900, types: ["text"] },
   motionPath: { description: "Moves it along an SVG path (a motion-path track writes motionPathX/Y and, aligned, rotate)", kind: "string", types: pt },
   quaternion: { description: 'A rotation as [x, y, z, w] (a track with interpolation: "slerp")', kind: "list", types: pt }
-}, Vl = { fillStyle: "fill", strokeStyle: "stroke", lineWidth: "strokeWidth", rotateZ: "rotate", motionPathX: "x", motionPathY: "y", motionPathRotate: "rotate" }, nS = {
+}, Vl = { fillStyle: "fill", strokeStyle: "stroke", lineWidth: "strokeWidth", rotateZ: "rotate", motionPathX: "x", motionPathY: "y", motionPathRotate: "rotate" }, dS = {
   rotation: "rotate",
   angle: "rotate",
   alpha: "opacity",
@@ -18603,7 +18769,7 @@ const tS = {
   path: "d",
   content: "text"
 };
-function sS(t) {
+function fS(t) {
   const e = t, n = Object.entries(eh).filter(([, r]) => r.types.includes(t.type)).map(([r, { types: o, ...i }]) => ({ name: r, ...i, ...e[r] !== void 0 && typeof e[r] != "object" ? { value: e[r] } : {} }));
   if (t.type !== "custom") return { type: t.type, properties: n };
   const s = t.about;
@@ -18611,11 +18777,11 @@ function sS(t) {
     n.push({ name: r, description: s?.props?.[r]?.description ?? "", ...s?.props?.[r], value: o });
   return { type: "custom", ...s ? { kind: s.kind, summary: s.summary } : {}, properties: n, ...s?.actions ? { actions: s.actions } : {} };
 }
-function rS(t) {
-  const e = sS(t).properties.map((n) => n.name);
+function uS(t) {
+  const e = fS(t).properties.map((n) => n.name);
   return [...e, ...Object.keys(Vl).filter((n) => e.includes(Vl[n]))];
 }
-function Q8(t, e) {
+function lA(t, e) {
   const n = [], s = Object.keys(e);
   for (const r of t) {
     const o = (f) => n.push({ level: "error", track: r.id, message: f }), i = e[r.target];
@@ -18623,9 +18789,9 @@ function Q8(t, e) {
       o(dt("target", r.target, s));
       continue;
     }
-    const a = rS(i), l = i.type === "custom" && i.acceptsProp?.(r.property);
+    const a = uS(i), l = i.type === "custom" && i.acceptsProp?.(r.property);
     if (!a.includes(r.property) && !l) {
-      o(`${r.target}: ${dt("property", r.property, a, nS[r.property])}`);
+      o(`${r.target}: ${dt("property", r.property, a, dS[r.property])}`);
       continue;
     }
     const c = r.keyframes ?? [];
@@ -18650,7 +18816,7 @@ function Jl(t, e, n) {
   const s = (-n - t[2]) / (e[2] - t[2]);
   return [t[0] + (e[0] - t[0]) * s, t[1] + (e[1] - t[1]) * s, -n];
 }
-function sf(t, e) {
+function hf(t, e) {
   if (t.every((s) => xs(s, e))) return t;
   const n = [];
   return t.forEach((s, r) => {
@@ -18658,7 +18824,7 @@ function sf(t, e) {
     i !== a && n.push(Jl(o, s, e)), i && n.push(s);
   }), n.length >= 3 ? n : [];
 }
-function oS(t, e) {
+function gS(t, e) {
   if (t.every((r) => xs(r, e))) return [t];
   const n = [];
   let s = [];
@@ -18671,17 +18837,17 @@ function oS(t, e) {
     i && s.push(r);
   }), s.length > 0 && n.push(s), n.filter((r) => r.length >= 2);
 }
-function rf(t, e, n) {
+function df(t, e, n) {
   const s = e - t;
   if (!(s >= n * 1.5)) return [t, e];
   const r = Math.round(s / n);
   return Array.from({ length: r + 1 }, (o, i) => t + s * i / r);
 }
-function iS(t, e, n) {
+function pS(t, e, n) {
   const s = (r, o) => Math.max(0, Math.min(r.length - 2, r.findIndex((i, a) => a > 0 && o <= i) - 1));
   return [s(t, n[0]), s(e, n[2])];
 }
-function aS(t, e) {
+function mS(t, e) {
   const n = (s) => {
     const r = [e[0] * s[0] + e[4] * s[1] + e[8] * s[2], e[1] * s[0] + e[5] * s[1] + e[9] * s[2], e[2] * s[0] + e[6] * s[1] + e[10] * s[2]], o = Math.hypot(...r) || 1;
     return [r[0] / o, r[1] / o, r[2] / o];
@@ -18701,7 +18867,7 @@ function fo(t, e, n, s) {
     r(i) && o.push(i);
   }), o.length >= 3 ? o : [];
 }
-function lS(t, e, n) {
+function yS(t, e, n) {
   const s = t.faces.map((i) => ({ points: i.corners.map((a) => t.vertices[a]), normal: i.normal })), r = [], o = { x: e.slice(1, -1), z: n.slice(1, -1) };
   for (let i = 0; i + 1 < e.length; i++)
     for (let a = 0; a + 1 < n.length; a++) {
@@ -18718,71 +18884,71 @@ function lS(t, e, n) {
     }
   return r;
 }
-const cS = /* @__PURE__ */ new WeakMap(), hS = /* @__PURE__ */ new WeakMap(), dS = 48, Lp = (t) => t.map((e) => Math.round(e * 1e5)).join(",");
-function Fp(t, e, n, s) {
+const bS = /* @__PURE__ */ new WeakMap(), wS = /* @__PURE__ */ new WeakMap(), kS = 48, zp = (t) => t.map((e) => Math.round(e * 1e5)).join(",");
+function qp(t, e, n, s) {
   let r = t.get(e);
   r || t.set(e, r = /* @__PURE__ */ new Map());
   let o = r.get(n);
-  return o === void 0 && (r.size >= dS && r.clear(), r.set(n, o = s())), o;
+  return o === void 0 && (r.size >= kS && r.clear(), r.set(n, o = s())), o;
 }
 function nh(t, e) {
-  const n = Lp(e);
-  return Fp(cS, t, n, () => {
-    const s = aS(t, e), r = [1 / 0, 1 / 0, 1 / 0], o = [-1 / 0, -1 / 0, -1 / 0];
+  const n = zp(e);
+  return qp(bS, t, n, () => {
+    const s = mS(t, e), r = [1 / 0, 1 / 0, 1 / 0], o = [-1 / 0, -1 / 0, -1 / 0];
     for (const i of s.vertices) for (const a of [0, 1, 2])
       r[a] = Math.min(r[a], i[a]), o[a] = Math.max(o[a], i[a]);
     return { key: n, inSpace: s, low: r, high: o };
   });
 }
-function fS(t, e) {
+function vS(t, e) {
   const n = t.map((h) => ({ ...h, ...nh(h.mesh, h.local) })), s = [1 / 0, 1 / 0, 1 / 0], r = [-1 / 0, -1 / 0, -1 / 0];
   for (const h of n) for (const d of [0, 1, 2])
     s[d] = Math.min(s[d], h.low[d]), r[d] = Math.max(r[d], h.high[d]);
-  const o = rf(s[0], r[0], e), i = rf(s[2], r[2], e), a = `${o.join(",")}|${i.join(",")}`, l = n.flatMap((h) => {
+  const o = df(s[0], r[0], e), i = df(s[2], r[2], e), a = `${o.join(",")}|${i.join(",")}`, l = n.flatMap((h) => {
     if (h.high[0] - h.low[0] <= e * 2.5 && h.high[2] - h.low[2] <= e * 2.5 || h.whole || h.mesh.joined || (h.mesh.marks?.length ?? 0) > 0) {
       const f = [(h.low[0] + h.high[0]) / 2, (h.low[1] + h.high[1]) / 2, (h.low[2] + h.high[2]) / 2];
-      return [{ part: h.part, mesh: h.mesh, cut: !1, cell: iS(o, i, f) }];
+      return [{ part: h.part, mesh: h.mesh, cut: !1, cell: pS(o, i, f) }];
     }
-    return Fp(hS, h.inSpace, a, () => lS(h.inSpace, o, i)).map((f) => ({ part: h.part, mesh: f.mesh, cut: !0, cell: f.cell }));
+    return qp(wS, h.inSpace, a, () => yS(h.inSpace, o, i)).map((f) => ({ part: h.part, mesh: f.mesh, cut: !0, cell: f.cell }));
   }), c = (s[1] + r[1]) / 2;
   return { pieces: l, middle: ([h, d]) => [(o[h] + o[h + 1]) / 2, c, (i[d] + i[d + 1]) / 2] };
 }
-const of = 4e-3, Ya = 0.05, af = /* @__PURE__ */ new WeakMap();
-function uS(t) {
-  let e = af.get(t);
+const ff = 4e-3, Ya = 0.05, uf = /* @__PURE__ */ new WeakMap();
+function MS(t) {
+  let e = uf.get(t);
   return e === void 0 && (e = !t.joined && !t.walls && t.faces.length >= 4 && t.faces.every((n) => {
     const s = t.vertices[n.corners[0]];
     return t.vertices.every((r) => n.normal[0] * (r[0] - s[0]) + n.normal[1] * (r[1] - s[1]) + n.normal[2] * (r[2] - s[2]) <= 1e-6);
-  }), af.set(t, e)), e;
+  }), uf.set(t, e)), e;
 }
-const lf = /* @__PURE__ */ new WeakMap();
-function Wp(t) {
-  return t.filter(({ mesh: e }) => uS(e)).map(({ part: e, key: n, inSpace: s, low: r, high: o }) => {
-    let i = lf.get(s);
+const gf = /* @__PURE__ */ new WeakMap();
+function Yp(t) {
+  return t.filter(({ mesh: e }) => MS(e)).map(({ part: e, key: n, inSpace: s, low: r, high: o }) => {
+    let i = gf.get(s);
     return i || (i = s.faces.map((a) => {
       const l = s.vertices[a.corners[0]];
       return { normal: a.normal, offset: a.normal[0] * l[0] + a.normal[1] * l[1] + a.normal[2] * l[2] };
-    }), lf.set(s, i)), { part: e, key: n, planes: i, low: r, high: o };
+    }), gf.set(s, i)), { part: e, key: n, planes: i, low: r, high: o };
   });
 }
-function gS(t, e, n, s) {
+function xS(t, e, n, s) {
   const r = e.reduce((o, i) => [o[0] + i[0] / e.length, o[1] + i[1] / e.length, o[2] + i[2] / e.length], [0, 0, 0]);
   for (const o of s) {
     if (o.part === t || [0, 1, 2].some((a) => r[a] < o.low[a] - Ya || r[a] > o.high[a] + Ya)) continue;
     if (o.planes.every((a) => {
       const l = a.normal[0] * n[0] + a.normal[1] * n[1] + a.normal[2] * n[2], c = e.map((d) => a.normal[0] * d[0] + a.normal[1] * d[1] + a.normal[2] * d[2] - a.offset);
-      if (c.every((d) => Math.abs(d) <= of)) return l < -0.9;
-      const h = Math.abs(l) < 0.5 ? Ya : of;
+      if (c.every((d) => Math.abs(d) <= ff)) return l < -0.9;
+      const h = Math.abs(l) < 0.5 ? Ya : ff;
       return c.every((d) => d <= h);
     })) return !0;
   }
   return !1;
 }
-const cf = /* @__PURE__ */ new WeakMap();
-function Np(t, e, n, s, r) {
+const pf = /* @__PURE__ */ new WeakMap();
+function jp(t, e, n, s, r) {
   const o = `${s}|${r.map((l) => l.key).join(";")}`;
-  let i = cf.get(e);
-  i || cf.set(e, i = /* @__PURE__ */ new Map());
+  let i = pf.get(e);
+  i || pf.set(e, i = /* @__PURE__ */ new Map());
   let a = i.get(o);
   if (!a) {
     i.size >= 48 && i.clear();
@@ -18790,7 +18956,7 @@ function Np(t, e, n, s, r) {
       const d = [n[0] * h[0] + n[4] * h[1] + n[8] * h[2], n[1] * h[0] + n[5] * h[1] + n[9] * h[2], n[2] * h[0] + n[6] * h[1] + n[10] * h[2]], f = Math.hypot(...d) || 1;
       return [d[0] / f, d[1] / f, d[2] / f];
     }, c = e.vertices.map((h) => he(n, h));
-    a = e.faces.map((h) => gS(t, h.corners.map((d) => c[d]), l(h.normal), r)), i.set(o, a);
+    a = e.faces.map((h) => xS(t, h.corners.map((d) => c[d]), l(h.normal), r)), i.set(o, a);
   }
   return a;
 }
@@ -18804,15 +18970,15 @@ const Wr = {
   lean: { description: "The top sheared forward (+) or back (−): speed and drag", unit: "shear" },
   size: { description: "Its size, about the ground: 1 as built, 0 gone (pop it in or out)", unit: "factor", default: 1, min: 0 }
 }, Zl = Math.PI / 180;
-function pS(t, e, n) {
+function SS(t, e, n) {
   return {
-    toView: (s) => ig(ee(s, t * 90 * Zl), -e * Zl),
+    toView: (s) => fg(ee(s, t * 90 * Zl), -e * Zl),
     toScreen: (s) => ({ x: s[0] * n, y: -s[1] * n })
   };
 }
-const hf = /* @__PURE__ */ new WeakMap(), ai = (t) => Po(t), Po = (t) => {
-  let e = hf.get(t);
-  return e || hf.set(t, e = wM(t)), e;
+const mf = /* @__PURE__ */ new WeakMap(), ai = (t) => Po(t), Po = (t) => {
+  let e = mf.get(t);
+  return e || mf.set(t, e = $M(t)), e;
 };
 function Ct(t, e, n) {
   return e[n] ?? t.controls[n]?.default ?? Wr[n]?.default ?? 0;
@@ -18855,13 +19021,13 @@ function sh(t, e) {
 const ja = (() => {
   const t = [-0.45, 0.75, 0.5], e = Math.hypot(...t);
   return [t[0] / e, t[1] / e, t[2] / e];
-})(), mS = Math.cos(35 * Zl);
-function Dp(t, e, n, s, r = {}) {
-  const o = t.derive ? { ...e, ...t.derive(e) } : e, i = sh(t, o), a = n.toView([0, 0, 0]), l = (C) => (L) => [C[0] * L[0] + C[4] * L[1] + C[8] * L[2], C[1] * L[0] + C[5] * L[1] + C[9] * L[2], C[2] * L[0] + C[6] * L[1] + C[10] * L[2]], c = Tr(t, o), h = r.slice === void 0 ? null : uc(c), d = h ? t.parts.map((C) => ({ part: C, mesh: Po(C.shape), local: Lt(h, i.get(C.id)), whole: C.shape.type === "tube" })) : void 0, f = d ? fS(d, r.slice) : void 0, u = d ? Wp(d.map((C) => ({ part: C.part.id, mesh: C.mesh, ...nh(C.mesh, C.local) }))) : void 0, p = (C, L, Y, J) => {
-    const tt = (Q) => n.toView(he(Y, Q)), V = L.vertices.map(tt), H = V.map((Q) => n.toScreen(Q)), z = r.perspective ? r.near : void 0, K = (Q) => Q.map((ot) => n.toScreen(ot)), _ = (Q) => z === void 0 ? Q : sf(Q, z), X = (Q) => z === void 0 ? [Q] : oS(Q, z), nt = l(Y), $ = L.faces.map((Q) => {
+})(), TS = Math.cos(35 * Zl);
+function Kp(t, e, n, s, r = {}) {
+  const o = t.derive ? { ...e, ...t.derive(e) } : e, i = sh(t, o), a = n.toView([0, 0, 0]), l = (C) => (L) => [C[0] * L[0] + C[4] * L[1] + C[8] * L[2], C[1] * L[0] + C[5] * L[1] + C[9] * L[2], C[2] * L[0] + C[6] * L[1] + C[10] * L[2]], c = Tr(t, o), h = r.slice === void 0 ? null : uc(c), d = h ? t.parts.map((C) => ({ part: C, mesh: Po(C.shape), local: Lt(h, i.get(C.id)), whole: C.shape.type === "tube" })) : void 0, f = d ? vS(d, r.slice) : void 0, u = d ? Yp(d.map((C) => ({ part: C.part.id, mesh: C.mesh, ...nh(C.mesh, C.local) }))) : void 0, p = (C, L, Y, J) => {
+    const tt = (Q) => n.toView(he(Y, Q)), V = L.vertices.map(tt), H = V.map((Q) => n.toScreen(Q)), z = r.perspective ? r.near : void 0, K = (Q) => Q.map((ot) => n.toScreen(ot)), _ = (Q) => z === void 0 ? Q : hf(Q, z), X = (Q) => z === void 0 ? [Q] : gS(Q, z), nt = l(Y), $ = L.faces.map((Q) => {
       const ot = n.toView(nt(Q.normal)), ct = [ot[0] - a[0], ot[1] - a[1], ot[2] - a[2]], ft = Math.hypot(...ct) || 1;
       return [ct[0] / ft, ct[1] / ft, ct[2] / ft];
-    }), R = u && J ? Np(C.id, L, J, Lp(J), u) : void 0, q = (Q) => R?.[Q] ?? !1, G = $.map((Q, ot) => {
+    }), R = u && J ? jp(C.id, L, J, zp(J), u) : void 0, q = (Q) => R?.[Q] ?? !1, G = $.map((Q, ot) => {
       if (q(ot)) return !1;
       if (!r.perspective) return Q[2] > 1e-6;
       const ft = L.faces[ot].corners.reduce((yt, bt) => [yt[0] + V[bt][0], yt[1] + V[bt][1], yt[2] + V[bt][2]], [0, 0, 0]);
@@ -18877,26 +19043,26 @@ function Dp(t, e, n, s, r = {}) {
     if (r.light) {
       const Q = l(Y);
       for (const { i: ot, solved: ct } of W) {
-        const ft = L.faces[ot].corners, yt = ft.reduce((Ni, hm) => {
-          const Di = he(Y, L.vertices[hm]);
+        const ft = L.faces[ot].corners, yt = ft.reduce((Ni, mm) => {
+          const Di = he(Y, L.vertices[mm]);
           return [Ni[0] + Di[0] / ft.length, Ni[1] + Di[1] / ft.length, Ni[2] + Di[2] / ft.length];
         }, [0, 0, 0]), bt = Q(L.faces[ot].normal), ue = Math.hypot(...bt) || 1, Hs = r.light(yt, [bt[0] / ue, bt[1] / ue, bt[2] / ue]);
         ct.light = Hs.light, ct.fog = Hs.fog;
       }
     }
-    const B = W.map((Q) => Q.solved), U = yS(L), F = [], D = [];
+    const B = W.map((Q) => Q.solved), U = ES(L), F = [], D = [];
     for (const [Q, ot] of U) {
       const ct = ot.filter((yt) => G[yt]).length;
       if (ct === 0) continue;
-      const ft = ot.length === 2 && ct === 2 && L.creases !== !1 && $[ot[0]][0] * $[ot[1]][0] + $[ot[0]][1] * $[ot[1]][1] + $[ot[0]][2] * $[ot[1]][2] < mS;
-      ot.length === 1 && (L.joined || kS(L, Q)) || (ot.length === 1 || ct === 1 || ft) && (F.push(Q.split("-").map(Number)), D.push(ot.filter((yt) => G[yt]).reduce((yt, bt) => N(bt) > N(yt) ? bt : yt)));
+      const ft = ot.length === 2 && ct === 2 && L.creases !== !1 && $[ot[0]][0] * $[ot[1]][0] + $[ot[0]][1] * $[ot[1]][1] + $[ot[0]][2] * $[ot[1]][2] < TS;
+      ot.length === 1 && (L.joined || PS(L, Q)) || (ot.length === 1 || ct === 1 || ft) && (F.push(Q.split("-").map(Number)), D.push(ot.filter((yt) => G[yt]).reduce((yt, bt) => N(bt) > N(yt) ? bt : yt)));
     }
-    const Z = (Q) => L.faces.findIndex((ot) => ot.corners.length > 4 && Math.sign(MS(L.vertices[Q], ot.normal)) > 0), O = (L.marks ?? []).filter(([Q]) => Z(Q) < 0 || G[Z(Q)]), j = ([Q, ot]) => z === void 0 ? [[H[Q], H[ot]]] : X([V[Q], V[ot]]).map(K), et = O.flatMap(j), it = (Q) => z === void 0 ? [Q.map((ot) => H[ot])] : X(Q.map((ot) => V[ot])).map(K);
+    const Z = (Q) => L.faces.findIndex((ot) => ot.corners.length > 4 && Math.sign(OS(L.vertices[Q], ot.normal)) > 0), O = (L.marks ?? []).filter(([Q]) => Z(Q) < 0 || G[Z(Q)]), j = ([Q, ot]) => z === void 0 ? [[H[Q], H[ot]]] : X([V[Q], V[ot]]).map(K), et = O.flatMap(j), it = (Q) => z === void 0 ? [Q.map((ot) => H[ot])] : X(Q.map((ot) => V[ot])).map(K);
     if (r.slice !== void 0) {
       const Q = /* @__PURE__ */ new Map();
       F.forEach((ot, ct) => Q.set(D[ct], [...Q.get(D[ct]) ?? [], ot]));
       for (const { i: ot, solved: ct } of W) {
-        ct.edges = ff(Q.get(ot) ?? []).flatMap(it);
+        ct.edges = bf(Q.get(ot) ?? []).flatMap(it);
         const ft = L.faces[ot].corners;
         ct.center = ft.reduce((bt, ue) => [bt[0] + V[ue][0] / ft.length, bt[1] + V[ue][1] / ft.length, bt[2] + V[ue][2] / ft.length], [0, 0, 0]), ct.normal = $[ot];
         const yt = W[W.length - 1].i;
@@ -18908,11 +19074,11 @@ function Dp(t, e, n, s, r = {}) {
       part: C,
       depth: V.reduce((Q, ot) => Q + ot[2], 0) / Math.max(1, V.length),
       faces: B,
-      edges: ff(F).flatMap(it),
+      edges: bf(F).flatMap(it),
       marks: et,
       glow: rt,
       opacity: st,
-      ...C.shape.type === "tube" ? { spine: vS(X(C.shape.points.map(tt)).map(K)) } : {},
+      ...C.shape.type === "tube" ? { spine: IS(X(C.shape.points.map(tt)).map(K)) } : {},
       ...L.walls ? { cut: !0 } : {}
     };
   }, g = new Map(d?.map((C) => [C.part.id, C.local])), b = (f ? f.pieces.map((C) => ({
@@ -18946,14 +19112,14 @@ function Dp(t, e, n, s, r = {}) {
     const Y = Math.PI * 2 * L / 24;
     return n.toView([Math.cos(Y) * E * 0.55 * v, 0, Math.sin(Y) * M * 0.55 * v]);
   }), A = r.perspective ? r.near : void 0, P = {
-    points: (A === void 0 ? T : sf(T, A)).map((C) => n.toScreen(C)),
+    points: (A === void 0 ? T : hf(T, A)).map((C) => n.toScreen(C)),
     opacity: 0.16 * v
   }, I = k.filter((C) => C.part.seeThrough && C.opacity > 0.01).flatMap((C) => C.faces.map((L) => L.points));
   return { under: y(k.filter((C) => !C.part.overRider)), over: y(k.filter((C) => C.part.overRider)), ...w ? { cells: w } : {}, anchors: x, openings: I, shadow: P, pxPerUnit: s, sizePx: t.height * s };
 }
-const df = /* @__PURE__ */ new WeakMap();
-function yS(t) {
-  let e = df.get(t);
+const yf = /* @__PURE__ */ new WeakMap();
+function ES(t) {
+  let e = yf.get(t);
   if (!e) {
     e = /* @__PURE__ */ new Map();
     for (let n = 0; n < t.faces.length; n++) {
@@ -18963,11 +19129,11 @@ function yS(t) {
         l ? l.push(n) : e.set(a, [n]);
       }
     }
-    df.set(t, e);
+    yf.set(t, e);
   }
   return e;
 }
-function bS(t, e) {
+function AS(t, e) {
   const n = t.derive ? { ...e, ...t.derive(e) } : e, s = sh(t, n), r = uc(Tr(t, n)) ?? yi(), o = (i) => Math.max(0, Math.min(1, i));
   return t.parts.map((i) => {
     const a = i.fade ? o(Ct(t, n, i.fade.control)) : 0;
@@ -18980,7 +19146,7 @@ function bS(t, e) {
     };
   });
 }
-function wS(t, e) {
+function $S(t, e) {
   const n = t.derive ? { ...e, ...t.derive(e) } : e, s = sh(t, n), r = Tr(t, n), o = {};
   for (const [i, a] of Object.entries(t.anchors ?? {})) {
     const l = a.part ? s.get(a.part) : r;
@@ -18989,16 +19155,16 @@ function wS(t, e) {
   }
   return o;
 }
-function kS(t, e) {
+function PS(t, e) {
   if (!t.walls) return !1;
   const [n, s] = e.split("-").map((o) => t.vertices[Number(o)]), r = (o, i) => i.some((a) => Math.abs(n[o] - a) < 1e-6 && Math.abs(s[o] - a) < 1e-6);
   return r(0, t.walls.x) || r(2, t.walls.z);
 }
-function vS(t) {
+function IS(t) {
   return t.reduce((e, n) => !e || n.length > e.length ? n : e, void 0);
 }
-const MS = (t, e) => t[0] * e[0] + t[1] * e[1] + t[2] * e[2];
-function ff(t) {
+const OS = (t, e) => t[0] * e[0] + t[1] * e[1] + t[2] * e[2];
+function bf(t) {
   const e = t.map((s) => [...s]), n = [];
   for (; e.length > 0; ) {
     const s = [...e.shift()];
@@ -19020,14 +19186,14 @@ function ff(t) {
   }
   return n;
 }
-function Bp(t, e) {
+function Xp(t, e) {
   if (!t.loose?.size) return;
   const n = {};
   for (const [s, r] of t.loose)
     n[s] = { x: e[`piece.${r}.x`] ?? 0, y: e[`piece.${r}.y`] ?? 0, rotate: e[`piece.${r}.rotate`] ?? 0, opacity: e[`piece.${r}.opacity`] ?? 1 };
   return n;
 }
-function zp(t) {
+function Gp(t) {
   const e = {};
   for (const [n, s] of Object.entries({ ...Wr, ...t.rig.controls })) {
     const { bind: r, ...o } = s;
@@ -19035,8 +19201,8 @@ function zp(t) {
   }
   return e;
 }
-function xS(t) {
-  const { prop: e } = t, n = t.scale ?? 60, s = e.rig.length * n * 1.4, r = e.rig.height * n * 1.6, o = zp(e), i = {};
+function CS(t) {
+  const { prop: e } = t, n = t.scale ?? 60, s = e.rig.length * n * 1.4, r = e.rig.height * n * 1.6, o = Gp(e), i = {};
   for (const [l, c] of Object.entries(o)) i[l] = t.values?.[l] ?? c.default ?? 0;
   const a = { look: t.look, ink: t.ink, lineWidth: t.lineWidth, pencil: t.pencil, seed: t.seed, style: t.style, paper: t.paper };
   return {
@@ -19057,13 +19223,13 @@ function xS(t) {
     },
     draw(l, c, h) {
       const d = c.props ?? {};
-      l.translate(s / 2, r), np(l, Nr(e, d, n), { ...a, time: h, loose: Bp(c, d) });
+      l.translate(s / 2, r), lp(l, Nr(e, d, n), { ...a, time: h, loose: Xp(c, d) });
     }
   };
 }
 function Nr(t, e, n) {
-  const s = pS(Ct(t.rig, e, "turn"), Ct(t.rig, e, "tilt"), n);
-  return Dp(t.rig, e, s, n);
+  const s = SS(Ct(t.rig, e, "turn"), Ct(t.rig, e, "tilt"), n);
+  return Kp(t.rig, e, s, n);
 }
 function rh(t, e, n) {
   const s = { ...t.props };
@@ -19082,12 +19248,12 @@ function rh(t, e, n) {
     }
   };
 }
-function tA(t, e, n, s, r = {}) {
+function cA(t, e, n, s, r = {}) {
   const o = rh(e, n, s);
-  return t.save(), t.translate(o.origin.x, o.origin.y), np(t, o.solved, {
+  return t.save(), t.translate(o.origin.x, o.origin.y), lp(t, o.solved, {
     ...e.propDraw,
     time: n.time,
-    loose: Bp(e, o.values),
+    loose: Xp(e, o.values),
     // The rider is drawn in scene px.
     rider: r.rider ? (i) => {
       i.save(), i.translate(-o.origin.x, -o.origin.y), r.rider(i), i.restore();
@@ -19109,9 +19275,9 @@ const nr = {
     move: "a part; { at, to: an anchor name or { x, y }, duration? }: carry the part there, loose",
     fling: "a part; { at, velocity?, spin?, gravity?, duration? }: knock the part off on a spinning arc"
   }
-}, SS = 400, TS = 0.2;
-function eA(t, e = {}) {
-  const { prop: n } = t, s = zp(n), r = Object.keys(s), o = Object.keys(n.rig.anchors ?? {}), i = n.rig.parts.map((E) => E.id), a = Fr(), l = Oi(a), c = e.tracks?.length ? new Wt({ id: `${n.kind}-surface`, tracks: e.tracks }) : void 0, h = Math.max(0, ...(e.tracks ?? []).flatMap((E) => E.keyframes.map((M) => M.time))), d = /* @__PURE__ */ new Map(), f = /* @__PURE__ */ new Map();
+}, _S = 400, RS = 0.2;
+function hA(t, e = {}) {
+  const { prop: n } = t, s = Gp(n), r = Object.keys(s), o = Object.keys(n.rig.anchors ?? {}), i = n.rig.parts.map((E) => E.id), a = Fr(), l = Oi(a), c = e.tracks?.length ? new Wt({ id: `${n.kind}-surface`, tracks: e.tracks }) : void 0, h = Math.max(0, ...(e.tracks ?? []).flatMap((E) => E.keyframes.map((M) => M.time))), d = /* @__PURE__ */ new Map(), f = /* @__PURE__ */ new Map();
   t.loose = f;
   const u = t.props, p = (E) => {
     const M = { ...t.props };
@@ -19157,7 +19323,7 @@ function eA(t, e = {}) {
     const S = g(E), { values: v, origin: T, solved: A } = k(M);
     if (S.kind === "box") return Mt(T.x - t.width / 2, T.y - t.height, t.width, t.height);
     if (S.kind === "anchor") {
-      const C = A.anchors[S.name].point, L = TS * t.propScale;
+      const C = A.anchors[S.name].point, L = RS * t.propScale;
       return Mt(T.x + C.x - L / 2, T.y + C.y - L / 2, L, L);
     }
     if (S.kind === "part") return I(/* @__PURE__ */ new Set([S.name]), `part "${S.name}" is`);
@@ -19224,7 +19390,7 @@ function eA(t, e = {}) {
           I = S.value;
         } else
           I = S.on === !1 ? P.default ?? P.min ?? 0 : P.max ?? 1;
-        a.tween(A.name, p(S.at).values[A.name], I, S, SS);
+        a.tween(A.name, p(S.at).values[A.name], I, S, _S);
       }
       return x;
     },
@@ -19253,9 +19419,9 @@ function eA(t, e = {}) {
   };
   return x;
 }
-const ES = { body: "#e8574a", trim: "#3b3b44", glass: "#bfe3f2", tyre: "#2c2c33", hub: "#c9ccd3", light: "#fff4b8", tail: "#ff5a4f", inside: "#3b3640", seat: "#6d5d55" };
+const HS = { body: "#e8574a", trim: "#3b3b44", glass: "#bfe3f2", tyre: "#2c2c33", hub: "#c9ccd3", light: "#fff4b8", tail: "#ff5a4f", inside: "#3b3640", seat: "#6d5d55" };
 function un(t) {
-  const e = { ...ES, ...t.colors }, n = [], { forwardMost: s, backMost: r, top: o } = qp(t);
+  const e = { ...HS, ...t.colors }, n = [], { forwardMost: s, backMost: r, top: o } = Up(t);
   t.body && n.push({ id: "body", shape: { type: "extrude", profile: t.body, width: t.width }, fill: e.body });
   for (const [h, d] of (t.frame ?? []).entries())
     n.push({ id: `frame-${h}`, shape: { type: "tube", points: d.points, radius: d.radius ?? 0.035, segments: 6 }, fill: d.color ?? e.body, outline: 0.7 });
@@ -19382,8 +19548,8 @@ function un(t) {
     family: "vehicle",
     summary: t.summary ?? "A wheeled vehicle",
     rig: c,
-    actions: $S(t),
-    acting: AS,
+    actions: FS(t),
+    acting: LS,
     colors: { body: e.body, ink: "#26262b" },
     follow: t.antenna ? [{ control: "antenna", of: "x", per: 0.9, stiffness: 140, damping: 7, limit: 35 }] : void 0,
     wheelRadius: i,
@@ -19391,7 +19557,7 @@ function un(t) {
     ...t.wheels.length > 0 ? { moves: { drive: { speed: t.speed ?? 6, perMetre: { wheelSpin: 180 / (Math.PI * i) } } } } : {}
   };
 }
-function qp(t) {
+function Up(t) {
   const e = [
     ...(t.body ?? []).map(([s]) => s),
     ...(t.frame ?? []).flatMap((s) => s.points.map((r) => r[2])),
@@ -19404,7 +19570,7 @@ function qp(t) {
   ];
   return { forwardMost: Math.max(...e), backMost: Math.min(...e), top: Math.max(...n) };
 }
-const AS = {
+const LS = {
   depth: { turn: 0, lift: 0, lights: 0, pitch: 1, roll: 1, squash: 1, lean: 1, door: 2 },
   limits: { turn: 0.08, pitch: 5, roll: 4, lean: 0.1, squash: 0.06, door: 0.12, lift: 0 },
   eyes: [],
@@ -19415,9 +19581,9 @@ function uo(t, e, n, s, r, o, i = !1) {
   const a = t.facing() || Math.sign(s - t.x) || 1, l = t.values.wheelSpin ?? 0, c = (s - t.x) * a / t.scale;
   t.set("wheelSpin", e, l), t.move(e, n, s, { easing: r }), t.set("wheelSpin", n, i ? l : l + c / o * (180 / Math.PI), r);
 }
-const uf = 0.4;
-function $S(t) {
-  const e = t.wheels[0]?.radius ?? 0.4, { forwardMost: n, backMost: s } = qp(t), r = (n - s) / 2, o = (a, l, c) => {
+const wf = 0.4;
+function FS(t) {
+  const e = t.wheels[0]?.radius ?? 0.4, { forwardMost: n, backMost: s } = Up(t), r = (n - s) / 2, o = (a, l, c) => {
     const h = a.exaggeration;
     let d = l;
     return a.facing() !== c && (d = a.turnTo(d, c > 0 ? "right" : "left")), a.key(d + 200, { pitch: 4 * h, squash: 1 - 0.07 * h, lean: -0.1 * h }, { act: !1, easing: "ease-out" }), uo(a, d, d + 200, a.x - c * 0.15 * h * a.scale, "ease-out", e), a.effect({ kind: "exhaust", time: d + 150, x: a.x - c * r * a.scale, y: a.floor - 0.3 * a.scale, length: 900, direction: -c }), d + 260;
@@ -19433,7 +19599,7 @@ function $S(t) {
       run(a, l, c) {
         const h = Math.sign(l.to - a.x);
         if (h === 0) return { end: c };
-        const d = o(a, c, h), f = a.exaggeration, u = Math.abs(l.to - a.x), p = l.for ?? Math.max(500, u / (l.speed ?? uf));
+        const d = o(a, c, h), f = a.exaggeration, u = Math.abs(l.to - a.x), p = l.for ?? Math.max(500, u / (l.speed ?? wf));
         return a.effect({ kind: "dust", time: d, x: a.x - h * r * a.scale, y: a.floor, length: 600, direction: -h }), a.key(d + 140, { pitch: -1.5 * f, squash: 1 + 0.05 * f, lean: 0.12 * f }, { act: !1, easing: "ease-out" }), a.key(d + Math.max(160, p - 160), { pitch: 0, lean: 0.08 * f, squash: 1.02 }, { act: !1 }), uo(a, d, d + p, l.to, "ease-in-out", e), i(a, d + p, !1), { end: d + p + 380, contact: d, release: d + p };
       }
     },
@@ -19444,7 +19610,7 @@ function $S(t) {
       run(a, l, c) {
         const h = Math.sign(l.to - a.x);
         if (h === 0) return { end: c };
-        const d = o(a, c, h), f = a.exaggeration, u = a.x, p = Math.abs(l.to - u), g = l.for ?? Math.max(600, p / (l.speed ?? uf * 1.2)), m = d + g * 0.55, b = u + (l.to - u) * 0.65;
+        const d = o(a, c, h), f = a.exaggeration, u = a.x, p = Math.abs(l.to - u), g = l.for ?? Math.max(600, p / (l.speed ?? wf * 1.2)), m = d + g * 0.55, b = u + (l.to - u) * 0.65;
         return a.key(d + 140, { pitch: -1.5 * f, squash: 1 + 0.06 * f, lean: 0.14 * f }, { act: !1, easing: "ease-out" }), uo(a, d, m, b, "ease-in", e), a.key(m + 80, { pitch: -7 * f, lean: -0.12 * f, squash: 0.94 }, { act: !1, easing: "ease-out" }), uo(a, m, d + g, l.to, "ease-out", e, !0), a.effect({ kind: "skid", time: m, x: b, toX: l.to, y: a.floor, length: g * 0.45 + 1500 }), a.effect({ kind: "dust", time: d + g, x: l.to + h * r * a.scale, y: a.floor, length: 600, direction: h }), i(a, d + g, !0), { end: d + g + 380, contact: m, release: d + g };
       }
     },
@@ -19485,7 +19651,7 @@ function $S(t) {
     } : {}
   };
 }
-function PS(t = {}) {
+function WS(t = {}) {
   return un({
     kind: "car",
     summary: "A cartoon car: drives, brakes, bumps, honks, opens its doors, lights up, and turns toward the camera.",
@@ -19503,7 +19669,7 @@ function PS(t = {}) {
     colors: t.colors
   });
 }
-function IS(t = {}) {
+function NS(t = {}) {
   return un({
     kind: "truck",
     summary: "A box truck: drives, brakes, bumps, honks, opens its cab doors, lights up, turns toward the camera.",
@@ -19522,7 +19688,7 @@ function IS(t = {}) {
     colors: { body: "#2f6fb7", ...t.colors }
   });
 }
-function OS(t = {}) {
+function DS(t = {}) {
   return un({
     kind: "bus",
     summary: "A bus: drives, brakes, bumps, honks, opens its front doors, lights its windows, turns toward the camera.",
@@ -19540,7 +19706,7 @@ function OS(t = {}) {
     colors: { body: "#f2c230", ...t.colors }
   });
 }
-function CS(t = {}) {
+function BS(t = {}) {
   return un({
     kind: "tractor",
     summary: "A tractor: big rear wheels and small front ones turning at their own rates; drives, brakes, bumps, honks.",
@@ -19560,7 +19726,7 @@ function CS(t = {}) {
     colors: { body: "#3f9b47", hub: "#e9c64a", ...t.colors }
   });
 }
-function _S(t = {}) {
+function zS(t = {}) {
   const e = t.colors?.body ?? "#a8743f";
   return un({
     kind: "cart",
@@ -19577,7 +19743,7 @@ function _S(t = {}) {
     colors: { body: e, tyre: "#5a3a1f", ...t.colors }
   });
 }
-function RS(t = {}) {
+function qS(t = {}) {
   return un({
     kind: "train carriage",
     summary: "A railway carriage: rolls along (drive), brakes, lights its windows, turns toward the camera.",
@@ -19595,7 +19761,7 @@ function RS(t = {}) {
     colors: { body: "#2f7d6d", ...t.colors }
   });
 }
-function HS(t = {}) {
+function YS(t = {}) {
   const e = t.colors?.body ?? "#e0473b", n = [0, 0.32, -0.05], s = [0, 0.86, -0.22], r = [0, 0.9, 0.42], o = [0, 0.34, 0.56], i = [0, 0.34, -0.56];
   return un({
     kind: "bike",
@@ -19620,7 +19786,7 @@ function HS(t = {}) {
     colors: { body: e, tyre: "#2c2c33", ...t.colors }
   });
 }
-function LS(t = {}) {
+function jS(t = {}) {
   return un({
     kind: "motorbike",
     summary: "A motorbike: rides (drive) with a lunge, brakes into a skid, bumps, honks, lights up.",
@@ -19641,7 +19807,7 @@ function LS(t = {}) {
     colors: { body: "#1f1f26", hub: "#c9ccd3", ...t.colors }
   });
 }
-function FS(t = {}) {
+function KS(t = {}) {
   const e = t.height ?? 2.4, n = t.trunkRadius ?? 0.16, s = t.canopy?.radius ?? 1.1, r = t.canopy?.shape === "tall", o = { trunk: "#8a5a3b", leaves: "#5cae5a", ...t.colors }, i = ve(t.canopy?.seed ?? 7), a = [
     { id: "trunk", shape: { type: "tube", points: [[0, 0, 0], [0.06, e * 0.5, 0], [-0.02, e, 0]], radius: n, segments: 8 }, fill: o.trunk },
     { id: "branch", parent: "trunk", shape: { type: "tube", points: [[0, 0, 0], [0.45, 0.4, 0.1]], radius: n * 0.45, segments: 6 }, at: [0.04, e * 0.62, 0], fill: o.trunk },
@@ -19672,19 +19838,19 @@ function FS(t = {}) {
     family: "plant",
     summary: t.summary ?? "A tree: sways in the wind with its canopy trailing, shakes, sheds leaves, pops up.",
     rig: c,
-    actions: NS(),
-    acting: WS,
+    actions: GS(),
+    acting: XS,
     colors: { body: o.leaves }
   };
 }
-const WS = {
+const XS = {
   depth: { sway: 1, canopySway: 2, size: 0, squash: 1 },
   limits: { sway: 2, canopySway: 3, squash: 0.08 },
   eyes: [],
   headTurns: {},
   drift: []
 };
-function NS() {
+function GS() {
   const t = (e, n, s, r) => {
     const o = e.anchor("canopy");
     e.effect({ kind: "leaves", time: n, x: o.x, y: o.y, length: s, direction: r, toY: e.floor });
@@ -19727,7 +19893,7 @@ function NS() {
     }
   };
 }
-function DS(t = {}) {
+function US(t = {}) {
   const e = t.width ?? 4, n = t.depth ?? 3.2, s = t.wallHeight ?? 2.5, r = t.roofHeight ?? 1.5, o = t.overhang ?? 0.25, i = { walls: "#f1d9a8", roof: "#b8433a", door: "#7a4b2a", doorway: "#3a2a22", glass: "#bfe3f2", lit: "#ffd66b", chimney: "#9b5a45", ...t.colors }, a = n / 2 + 0.01, l = t.door?.width ?? 0.9, c = t.door?.height ?? 1.9, h = t.door?.at ?? 0, f = (t.door?.hinge ?? "left") === "left" ? 1 : -1, u = h - f * l / 2, p = -80 * f * ((t.door?.opens ?? "out") === "out" ? 1 : -1), g = t.windows ?? [
     { at: -1.25, low: 1, width: 0.8, height: 0.8 },
     { at: 1.25, low: 1, width: 0.8, height: 0.8 }
@@ -19794,19 +19960,19 @@ function DS(t = {}) {
     family: "building",
     summary: t.summary ?? "A house: opens its door, lights its windows, puffs chimney smoke, shakes, pops up.",
     rig: k,
-    actions: zS(!!b),
-    acting: BS,
+    actions: JS(!!b),
+    acting: VS,
     colors: { body: i.walls }
   };
 }
-const BS = {
+const VS = {
   depth: { door: 1, lights: 0, roll: 1, squash: 1, size: 0 },
   limits: { door: 0.1, roll: 1.5, squash: 0.05 },
   eyes: [],
   headTurns: {},
   drift: []
 };
-function zS(t) {
+function JS(t) {
   return {
     door: {
       summary: "Opens the front door (`open: true`) or shuts it (`open: false`).",
@@ -19847,7 +20013,7 @@ function zS(t) {
     } : {}
   };
 }
-function qS(t = {}) {
+function ZS(t = {}) {
   const e = t.width ?? 0.46, n = t.depth ?? 0.46, s = t.seatHeight ?? 0.46, r = t.backHeight ?? 0.95, o = { wood: "#8a5a3b", seat: "#c48a4a", ...t.colors }, i = 0.05, a = 0.025, l = [
     { id: "seat", shape: { type: "box", size: [e, i, n] }, at: [0, s - i / 2, 0], fill: o.seat },
     { id: "back", shape: { type: "box", size: [e, r - s, i] }, at: [0, (r + s) / 2, -n / 2 + i / 2], fill: o.wood }
@@ -19873,19 +20039,19 @@ function qS(t = {}) {
     family: "furniture",
     summary: t.summary ?? "A chair: a seat to sit on (`seat`), tips back on its rear legs and settles, or falls over.",
     rig: c,
-    actions: jS(),
-    acting: YS,
+    actions: t4(),
+    acting: QS,
     colors: { body: o.seat }
   };
 }
-const YS = {
+const QS = {
   depth: { tip: 1, roll: 1, squash: 1, size: 0 },
   limits: { tip: 2, roll: 1, squash: 0.05 },
   eyes: [],
   headTurns: {},
   drift: []
 };
-function jS() {
+function t4() {
   return {
     tip: {
       summary: "Tips back on its rear legs for `for` ms (default 1200), rocking a little, then settles down.",
@@ -19905,7 +20071,7 @@ function jS() {
     }
   };
 }
-function KS(t = {}) {
+function e4(t = {}) {
   const e = t.width ?? 1.4, n = t.depth ?? 0.7, s = t.height ?? 0.75, r = { wood: "#8a5a3b", top: "#a9754a", knob: "#2b2b2b", ...t.colors }, o = 0.04, i = 0.03, a = 0.14, l = e * 0.4, c = [
     { id: "top", shape: { type: "box", size: [e, o, n] }, at: [0, s - o / 2, 0], fill: r.top },
     // The drawer: a box under the top on the left, sliding forward on its control.
@@ -19943,18 +20109,18 @@ function KS(t = {}) {
         }
       }
     },
-    acting: XS,
+    acting: n4,
     colors: { body: r.top }
   };
 }
-const XS = {
+const n4 = {
   depth: { drawer: 1, roll: 1, squash: 1, size: 0 },
   limits: { drawer: 0.08, roll: 1, squash: 0.04 },
   eyes: [],
   headTurns: {},
   drift: []
 };
-function GS(t = {}) {
+function s4(t = {}) {
   const e = t.length ?? 2, n = t.width ?? 1, s = t.height ?? 0.55, r = t.headboard ?? 0.95, o = { wood: "#8a5a3b", mattress: "#f1ece2", blanket: "#5b7fb0", pillow: "#fbf8f2", ...t.colors }, i = 0.3, a = s - i, c = {
     parts: [
       { id: "frame", shape: { type: "box", size: [n, i, e] }, at: [0, i / 2, 0], fill: o.wood },
@@ -19991,18 +20157,18 @@ function GS(t = {}) {
         }
       }
     },
-    acting: US,
+    acting: r4,
     colors: { body: o.blanket }
   };
 }
-const US = {
+const r4 = {
   depth: { give: 1, roll: 1, squash: 1, size: 0 },
   limits: { give: 0.03, roll: 0.5, squash: 0.03 },
   eyes: [],
   headTurns: {},
   drift: []
 };
-function VS(t = {}) {
+function o4(t = {}) {
   const e = t.width ?? 0.9, n = t.height ?? 2.05, s = t.hinge ?? "left", r = { frame: "#d9d2c3", door: "#7a4b2a", handle: "#c9a227", beyond: "#2a2f3a", ...t.colors }, o = 0.1, i = s === "left" ? 1 : -1, a = i > 0 ? [[0, 0], [-e, 0], [-e, n], [0, n]] : [[0, 0], [e, 0], [e, n], [0, n]], c = {
     parts: [
       { id: "post-left", shape: { type: "box", size: [o, n + o, o] }, at: [e / 2 + o / 2, (n + o) / 2, 0], fill: r.frame },
@@ -20030,19 +20196,19 @@ function VS(t = {}) {
     family: "furniture",
     summary: t.summary ?? "A door in its frame: opens and shuts on its hinge (`open`), slams, rattles when knocked; a figure goes through the `doorway` from `front` to `beyond`.",
     rig: c,
-    actions: ZS(),
-    acting: JS,
+    actions: a4(),
+    acting: i4,
     colors: { body: r.door }
   };
 }
-const JS = {
+const i4 = {
   depth: { open: 1, roll: 1, squash: 1, size: 0 },
   limits: { open: 0.08, roll: 0.6, squash: 0.03 },
   eyes: [],
   headTurns: {},
   drift: []
 };
-function ZS() {
+function a4() {
   return {
     open: {
       summary: "Opens the door (`open: true`, default) or shuts it (`open: false`), over `for` ms (default 600).",
@@ -20075,8 +20241,8 @@ function ZS() {
     }
   };
 }
-const Yp = 1.4;
-function QS(t = {}) {
+const Vp = 1.4;
+function l4(t = {}) {
   const e = t.width ?? 0.5, n = t.seatHeight ?? 0.5, s = t.wheelRadius ?? 0.3, r = 0.08, o = { frame: "#2b2f36", seat: "#3c6ea5", tyre: "#1f2328", ...t.colors }, i = 0.04, a = 0.018, l = 0.44, c = n + 0.5, h = -0.08, d = e / 2 + 0.06, f = [
     { id: "seat", shape: { type: "box", size: [e, i, l] }, at: [0, n - i / 2, 0], fill: o.seat },
     { id: "back", shape: { type: "box", size: [e, c - n - 0.02, i] }, at: [0, (c + n) / 2, -l / 2 + i / 2], fill: o.seat },
@@ -20134,25 +20300,25 @@ function QS(t = {}) {
     family: "furniture",
     summary: t.summary ?? "A wheelchair: rolls to `to` with its wheels turning the distance (roll), brakes, tips back on its big wheels (wheelie); its `seat` is ridden in the `wheeling` pose and a pusher stands at `handles`.",
     rig: p,
-    actions: e4(s),
-    acting: t4,
+    actions: h4(s),
+    acting: c4,
     colors: { body: o.seat, ink: o.frame },
     wheelRadius: s,
-    moves: { roll: { speed: Yp, perMetre: { wheelSpin: 180 / (Math.PI * s) } } }
+    moves: { roll: { speed: Vp, perMetre: { wheelSpin: 180 / (Math.PI * s) } } }
   };
 }
-const t4 = {
+const c4 = {
   depth: { wheelSpin: 0, tip: 1, roll: 1, squash: 1, size: 0 },
   limits: { tip: 2, roll: 1, squash: 0.03 },
   eyes: [],
   headTurns: {},
   drift: []
 };
-function gf(t, e, n, s, r, o, i = !1) {
+function kf(t, e, n, s, r, o, i = !1) {
   const a = t.facing() || Math.sign(s - t.x) || 1, l = t.values.wheelSpin ?? 0, c = (s - t.x) * a / t.scale;
   t.set("wheelSpin", e, l), t.move(e, n, s, { easing: r }), t.set("wheelSpin", n, i ? l : l + c / o * (180 / Math.PI), r);
 }
-function e4(t) {
+function h4(t) {
   return {
     roll: {
       summary: "Rolls to `to` at `speed` px/ms (or over `for` ms): a small push-off, the wheels turning exactly the distance, and a gentle stop.",
@@ -20163,8 +20329,8 @@ function e4(t) {
         if (r === 0) return { end: s };
         let o = s;
         e.facing() !== r && (o = e.turnTo(o, r > 0 ? "right" : "left"));
-        const i = Math.abs(n.to - e.x), a = n.for ?? Math.max(300, i / (n.speed ?? Yp * e.scale / 1e3));
-        return e.key(o + 150, { tip: 1.5 * e.exaggeration }, { act: !1, easing: "ease-out" }), gf(e, o, o + a, n.to, "ease-in-out", t), e.key(o + a, { tip: 0 }, { easing: "ease-out" }), { end: o + a };
+        const i = Math.abs(n.to - e.x), a = n.for ?? Math.max(300, i / (n.speed ?? Vp * e.scale / 1e3));
+        return e.key(o + 150, { tip: 1.5 * e.exaggeration }, { act: !1, easing: "ease-out" }), kf(e, o, o + a, n.to, "ease-in-out", t), e.key(o + a, { tip: 0 }, { easing: "ease-out" }), { end: o + a };
       }
     },
     brake: {
@@ -20174,7 +20340,7 @@ function e4(t) {
       run(e, n, s) {
         if (Math.sign(n.to - e.x) === 0) return { end: s };
         const o = n.for ?? 500;
-        return gf(e, s, s + o, n.to, "ease-out", t, !0), e.key(s + o, { tip: 0 }, { easing: "ease-out" }), e.effect({ kind: "dust", time: s + o * 0.5, x: n.to, y: e.floor, length: 500 }), { end: s + o, contact: s + o };
+        return kf(e, s, s + o, n.to, "ease-out", t, !0), e.key(s + o, { tip: 0 }, { easing: "ease-out" }), e.effect({ kind: "dust", time: s + o * 0.5, x: n.to, y: e.floor, length: 500 }), { end: s + o, contact: s + o };
       }
     },
     wheelie: {
@@ -20187,7 +20353,7 @@ function e4(t) {
     }
   };
 }
-function n4(t = {}) {
+function d4(t = {}) {
   const e = { body: "#3f86c8", glass: "#cfeaf5", trim: "#2c2c33", rotor: "#3b3b44", ...t.colors }, n = 2.15, r = {
     parts: [
       {
@@ -20240,21 +20406,21 @@ function n4(t = {}) {
     family: "aircraft",
     summary: t.summary ?? "A cartoon helicopter: spools up and takes off, flies nose-down banking into its moves, hovers with a bob, and lands with a squash.",
     rig: r,
-    actions: s4(),
-    acting: jp,
+    actions: f4(),
+    acting: Jp,
     colors: { body: e.body, ink: "#26262b" },
     // In world metres: flies with its rotor spinning (a blur), at the height a beat gives.
     moves: { fly: { speed: 15, flies: !0, hold: { blur: 1 }, perSecond: { rotor: rn * 1e3 } } }
   };
 }
-const jp = {
+const Jp = {
   depth: { turn: 0, lift: 0, blur: 0, pitch: 1, roll: 1, squash: 1, lean: 1, size: 0 },
   limits: { turn: 0.08, pitch: 6, roll: 6, squash: 0.06, lift: 0.15 },
   eyes: [],
   headTurns: {},
   drift: []
 }, rn = 2.6;
-function s4() {
+function f4() {
   const t = (n, s, r, o, i) => {
     const a = n.values.rotor ?? 0;
     n.set("rotor", s, a);
@@ -20303,7 +20469,7 @@ function s4() {
     }
   };
 }
-function r4(t = {}) {
+function u4(t = {}) {
   const e = { body: "#e9e4d8", wings: "#d9483b", glass: "#cfeaf5", trim: "#2c2c33", ...t.colors }, n = 3.15, r = {
     parts: [
       { id: "fuselage", shape: { type: "extrude", profile: [[-3.7, 1.55], [-2.6, 1.05], [2.4, 0.85], [3, 1], [3.1, 1.4], [2.7, 1.75], [1.4, 1.9], [-2.9, 1.85]], width: 1 }, fill: e.body },
@@ -20344,17 +20510,17 @@ function r4(t = {}) {
     family: "aircraft",
     summary: t.summary ?? "A propeller plane: takes off from a run, flies banked, loops the loop, and lands with a flare and a squash.",
     rig: r,
-    actions: i4(),
-    acting: jp,
+    actions: p4(),
+    acting: Jp,
     colors: { body: e.body, ink: "#26262b" },
     moves: { fly: { speed: 30, flies: !0, hold: { blur: 1 }, perSecond: { rotor: rn * 1e3 } } }
   };
 }
-const o4 = 3.2;
-function i4() {
+const g4 = 3.2;
+function p4() {
   const t = (n, s, r, o) => {
     const i = n.values.rotor ?? 0;
-    n.set("rotor", s, i), n.set("rotor", r, i + o4 * (r - s) * (o ? 0.5 : 1), o);
+    n.set("rotor", s, i), n.set("rotor", r, i + g4 * (r - s) * (o ? 0.5 : 1), o);
   }, e = (n, s, r) => {
     const o = Math.sign(r - n.x);
     return o !== 0 && n.facing() !== o ? n.turnTo(s, o > 0 ? "right" : "left") : s;
@@ -20403,7 +20569,7 @@ function i4() {
     }
   };
 }
-const Dr = ["walk", "trot", "canter", "gallop"], nA = Dr, Kp = ["fl", "fr", "hl", "hr"], Fi = {
+const Dr = ["walk", "trot", "canter", "gallop"], dA = Dr, Zp = ["fl", "fr", "hl", "hr"], Fi = {
   walk: { offsets: { hl: 0, fl: 0.25, hr: 0.5, fr: 0.75 }, swing: 16, lift: 45, bob: 0.02, rock: 0, cycle: 1100 },
   trot: { offsets: { fl: 0, hr: 0, fr: 0.5, hl: 0.5 }, swing: 22, lift: 75, bob: 0.05, rock: 0, cycle: 640 },
   canter: { offsets: { hr: 0, hl: 0.33, fr: 0.33, fl: 0.66 }, swing: 30, lift: 70, bob: 0.08, rock: 5, cycle: 560 },
@@ -20418,7 +20584,7 @@ function jn(t) {
     // The neck tapers from the shoulders up to the head.
     { id: "neck", shape: { type: "tube", points: t.neck.points, radius: t.neck.points.map((d, f, u) => t.neck.radius * (1.25 - 0.4 * f / Math.max(1, u.length - 1))), segments: 12 }, at: t.neck.at, fill: n.coat },
     { id: "head", parent: "neck", shape: { type: "ellipsoid", radii: t.head.radii, segments: 14 }, at: t.head.at, rotate: t.head.rotate, fill: n.coat },
-    ...l4(t, n, r)
+    ...y4(t, n, r)
   ];
   t.mane && i.push({ id: "mane", parent: "neck", shape: { type: "tube", points: t.mane.points, radius: t.mane.radius, segments: 6 }, fill: n.dark, outline: 0.7 }), t.muzzle && i.push({ id: "muzzle", parent: "head", shape: { type: "ellipsoid", radii: t.muzzle.radii, segments: 10 }, at: t.muzzle.at, fill: n.muzzle, outline: 0.8 });
   for (const d of [1, -1]) {
@@ -20440,7 +20606,7 @@ function jn(t) {
     // The ears hinge at their base: laid back on a run, on a spring behind the motion.
     ears: { description: "Ears pricked forward (+) or laid back (−), on a spring behind the motion", unit: "degrees", bind: [{ parts: ["ear-left", "ear-right"], rotate: { axis: "x", degrees: 1, pivot: [0, -t.ears.radii[1], 0] } }] }
   };
-  for (const d of Kp) {
+  for (const d of Zp) {
     const f = d[0] === "f", u = d[1] === "l" ? 1 : -1, p = f ? e.thickness[0] : e.thickness[1];
     i.push(
       // Tapered from the hip down, a rounded knee, a tapered lower leg and a rounded paw or hoof.
@@ -20465,7 +20631,7 @@ function jn(t) {
       front: { at: [0, r, t.body.radii[2]] },
       ...t.anchors
     },
-    derive: (d) => c4(d, t, s)
+    derive: (d) => b4(d, t, s)
   }, h = {
     legLength: s,
     upper: e.upper,
@@ -20484,17 +20650,17 @@ function jn(t) {
     family: "animal",
     summary: t.summary,
     rig: c,
-    actions: { ...d4(t, h), ...t.actions?.(h) },
-    acting: Xp,
+    actions: { ...k4(t, h), ...t.actions?.(h) },
+    acting: Qp,
     colors: { body: n.coat, ink: "#26262b" },
     follow: [
       { control: "tail", of: "x", per: 0.6, stiffness: 90, damping: 6, limit: 40 },
       { control: "ears", of: "x", per: 1.4, stiffness: 150, damping: 8, limit: 45 }
     ],
-    moves: a4(t, s)
+    moves: m4(t, s)
   };
 }
-function a4(t, e) {
+function m4(t, e) {
   const n = (r) => {
     const o = oh(e, r);
     return {
@@ -20507,8 +20673,8 @@ function a4(t, e) {
   return t.gaits.includes("gallop") && !s.gallop && (s.gallop = n("gallop")), s;
 }
 const xe = Array.from({ length: 7 }, (t, e) => e === 0 ? "tail" : `tail-${e}`);
-function l4(t, e, n) {
-  const s = cp(t.tail.points, xe.length + 1), [, r, o] = t.body.radii, i = (t.tail.at[1] - n) / r, a = Math.abs(i) < 1 ? -o * Math.sqrt(1 - i * i) : t.tail.at[2], l = [t.tail.at[0], t.tail.at[1], a + Math.min(0.04, o * 0.08)], c = (u) => t.tail.radius * (1 - 0.5 * u / xe.length), h = xe.map((u, p) => {
+function y4(t, e, n) {
+  const s = pp(t.tail.points, xe.length + 1), [, r, o] = t.body.radii, i = (t.tail.at[1] - n) / r, a = Math.abs(i) < 1 ? -o * Math.sqrt(1 - i * i) : t.tail.at[2], l = [t.tail.at[0], t.tail.at[1], a + Math.min(0.04, o * 0.08)], c = (u) => t.tail.radius * (1 - 0.5 * u / xe.length), h = xe.map((u, p) => {
     const g = s[p], m = s[p + 1], b = [m[0] - g[0], m[1] - g[1], m[2] - g[2]], k = p === 0 ? void 0 : s[p - 1];
     return {
       id: u,
@@ -20530,18 +20696,18 @@ function l4(t, e, n) {
     solidOnly: !0
   }), h;
 }
-function c4(t, e, n) {
+function b4(t, e, n) {
   const s = Math.max(0, Math.min(1, t.walking ?? 0));
   if (s === 0) return {};
   const r = Dr[Math.max(0, Math.min(3, Math.round(t.gait ?? 0)))], o = Fi[e.gaits.includes(r) ? r : e.gaits[0]], i = t.walk ?? 0, a = {};
-  for (const c of Kp) {
+  for (const c of Zp) {
     const h = Math.PI * 2 * (i + o.offsets[c]);
     a[`${c}.swing`] = (t[`${c}.swing`] ?? 0) + s * o.swing * Math.sin(h), a[`${c}.knee`] = (t[`${c}.knee`] ?? 0) + s * o.lift * Math.max(0, Math.cos(h));
   }
   const l = Math.PI * 2 * i;
   return a.lift = (t.lift ?? 0) + s * o.bob * n * Math.abs(Math.sin(l * 2)), a.pitch = (t.pitch ?? 0) + s * o.rock * Math.sin(l), a.neck = (t.neck ?? 0) + s * (o.rock > 0 ? -o.rock * 1.4 : 5) * Math.sin(l * 2), a;
 }
-function pf(t) {
+function vf(t) {
   const n = Math.sin(32 * cn), s = t.legLength - (t.front - t.hind) * n, r = 72, i = (s - t.upper * Math.cos(r * cn) - t.foot) / t.lower, a = i >= 1 ? 0 : i <= -1 ? 180 : Math.acos(i) / cn, l = {
     pitch: 32,
     // The front hips stay at standing height: tipping up raises them by front · sin, and swinging them round the
@@ -20557,14 +20723,14 @@ function pf(t) {
     l[`${c}.swing`] = r - 32, l[`${c}.knee`] = -(r + a), l[`${c}.ankle`] = a;
   return l;
 }
-const Xp = {
+const Qp = {
   depth: { turn: 0, lift: 0, pitch: 1, roll: 1, squash: 1, neck: 2, tail: 3, wag: 3, "fl.swing": 2, "fr.swing": 2, "hl.swing": 2, "hr.swing": 2, "fl.knee": 3, "fr.knee": 3, "hl.knee": 3, "hr.knee": 3 },
   limits: { pitch: 6, neck: 8, tail: 10, wag: 8, "fl.swing": 8, "fr.swing": 8, "hl.swing": 8, "hr.swing": 8, lift: 0 },
   eyes: [],
   headTurns: {},
   drift: []
-}, sA = Xp;
-function h4(t) {
+}, fA = Qp;
+function w4(t) {
   const e = (t.upper + t.lower) * 0.32, n = Math.asin(Math.min(1, e / (t.upper + t.lower + t.foot))) / cn, s = {
     pitch: 0,
     lift: e - t.legLength,
@@ -20581,7 +20747,7 @@ function h4(t) {
     s[`${r}.swing`] = 70, s[`${r}.knee`] = -155, s[`${r}.ankle`] = 85;
   return s;
 }
-function d4(t, e) {
+function k4(t, e) {
   const n = t.cycleScale ?? 1, s = (i) => ({
     summary: {
       walk: "Walks to `to` (four beats), its head bobbing.",
@@ -20616,7 +20782,7 @@ function d4(t, e) {
       summary: "Sits on its haunches for `for` ms (default 1500): the rump goes down onto folded hind legs, paws flat on the ground, the front legs stay planted; then it gets up.",
       uses: ["for"],
       run(i, a, l) {
-        const c = pf(e), h = l + 450;
+        const c = vf(e), h = l + 450;
         i.key(h, c, { act: !1, easing: "ease-in-out" }), i.key(h + (a.for ?? 1500), c, { act: !1 });
         const d = h + (a.for ?? 1500) + 450, f = {};
         for (const u of Object.keys(c)) f[u] = 0;
@@ -20627,7 +20793,7 @@ function d4(t, e) {
       summary: "Lies down for `for` ms (default 2000), head up and front paws forward (sinking back onto its haunches first), then gets up.",
       uses: ["for"],
       run(i, a, l) {
-        const c = h4(e), h = { ...pf(e) }, d = l + 400, f = d + 450;
+        const c = w4(e), h = { ...vf(e) }, d = l + 400, f = d + 450;
         i.key(d, h, { act: !1, easing: "ease-in-out" }), i.key(f, c, { act: !1, easing: "ease-in-out" }), i.key(f + (a.for ?? 2e3), c, { act: !1 });
         const u = f + (a.for ?? 2e3) + 600, p = {};
         for (const g of /* @__PURE__ */ new Set([...Object.keys(c), ...Object.keys(h)])) p[g] = 0;
@@ -20673,7 +20839,7 @@ function d4(t, e) {
     }
   }), o;
 }
-function f4(t = {}) {
+function v4(t = {}) {
   return jn({
     kind: t.kind ?? "horse",
     summary: t.summary ?? "A cartoon horse: walks, trots, canters and gallops with its hooves in step with the ground, rears, bucks, neighs, grazes and swishes its tail.",
@@ -20713,7 +20879,7 @@ function f4(t = {}) {
     })
   });
 }
-function u4(t = {}) {
+function M4(t = {}) {
   return jn({
     kind: t.kind ?? "dog",
     summary: t.summary ?? "A cartoon dog: walks, trots and runs, barks, wags its tail, sits, jumps, sniffs the ground.",
@@ -20755,7 +20921,7 @@ function u4(t = {}) {
     })
   });
 }
-function g4(t = {}) {
+function x4(t = {}) {
   return jn({
     kind: t.kind ?? "cat",
     summary: t.summary ?? "A cartoon cat: walks, trots and runs, meows, arches its back, pounces, sits and swishes its tail.",
@@ -20800,7 +20966,7 @@ function g4(t = {}) {
     })
   });
 }
-function p4(t = {}) {
+function S4(t = {}) {
   return jn({
     kind: t.kind ?? "cow",
     summary: t.summary ?? "A cartoon cow: walks and trots, moos, grazes, sits and swishes its tail.",
@@ -20827,10 +20993,10 @@ function p4(t = {}) {
     grazes: !0
   });
 }
-function rA(t) {
+function uA(t) {
   return oh(1, t);
 }
-function m4(t = {}) {
+function T4(t = {}) {
   return jn({
     kind: t.kind ?? "goat",
     summary: t.summary ?? "A goat: walks, trots and gallops, bleats, grazes, sits, lies, jumps, and swishes its stubby tail.",
@@ -20856,7 +21022,7 @@ function m4(t = {}) {
     grazes: !0
   });
 }
-function y4(t = {}) {
+function E4(t = {}) {
   return jn({
     kind: t.kind ?? "rabbit",
     summary: t.summary ?? "A rabbit: walks and hops (gallop), squeaks, nibbles the ground (graze), sits, lies and jumps; long ears and a puff of a tail.",
@@ -20877,7 +21043,7 @@ function y4(t = {}) {
     grazes: !0
   });
 }
-function b4(t = {}) {
+function A4(t = {}) {
   return jn({
     kind: t.kind ?? "squirrel",
     summary: t.summary ?? "A squirrel: scampers (gallop) and walks, chatters, sits up, nibbles (graze), with a bushy tail curled over its back.",
@@ -20897,7 +21063,7 @@ function b4(t = {}) {
     grazes: !0
   });
 }
-const Ze = 0.6, Gp = 75, Ka = 80;
+const Ze = 0.6, tm = 75, Ka = 80;
 function Kn(t) {
   const { colors: e } = t, [n, s, r] = t.body.radii, o = (t.tail.raised ?? 15) * Math.PI / 180, i = t.tail.length * 0.4, a = [
     { id: "body", shape: { type: "ellipsoid", radii: t.body.radii, segments: 16 }, at: [0, t.body.height, 0], fill: e.body },
@@ -20981,7 +21147,7 @@ function Kn(t) {
     peck: {
       description: "Head bobbed down and forward (+, pecking) or up (−)",
       unit: "degrees",
-      bind: [{ parts: ["neck"], rotate: { axis: "x", degrees: 1 }, translate: [0, -(t.neckReach ?? 0) / Gp, 0] }]
+      bind: [{ parts: ["neck"], rotate: { axis: "x", degrees: 1 }, translate: [0, -(t.neckReach ?? 0) / tm, 0] }]
     },
     step: { description: "Phase of a walk, in steps (a chicken’s legs)", unit: "steps" },
     stepping: { description: "How much of the walk is applied", unit: "0..1", min: 0, max: 1 },
@@ -21017,24 +21183,24 @@ function Kn(t) {
     family: "bird",
     summary: t.summary,
     rig: c,
-    actions: v4(t),
-    acting: k4,
+    actions: I4(t),
+    acting: P4,
     colors: { body: e.body, ink: "#26262b" },
-    moves: w4(t)
+    moves: $4(t)
   };
 }
-function w4(t) {
+function $4(t) {
   const e = t.legs.length * 1.2, n = { walk: { speed: e / 0.42, hold: { stepping: 1 }, perMetre: { step: 0.5 / e } } };
   return t.flies !== !1 && (n.fly = { speed: 4 + t.wing.span * 12, flies: !0, hold: { flapping: 1, spread: 1 }, perSecond: { wingbeat: t.beatsPerSecond ?? 4 } }), n;
 }
-const k4 = {
+const P4 = {
   depth: { turn: 0, lift: 0, pitch: 1, roll: 1, squash: 1, spread: 1, flap: 2, peck: 2 },
   limits: { pitch: 6, roll: 6, squash: 0.06, peck: 8, flap: 10, lift: 0 },
   eyes: [],
   headTurns: {},
   drift: []
 };
-function v4(t) {
+function I4(t) {
   const e = (t.beatsPerSecond ?? 4) / 1e3, n = (i, a, l) => {
     const c = i.values.wingbeat ?? 0;
     i.set("wingbeat", a, c), i.set("wingbeat", l, c + (l - a) * e);
@@ -21073,7 +21239,7 @@ function v4(t) {
         const c = a.for ?? 900, h = Math.max(1, Math.round(c / 300));
         i.key(l + 120, { pitch: -(t.stoop ?? 12) }, { act: !1, easing: "ease-out" });
         for (let d = 0; d < h; d++)
-          i.key(l + 120 + d * 300 + 90, { peck: Gp }, { act: !1, easing: "ease-in" }), i.key(l + 120 + d * 300 + 260, { peck: 20 }, { act: !1, easing: "ease-out" });
+          i.key(l + 120 + d * 300 + 90, { peck: tm }, { act: !1, easing: "ease-in" }), i.key(l + 120 + d * 300 + 260, { peck: 20 }, { act: !1, easing: "ease-out" });
         return i.key(l + 120 + h * 300 + 200, { peck: 0, pitch: 0 }), { end: l + 120 + h * 300 + 200, contact: l + 210 };
       }
     },
@@ -21130,7 +21296,7 @@ function v4(t) {
     }
   }, o;
 }
-function M4(t = {}) {
+function O4(t = {}) {
   return Kn({
     kind: "songbird",
     summary: "A small songbird: hops, pecks, tweets, flaps, flies and lands (on the ground, a branch or a roof).",
@@ -21145,7 +21311,7 @@ function M4(t = {}) {
     beatsPerSecond: 9
   });
 }
-function x4(t = {}) {
+function C4(t = {}) {
   return Kn({
     kind: "crow",
     summary: "A crow: walks and hops, pecks, caws, flaps, flies and lands (on the ground, a branch or a roof).",
@@ -21160,7 +21326,7 @@ function x4(t = {}) {
     beatsPerSecond: 4
   });
 }
-function S4(t = {}) {
+function _4(t = {}) {
   return Kn({
     kind: "chicken",
     summary: "A chicken: walks with a bobbing head, pecks, clucks, and flutters up and down (it cannot really fly).",
@@ -21178,7 +21344,7 @@ function S4(t = {}) {
     flies: !1
   });
 }
-function T4(t = {}) {
+function R4(t = {}) {
   return Kn({
     kind: "pigeon",
     summary: "A pigeon: walks with a bobbing head, pecks at crumbs, coos, flaps, flies and lands (on the ground, a ledge or a branch).",
@@ -21194,7 +21360,7 @@ function T4(t = {}) {
     stoop: 16
   });
 }
-function E4(t = {}) {
+function H4(t = {}) {
   return Kn({
     kind: "duck",
     summary: "A duck: waddles, dabbles with its bill (peck), quacks, flaps, flies and lands (on the ground or the water’s edge).",
@@ -21211,7 +21377,7 @@ function E4(t = {}) {
     neckReach: 0.04
   });
 }
-function A4(t = {}) {
+function L4(t = {}) {
   return Kn({
     kind: "owl",
     summary: "An owl: a big round head, slow silent wingbeats; hoots, turns its head, flies and lands on a branch.",
@@ -21227,7 +21393,7 @@ function A4(t = {}) {
     stoop: 6
   });
 }
-function $4(t = {}) {
+function F4(t = {}) {
   return Kn({
     kind: "parrot",
     summary: "A parrot: bright, with a big hooked beak and a long tail; squawks, bobs, flies and lands on a perch, gripping it.",
@@ -21243,13 +21409,13 @@ function $4(t = {}) {
     stoop: 10
   });
 }
-const Er = { car: PS, truck: IS, bus: OS, tractor: CS, cart: _S, trainCar: RS, bike: HS, motorbike: LS, tree: FS, house: DS, chair: qS, desk: KS, bed: GS, door: VS, wheelchair: QS, helicopter: n4, airplane: r4, horse: f4, dog: u4, cat: g4, cow: p4, goat: m4, rabbit: y4, squirrel: b4, songbird: M4, crow: x4, chicken: S4, pigeon: T4, duck: E4, owl: A4, parrot: $4 };
-function Up(t, e = {}) {
+const Er = { car: WS, truck: NS, bus: DS, tractor: BS, cart: zS, trainCar: qS, bike: YS, motorbike: jS, tree: KS, house: US, chair: ZS, desk: e4, bed: s4, door: o4, wheelchair: l4, helicopter: d4, airplane: u4, horse: v4, dog: M4, cat: x4, cow: S4, goat: T4, rabbit: E4, squirrel: A4, songbird: O4, crow: C4, chicken: _4, pigeon: R4, duck: H4, owl: L4, parrot: F4 };
+function em(t, e = {}) {
   const n = Er[t];
   if (!n) throw new Error(dt("prop preset", t, Object.keys(Er)));
   return n(e);
 }
-const Ql = ["do", "at", "for", "to", "toward", "speed", "open", "on", "height", "wind"], tc = { viewer: 0, right: 1, away: 2, left: 3 }, P4 = 420, Vp = {
+const Ql = ["do", "at", "for", "to", "toward", "speed", "open", "on", "height", "wind"], tc = { viewer: 0, right: 1, away: 2, left: 3 }, W4 = 420, nm = {
   hold: {
     summary: "Holds still (`for` ms, default 1000).",
     run: (t, e, n) => ({ end: n + (e.for ?? 1e3) })
@@ -21277,10 +21443,10 @@ const Ql = ["do", "at", "for", "to", "toward", "speed", "open", "on", "height", 
   }
 };
 function ih(t) {
-  return { ...Vp, ...t.actions };
+  return { ...nm, ...t.actions };
 }
 const Xa = (t) => typeof t == "number" && Number.isFinite(t);
-function I4(t, e) {
+function N4(t, e) {
   if (!Array.isArray(t)) return [{ level: "error", beat: -1, message: `Beats must be an array of { do: … } objects (got ${typeof t}).` }];
   const n = ih(e), s = Object.keys(n), r = [];
   return t.forEach((o, i) => {
@@ -21301,8 +21467,8 @@ function I4(t, e) {
       l[c] !== void 0 && typeof l[c] != "boolean" && a(`\`${c}\` is true or false (got ${JSON.stringify(l[c])}).`);
   }), r;
 }
-function O4(t, e, n, s = {}) {
-  const r = I4(n, e).filter((v) => v.level === "error");
+function D4(t, e, n, s = {}) {
+  const r = N4(n, e).filter((v) => v.level === "error");
   if (r.length > 0) throw new Error(`propScript (${e.kind}): ${r.length} problem(s) in the beats:
 ${r.map((v) => `  beat ${v.beat}: ${v.message}`).join(`
 `)}`);
@@ -21343,7 +21509,7 @@ ${r.map((v) => `  beat ${v.beat}: ${v.message}`).join(`
     turnTo(v, T) {
       const A = typeof T == "number" ? T : tc[T], P = h.turn, C = [A - 4, A, A + 4].map((Y) => ({ t: Y, d: Math.abs(Y - P) })).sort((Y, J) => Y.d - J.d || Math.abs(Y.t) - Math.abs(J.t))[0];
       if (C.d < 1e-3) return v;
-      const L = v + P4 * Math.max(1, C.d);
+      const L = v + W4 * Math.max(1, C.d);
       return k.key(L, { turn: C.t }), L;
     },
     effect(v) {
@@ -21360,12 +21526,12 @@ ${r.map((v) => `  beat ${v.beat}: ${v.message}`).join(`
     const T = Math.max(v.at ?? w, d[d.length - 1].time), A = c[v.do].run(k, v, T);
     A.end > d[d.length - 1].time && d.push({ time: A.end, pose: { ...h } }), y.push({ start: T, end: A.end, ...A.contact !== void 0 ? { contact: A.contact } : {}, ...A.release !== void 0 ? { release: A.release } : {} }), w = A.end;
   }
-  const x = Sp(s.style ?? "snappy"), E = { ...x, anticipation: x.anticipation * l, overshoot: x.overshoot * l }, M = Uc(H4(d), e.acting, { style: E }), S = [
+  const x = Ip(s.style ?? "snappy"), E = { ...x, anticipation: x.anticipation * l, overshoot: x.overshoot * l }, M = Uc(Y4(d), e.acting, { style: E }), S = [
     // Controls keyed exactly (wheels, rotors) are not acted.
     ...Object.entries(M).filter(([v]) => !f.has(v)).map(([v, T]) => ({ id: `${t}-${v}`, target: t, property: v, keyframes: T })),
-    ...[...f].map(([v, T]) => ({ id: `${t}-${v}`, target: t, property: v, keyframes: L4(T) }))
+    ...[...f].map(([v, T]) => ({ id: `${t}-${v}`, target: t, property: v, keyframes: j4(T) }))
   ];
-  for (const v of _4(t, e, S, w, d[0].pose)) {
+  for (const v of z4(t, e, S, w, d[0].pose)) {
     const T = S.findIndex((I) => I.property === v.property);
     if (T < 0) {
       S.push(v);
@@ -21376,31 +21542,31 @@ ${r.map((v) => `  beat ${v.beat}: ${v.message}`).join(`
   }
   return { tracks: S, duration: w, beats: y, effects: u };
 }
-const C4 = 1500;
-function _4(t, e, n, s, r) {
+const B4 = 1500;
+function z4(t, e, n, s, r) {
   if (!e.follow?.length) return [];
   const o = new Wt({ id: `${t}-follow`, tracks: n.filter((a) => a.property === "turn" || e.follow.some((l) => l.of === a.property)) }), i = (a, l) => {
     const c = o.getStateAtTime(a).values.get(t)?.get(l);
     return typeof c == "number" ? c : r[l] ?? 0;
   };
   return e.follow.map((a) => {
-    const l = s + C4, c = yo((f) => i(f, a.of), { start: 0, end: l, stiffness: a.stiffness, damping: a.damping }), h = a.limit ?? 1 / 0, d = c.map(({ time: f, value: u }) => {
+    const l = s + B4, c = yo((f) => i(f, a.of), { start: 0, end: l, stiffness: a.stiffness, damping: a.damping }), h = a.limit ?? 1 / 0, d = c.map(({ time: f, value: u }) => {
       const p = Math.sin(i(f, "turn") * Math.PI / 2), g = (u - i(f, a.of)) * p;
       return { time: f, value: Math.max(-h, Math.min(h, g * a.per)) };
     });
     return { id: `${t}-${a.control}`, target: t, property: a.control, keyframes: d };
   });
 }
-const R4 = 20;
-function H4(t) {
+const q4 = 20;
+function Y4(t) {
   const e = [...t].sort((s, r) => s.time - r.time), n = [];
   for (const s of e) {
     const r = n[n.length - 1];
-    r && s.time - r.time < R4 ? n[n.length - 1] = { ...s, time: r.time } : n.push(s);
+    r && s.time - r.time < q4 ? n[n.length - 1] = { ...s, time: r.time } : n.push(s);
   }
   return n;
 }
-function L4(t) {
+function j4(t) {
   const e = t.map((s, r) => ({ k: s, i: r })).sort((s, r) => s.k.time - r.k.time || s.i - r.i), n = [];
   for (const { k: s } of e)
     n.length > 0 && n[n.length - 1].time === s.time ? n[n.length - 1] = s : n.push(s);
@@ -21410,7 +21576,7 @@ const dn = Object.freeze({
   test: Object.freeze({ name: "Test", inningsPerSide: 2, oversPerInnings: null, ballsPerOver: 6, freeHitAfterNoBall: !1, summary: "Multi-day cricket. Each side can have two innings; there is no innings over limit." }),
   odi: Object.freeze({ name: "ODI", inningsPerSide: 1, oversPerInnings: 50, ballsPerOver: 6, freeHitAfterNoBall: !0, summary: "One innings per side, up to 50 overs. A no-ball gives a free hit on the next legitimate delivery." }),
   t20: Object.freeze({ name: "T20", inningsPerSide: 1, oversPerInnings: 20, ballsPerOver: 6, freeHitAfterNoBall: !0, summary: "One innings per side, up to 20 overs. A no-ball gives a free hit on the next legitimate delivery." })
-}), Jp = Object.freeze({ adults: "Adults", men: "Men", children: "Children", mixed: "Mixed cast" }), Ar = Object.freeze({
+}), sm = Object.freeze({ adults: "Adults", men: "Men", children: "Children", mixed: "Mixed cast" }), Ar = Object.freeze({
   bowler: "Bowler",
   keeper: "Wicketkeeper",
   fielder: "Extra cover",
@@ -21452,7 +21618,7 @@ function ec(t, e) {
 function ws(t, e, n = 0) {
   return Math.hypot(e[0] - t[0], e[2] - t[2]) < 1e-3 ? n : ec(Math.atan2(e[0] - t[0], e[2] - t[2]) * 2 / Math.PI, n);
 }
-function Zp() {
+function rm() {
   return {
     turn: 1,
     "head.turn": 90,
@@ -21470,7 +21636,7 @@ function nc(t, e) {
   if (n.parent || n.rotation?.some((s) => s !== 0) || n.quaternion || n.scale !== void 0) throw new Error(`cricketAction: '${e}' must use position and pose.turn, without a transformed parent, scale or object rotation`);
   return { object: n, who: Lr({ ...n.character, height: n.height ?? 1.78 }) };
 }
-function Qp(t) {
+function om(t) {
   return { position: [...t.object.position ?? [0, 0, 0]], pose: { ...lt, ...t.object.pose } };
 }
 function _s(t, e, n, s) {
@@ -21481,7 +21647,7 @@ function $r(t, e, n) {
   const s = _s(t, e, `arm.${n}`, 2), r = _s(t, e, `arm.${n}`, 1);
   return Tt(s, ah(ne(fe(s, r)), t.who.lineWidth * 0.5));
 }
-function F4(t, e, n) {
+function K4(t, e, n) {
   const s = { ...e.pose, "head.turn": 0, "head.nod": 0, "head.tilt": 0 }, r = qn(t.who.plan, s, { height: t.who.height, contact: t.who.contact }).head, o = fe(n, Tt(e.position, r.center)), i = r.axes.map((c) => Ue(o, c)), a = Math.atan2(i[0], i[2]) * 180 / Math.PI, l = Math.atan2(-i[1], Math.hypot(i[0], i[2])) * 180 / Math.PI;
   return { ...e, pose: { ...e.pose, "head.turn": Math.max(-90, Math.min(90, a)), "head.nod": Math.max(-25, Math.min(30, l)), "head.tilt": 0 } };
 }
@@ -21491,18 +21657,18 @@ function on(t, e, n, s, r = "hold") {
     const a = { ...e, pose: o }, l = qn(t.who.plan, o, { height: t.who.height, contact: t.who.contact }), c = Hr(t.who.plan, o, t.who.height), h = fe($r(t, a, n), _s(t, a, `arm.${n}`, 2)), d = fe(fe(fe(s, h), e.position), l.hip), f = Rr(d, (o.roll ?? 0) * Math.PI / 180), u = Tt(c.root, ee(f, -(o.turn ?? 0) * Math.PI / 2));
     o = wr(t.who.plan, o, `arm.${n}`, u, { height: t.who.height });
   }
-  for (const [i, a] of Object.entries(Et[r])) o[`hand.${n}.${i}`] = a;
+  for (const [i, a] of Object.entries(At[r])) o[`hand.${n}.${i}`] = a;
   return { ...e, pose: o };
 }
-function W4(t, e, n, s) {
+function X4(t, e, n, s) {
   const r = ne(s), o = t.who.height / 1.78;
   let i = on(t, e, "left", n);
   return i = on(t, i, "right", Tt($r(t, i, "left"), ah(r, 0.105 * o))), { ...i, bat: { grip: $r(t, i, "left"), axis: r, scale: o } };
 }
-function N4(t) {
+function G4(t) {
   return Tt(t.grip, ah(t.axis, 0.51 * t.scale));
 }
-function tm(t) {
+function im(t) {
   const e = ne(t), n = Math.max(-1, Math.min(1, e[1]));
   return n > 0.999999 ? [0, 0, 0, 1] : n < -0.999999 ? Qt([1, 0, 0], 180) : Qt(ne(gr([0, 1, 0], e)), Math.acos(n) * 180 / Math.PI).map((s) => s === 0 ? 0 : s);
 }
@@ -21523,7 +21689,7 @@ function Ga(t, e) {
 function Je(t, e) {
   if (!Array.isArray(t) || t.length !== 3 || !t.every(Number.isFinite)) throw new Error(`${e}: expected three finite coordinates`);
 }
-function em(t, e, n = 40, s = []) {
+function am(t, e, n = 40, s = []) {
   if (!Number.isFinite(t) || !Number.isFinite(e) || t < 0 || e < t) throw new Error("sampleTimes: expected finite ordered nonnegative times");
   if (!Number.isFinite(n) || n < 16 || n > 1e3) throw new Error("sampleTimes: every must be between 16 and 1000 ms");
   if ((e - t) / n > 2e4) throw new Error("sampleTimes: too many samples");
@@ -21531,8 +21697,8 @@ function em(t, e, n = 40, s = []) {
   for (let o = t + n; o < e; o += n) r.add(o);
   return [...r].sort((o, i) => o - i);
 }
-function nm(t, e) {
-  if (sm(t), !Number.isFinite(e)) throw new Error("ballFlightPoint: time must be finite");
+function lm(t, e) {
+  if (cm(t), !Number.isFinite(e)) throw new Error("ballFlightPoint: time must be finite");
   const n = Math.max(0, Math.min(1, (e - t.start) / (t.end - t.start))), s = 4 * n * (1 - n), r = t.to[0] - t.from[0], o = t.to[2] - t.from[2], i = Math.hypot(r, o) || 1;
   return [
     t.from[0] + r * n - o / i * (t.curve ?? 0) * s,
@@ -21540,14 +21706,14 @@ function nm(t, e) {
     t.from[2] + o * n + r / i * (t.curve ?? 0) * s
   ];
 }
-function sm(t) {
+function cm(t) {
   if (!t.target?.trim()) throw new Error("ballFlight: target is required");
   if (Je(t.from, "ballFlight.from"), Je(t.to, "ballFlight.to"), !Number.isFinite(t.start) || !Number.isFinite(t.end) || t.start < 0 || t.end <= t.start) throw new Error("ballFlight: end must be greater than start, both finite and nonnegative");
   if (!Number.isFinite(t.arc ?? 0) || (t.arc ?? 0) < 0 || !Number.isFinite(t.curve ?? 0)) throw new Error("ballFlight: arc must be finite and nonnegative; curve must be finite");
 }
-function oA(t) {
-  sm(t);
-  const e = em(t.start, t.end, t.every), n = e.map((s) => nm(t, s));
+function gA(t) {
+  cm(t);
+  const e = am(t.start, t.end, t.every), n = e.map((s) => lm(t, s));
   return ["x", "y", "z"].map((s, r) => ({
     id: `${t.id ?? "flight"}-${s}`,
     target: t.target,
@@ -21572,7 +21738,7 @@ function sc(t, e) {
   }
 }
 function Io(t, e, n) {
-  const s = nc(t.scene, e), r = Qp(s);
+  const s = nc(t.scene, e), r = om(s);
   for (const o of t.timeline.tracks) {
     if (o.target !== t.scene.id + "/" + e) continue;
     if (!("keyframes" in o)) throw new Error("cricketCamera: review requires baked actor tracks");
@@ -21583,19 +21749,19 @@ function Io(t, e, n) {
   }
   return { actor: s, sample: r };
 }
-function rm(t) {
+function hm(t) {
   const e = sc(t, "front-foot");
   if (!e) throw new Error("cricketCamera: front-foot view requires a release event");
   const { actor: n, sample: s } = Io(t, "bowler", e.time);
   return { point: _s(n, s, "leg.right", 2), height: n.who.height };
 }
-function om(t, e) {
+function dm(t, e) {
   const n = e === "striker-crease" ? "striker" : "bowler", s = t.landmarks[n + "-crease"];
   return Je(s, "cricketCamera.crease"), [...s];
 }
-function iA(t, e) {
+function pA(t, e) {
   if (!lh(e)) return [];
-  const n = om(t, e), s = e === "front-foot" ? rm(t).point[0] : 0;
+  const n = dm(t, e), s = e === "front-foot" ? hm(t).point[0] : 0;
   return [{
     id: "decision-review-" + e,
     name: Wi[e].name + ": crease reference",
@@ -21610,14 +21776,14 @@ function Ua(t, e, n, s) {
   return [t[0] + s * Math.cos(o) * Math.sin(r), t[1] + s * Math.sin(o), t[2] + s * Math.cos(o) * Math.cos(r)];
 }
 const Va = (t, e, n) => [t[0] + (e[0] - t[0]) * n, t[1] + (e[1] - t[1]) * n, t[2] + (e[2] - t[2]) * n];
-function D4(t, e, n) {
+function U4(t, e, n) {
   const s = { target: [0, 0, 0], yaw: 0, pitch: 15, distance: 8, ...t }, r = { ...s, ...e }, o = Va(s.target, r.target, n), i = s.position || r.position ? Va(s.position ?? Ua(s.target, s.yaw, s.pitch, s.distance), r.position ?? Ua(r.target, r.yaw, r.pitch, r.distance), n) : Ua(o, s.yaw + (r.yaw - s.yaw) * n, s.pitch + (r.pitch - s.pitch) * n, s.distance + (r.distance - s.distance) * n), a = Va(s.lookAt ?? s.target, r.lookAt ?? r.target, n), l = s.fov !== void 0 || r.fov !== void 0 ? (s.fov ?? r.fov) + ((r.fov ?? s.fov) - (s.fov ?? r.fov)) * n : void 0;
   return { position: i, lookAt: a, fov: l };
 }
-function B4(t) {
+function V4(t) {
   const e = Math.max(1, t.every ?? 33), n = Yt(t.easing ?? "ease-in-out"), s = `${t.scene}/${t.camera}`, r = [], o = [], i = [];
   for (let l = t.start; ; l = Math.min(t.end, l + e)) {
-    const c = t.end > t.start ? n((l - t.start) / (t.end - t.start)) : 1, h = D4(t.from, t.to, c);
+    const c = t.end > t.start ? n((l - t.start) / (t.end - t.start)) : 1, h = U4(t.from, t.to, c);
     if (r.push({ time: l, value: h.position }), o.push({ time: l, value: h.lookAt }), h.fov !== void 0 && i.push({ time: l, value: h.fov }), l >= t.end) break;
   }
   const a = [
@@ -21626,7 +21792,7 @@ function B4(t) {
   ];
   return i.length > 0 && a.push({ id: `${s}-move-fov`, target: s, property: "fov", keyframes: i }), a;
 }
-function z4(t) {
+function J4(t) {
   const e = Math.max(1, t.every ?? 33), n = t.offset ?? [0, 2, 6], s = t.lag ?? 0, r = `${t.scene}/${t.camera}`, o = [], i = [];
   for (let a = t.start; ; a = Math.min(t.end, a + e)) {
     const l = t.subjectAt(a), c = t.subjectAt(Math.max(t.start, a - s));
@@ -21638,12 +21804,12 @@ function z4(t) {
   ];
 }
 const ch = Object.freeze({ pitch: "Whole pitch", batter: "Batter close-up", bowler: "Bowler close-up", keeper: "Keeper close-up", field: "Whole ground", overhead: "Overhead ground", orbit: "360° ground orbit", "follow-ball": "Follow the ball", ...Object.fromEntries(Object.entries(Wi).map(([t, e]) => [t, e.name])) }), Ja = Object.freeze({ pitch: 75, batter: 145, bowler: 35, keeper: 145, field: 75, overhead: 75, orbit: 75, "follow-ball": 75, "front-foot": 90, "striker-crease": 90, "bowler-crease": 90 });
-function q4(t, e = "pitch") {
+function Z4(t, e = "pitch") {
   const n = be(ch, e, "cricketCamera.view");
   if (lh(n)) {
-    const r = om(t, n);
+    const r = dm(t, n);
     if (n === "front-foot") {
-      const c = rm(t);
+      const c = hm(t);
       return { target: [c.point[0], 0.12, (c.point[2] + r[2]) / 2], pitch: 25, distance: Math.max(2.2, 2.6 * c.height / 1.78), fov: 40 };
     }
     const o = t.landmarks[n === "striker-crease" ? "striker-wicket" : "bowler-wicket"];
@@ -21681,7 +21847,7 @@ function q4(t, e = "pitch") {
 function Za(t, e, n, s) {
   if (t !== void 0 && (!Number.isFinite(t) || t < e || t > n)) throw new Error("cricketCamera: " + s + " must be between " + e + " and " + n);
 }
-function aA(t, e = {}) {
+function mA(t, e = {}) {
   const n = be(ch, e.view ?? "pitch", "cricketCamera.view"), s = e.yaw ?? Ja[n];
   if (!Number.isFinite(s)) throw new Error("cricketCamera: yaw must be finite");
   const r = (s % 360 + 360) % 360, o = e.zoom ?? 1;
@@ -21690,7 +21856,7 @@ function aA(t, e = {}) {
   if (!Number.isFinite(a) || a < 16 || a > 1e3) throw new Error("cricketCamera: every must be between 16 and 1000 ms");
   if (Za(e.pitch, 0, 89, "pitch"), Za(e.distance, 0.5, 2e3, "distance"), Za(e.fov, 10, 100, "fov"), e.target !== void 0 && (Je(e.target, "cricketCamera.target"), n === "follow-ball"))
     throw new Error("cricketCamera: target override is not supported by follow-ball");
-  const l = q4(t, n), c = e.pitch ?? l.pitch, h = e.distance ?? l.distance, d = i(e.fov ?? l.fov), f = e.target ? [...e.target] : l.target ?? [0, 0, 0], u = t.scene.id + "/camera", p = (g) => {
+  const l = Z4(t, n), c = e.pitch ?? l.pitch, h = e.distance ?? l.distance, d = i(e.fov ?? l.fov), f = e.target ? [...e.target] : l.target ?? [0, 0, 0], u = t.scene.id + "/camera", p = (g) => {
     if (e.distance === void 0 && e.target === void 0) return g;
     const m = g.find((y) => y.property === "position");
     if (!m || !("keyframes" in m)) return g;
@@ -21711,17 +21877,17 @@ function aA(t, e = {}) {
         for (; M < E.length - 2 && v - (x.delay ?? 0) > E[M + 1].time; ) M++;
         return M !== T && (S = new $n({ ...x, keyframes: E.slice(M, M + 2) })), S.getValueAtTime(v);
       };
-    }), m = (Math.atan2(5, 6) * 180 / Math.PI + r - Ja["follow-ball"]) * Math.PI / 180, b = c * Math.PI / 180, k = r === Ja["follow-ball"] && (e.pitch === void 0 || e.pitch === l.pitch) && (e.distance === void 0 || e.distance === l.distance) ? [5, 3, 6] : [Math.sin(m) * Math.cos(b) * h, Math.sin(b) * h, Math.cos(m) * Math.cos(b) * h], y = z4({ scene: t.scene.id, camera: "camera", start: 0, end: t.duration, every: a, offset: k, subjectAt: (w) => g.map((x) => x(w)) });
+    }), m = (Math.atan2(5, 6) * 180 / Math.PI + r - Ja["follow-ball"]) * Math.PI / 180, b = c * Math.PI / 180, k = r === Ja["follow-ball"] && (e.pitch === void 0 || e.pitch === l.pitch) && (e.distance === void 0 || e.distance === l.distance) ? [5, 3, 6] : [Math.sin(m) * Math.cos(b) * h, Math.sin(b) * h, Math.cos(m) * Math.cos(b) * h], y = J4({ scene: t.scene.id, camera: "camera", start: 0, end: t.duration, every: a, offset: k, subjectAt: (w) => g.map((x) => x(w)) });
     return p([...y, { id: u + "-zoom-fov", target: u, property: "fov", keyframes: [{ time: 0, value: d }, { time: t.duration, value: d }] }]);
   }
-  return p(B4({ scene: t.scene.id, camera: "camera", start: 0, end: t.duration, every: a, easing: "linear", from: { target: f, yaw: r, pitch: c, distance: h, fov: d }, to: { yaw: n === "orbit" ? r + 360 : r } }));
+  return p(V4({ scene: t.scene.id, camera: "camera", start: 0, end: t.duration, every: a, easing: "linear", from: { target: f, yaw: r, pitch: c, distance: h, fov: d }, to: { yaw: n === "orbit" ? r + 360 : r } }));
 }
 const rc = Object.freeze({
   mcc: Object.freeze({ name: "MCC", poppingCreaseHalfWidth: 1.83, fieldingRadius: null, summary: "MCC minimum crease markings. The base Laws do not prescribe a limited-over restriction area." }),
   "icc-men": Object.freeze({ name: "ICC men", poppingCreaseHalfWidth: 7.5, fieldingRadius: 27.43, summary: "ICC men: extended crease markings; ODI/T20 restriction-area arcs have a 27.43 m radius." }),
   "icc-women": Object.freeze({ name: "ICC women", poppingCreaseHalfWidth: 7.5, fieldingRadius: 23, summary: "ICC women: extended crease markings; ODI/T20 restriction-area arcs have a 23 m radius." })
 });
-function Y4(t) {
+function Q4(t) {
   const [e, n] = t.centres, s = Math.hypot(n[0] - e[0], n[2] - e[2]), r = (n[0] - e[0]) / s, o = (n[2] - e[2]) / s, i = [];
   for (let a = 0; a < 2; a++) {
     const l = a === 0 ? n : e;
@@ -21732,7 +21898,7 @@ function Y4(t) {
   }
   return i;
 }
-function j4(t, e) {
+function tT(t, e) {
   Je(e, "cricketFieldingAreaContains.point");
   const n = t.fieldingArea;
   if (n == null) return null;
@@ -21743,17 +21909,17 @@ function j4(t, e) {
   const o = r[0] - s[0], i = r[2] - s[2], a = o * o + i * i, l = a ? Math.max(0, Math.min(1, ((e[0] - s[0]) * o + (e[2] - s[2]) * i) / a)) : 0;
   return Math.hypot(e[0] - s[0] - l * o, e[2] - s[2] - l * i) <= n.radius + 1e-9;
 }
-function K4(t) {
+function eT(t) {
   return Object.keys(Ar).flatMap((e) => {
     const n = t.scene.objects.find((r) => r.id === e && r.kind === "character");
     if (!n) return [];
     if (n.parent) throw new Error(`cricketFieldingPositions: '${e}' must be unparented for setup markers`);
     const s = [...n.position ?? [0, 0, 0]];
-    return [{ id: e, name: n.name ?? Ar[e], position: s, inside: j4(t, s) }];
+    return [{ id: e, name: n.name ?? Ar[e], position: s, inside: tT(t, s) }];
   });
 }
-function lA(t) {
-  return t.fieldingArea ? K4(t).map((e) => ({
+function yA(t) {
+  return t.fieldingArea ? eT(t).map((e) => ({
     id: `fielding-review-${e.id}`,
     name: `${e.name}: ${e.inside ? "inside" : "outside"} restriction area`,
     kind: "line",
@@ -21764,7 +21930,7 @@ function lA(t) {
   })) : [];
 }
 const Vt = Object.freeze({ length: 20.12, width: 3.05, poppingCrease: 1.22, returnCrease: 1.32, stumpHeight: 0.711, wicketWidth: 0.2286 });
-function X4(t) {
+function nT(t) {
   if (!t.id?.trim()) throw new Error("cricketPlayer: id is required");
   be({ batter: 1, bowler: 1, keeper: 1, fielder: 1, umpire: 1 }, t.role, "cricketPlayer.role");
   const e = be(si, t.preset ?? "youngMan", "cricketPlayer.preset"), n = be(dn, t.format ?? "t20", "cricketPlayer.format"), s = be({ none: 1, cap: 1, "sun-hat": 1 }, t.headwear ?? "none", "cricketPlayer.headwear"), r = e === "childBoy" || e === "childGirl", o = t.height ?? (r ? 1.24 : 1.78);
@@ -21773,22 +21939,22 @@ function X4(t) {
   const i = t.role === "umpire" ? "#f5ebd5" : n === "test" ? "#f5f0df" : t.color ?? "#3577b5", a = JSON.parse(JSON.stringify({
     ...si[e],
     ...t.appearance,
-    outfit: mx("casual", { top: "shirt", shirt: i, trousers: t.role === "umpire" ? "#405058" : i, bottom: "trousers", trouserStyle: "plain", sleeves: "short", collar: !0, tie: null, shoes: "boots", shoeColor: "#f3ead7" }),
+    outfit: Tx("casual", { top: "shirt", shirt: i, trousers: t.role === "umpire" ? "#405058" : i, bottom: "trousers", trouserStyle: "plain", sleeves: "short", collar: !0, tie: null, shoes: "boots", shoeColor: "#f3ead7" }),
     hat: s === "none" ? null : { style: s === "sun-hat" ? "sunHat" : "cap", color: i }
   }));
-  return { id: t.id, name: t.role, kind: "character", look: "pen", height: o, position: [...t.position ?? [0, 0, 0]], character: a, pose: t.role === "batter" ? Zp() : { turn: t.role === "keeper" ? 2 : 0 } };
+  return { id: t.id, name: t.role, kind: "character", look: "pen", height: o, position: [...t.position ?? [0, 0, 0]], character: a, pose: t.role === "batter" ? rm() : { turn: t.role === "keeper" ? 2 : 0 } };
 }
 function Oo(t, e, n, s, r = 0) {
   return { id: t, kind: "mesh", position: e, geometry: { type: "box", size: n }, material: s, layer: r };
 }
-function G4(t, e) {
+function sT(t, e) {
   const n = Vt.stumpHeight, s = (Vt.wicketWidth - 0.036) / 2;
   return [
     ...[-1, 0, 1].map((r, o) => ({ id: `${t}-stump-${o}`, kind: "mesh", position: [r * s, n / 2, e], geometry: { type: "cylinder", radius: 0.018, height: n, segments: 10 }, material: "wicket" })),
     ...[-1, 1].map((r, o) => Oo(`${t}-bail-${o}`, [r * s / 2, n + 0.015, e], [0.105, 0.025, 0.035], "bail"))
   ];
 }
-function mf(t, e) {
+function Mf(t, e) {
   return [
     { id: t, kind: "group", scale: e, visible: !1 },
     Oo(`${t}-grip`, [0, 0.1, 0], [0.036, 0.28, 0.036], "bat-grip"),
@@ -21796,8 +21962,8 @@ function mf(t, e) {
     Oo(`${t}-label`, [0, 0.41, 0.029], [0.07, 0.16, 4e-3], "bat-label")
   ].map((s, r) => r === 0 ? s : { ...s, parent: t });
 }
-function im(t = {}) {
-  const e = be(dn, t.format ?? "t20", "cricketField.format"), n = be(Jp, t.cast ?? "adults", "cricketField.cast"), s = be(rc, t.markingProfile ?? "icc-men", "cricketField.markingProfile"), r = rc[s], o = t.boundaryRadius ?? 64;
+function fm(t = {}) {
+  const e = be(dn, t.format ?? "t20", "cricketField.format"), n = be(sm, t.cast ?? "adults", "cricketField.cast"), s = be(rc, t.markingProfile ?? "icc-men", "cricketField.markingProfile"), r = rc[s], o = t.boundaryRadius ?? 64;
   if (!Number.isFinite(o) || o < 24 || o > 250) throw new Error("cricketField: boundaryRadius must be between 24 and 250 metres");
   const i = t.id ?? "cricket";
   if (!i.trim()) throw new Error("cricketField: id is required");
@@ -21815,10 +21981,10 @@ function im(t = {}) {
     { id: "pitch", kind: "mesh", layer: -2, geometry: { type: "plane", size: [Vt.width, Vt.length] }, position: [0, 8e-3, 0], material: "pitch" },
     { id: "boundary", kind: "line", layer: -1, closed: !0, width: 0.15, color: "#f8f2db", points: Array.from({ length: 96 }, (p, g) => [Math.cos(g * Math.PI / 48) * o, 0.022, Math.sin(g * Math.PI / 48) * o]) }
   ];
-  l && h.push({ id: "fielding-circle", kind: "line", layer: -1, closed: !0, width: 0.06, color: "#d6e4c8", points: Y4(l) });
+  l && h.push({ id: "fielding-circle", kind: "line", layer: -1, closed: !0, width: 0.06, color: "#d6e4c8", points: Q4(l) });
   for (const p of [-1, 1]) {
     const g = p > 0 ? "striker" : "bowler", m = p * a, b = m - p * Vt.poppingCrease;
-    h.push(...G4(g, m));
+    h.push(...sT(g, m));
     const k = (y, w) => h.push({ id: `${g}-${y}`, kind: "line", layer: -1, color: "#fffdf0", width: 0.045, points: w });
     k("popping-line", [[-r.poppingCreaseHalfWidth, 0.02, b], [r.poppingCreaseHalfWidth, 0.02, b]]), k("bowling-line", [[-1.32, 0.02, m], [1.32, 0.02, m]]);
     for (const y of [-1, 1]) k(`return-line-${y < 0 ? "left" : "right"}`, [[y * 1.32, 0.02, b], [y * 1.32, 0.02, m + p * 2.5]]);
@@ -21843,7 +22009,7 @@ function im(t = {}) {
   d.forEach(([p, g, m], b) => {
     const k = n === "children" || n === "mixed" && b % 3 === 0, y = n === "men" ? "youngMan" : k ? b % 2 ? "childGirl" : "childBoy" : b % 2 ? "youngWoman" : "youngMan", w = Math.hypot(m[0], m[2]), x = w > o * 0.88 ? [m[0] * o * 0.88 / w, 0, m[2] * o * 0.88 / w] : [...m];
     c[p] = [...x];
-    const E = X4({ id: p, role: g, preset: y, format: e, position: x, color: g === "batter" ? t.battingColor ?? "#397cb9" : t.fieldingColor ?? "#bf604e" });
+    const E = nT({ id: p, role: g, preset: y, format: e, position: x, color: g === "batter" ? t.battingColor ?? "#397cb9" : t.fieldingColor ?? "#bf604e" });
     if (Object.hasOwn(Ar, p) && (E.name = Ar[p]), p !== "batter") {
       const M = p === "non-striker" || p === "bowler" ? d[0][2] : d.find(([S]) => S === "bowler")[2];
       E.pose = { turn: ws(x, M) };
@@ -21851,7 +22017,7 @@ function im(t = {}) {
     h.push(E);
   });
   const f = (p) => h.find((g) => g.id === p).height / 1.78;
-  h.push(...mf("bat", f("batter")), ...mf("non-striker-bat", f("non-striker"))), h.push({ id: "ball", kind: "mesh", position: [0, 0.075, 0], geometry: { type: "sphere", radius: 0.075, segments: 12 }, material: "ball" }), h.push({ id: "lbw-guide", kind: "group", visible: !1 }, { id: "lbw-projection", kind: "line", parent: "lbw-guide", points: [[0, 0, 0], [0, 1, 0]], width: 0.04, color: "#e9ae38" });
+  h.push(...Mf("bat", f("batter")), ...Mf("non-striker-bat", f("non-striker"))), h.push({ id: "ball", kind: "mesh", position: [0, 0.075, 0], geometry: { type: "sphere", radius: 0.075, segments: 12 }, material: "ball" }), h.push({ id: "lbw-guide", kind: "group", visible: !1 }, { id: "lbw-projection", kind: "line", parent: "lbw-guide", points: [[0, 0, 0], [0, 1, 0]], width: 0.04, color: "#e9ae38" });
   const u = (p) => ({ color: p, shading: "toon", outline: { color: "#69513a", width: 0.8 } });
   return { format: e, boundaryRadius: o, landmarks: c, markingProfile: s, fieldingArea: l, scene: {
     id: i,
@@ -21882,7 +22048,7 @@ function tl(t, e, n) {
   const s = (t.pose.turn ?? 0) * Math.PI / 2;
   return Tt(t.position, [Math.sin(s) * e, n, Math.cos(s) * e]);
 }
-function U4(t, e, n, s, r) {
+function rT(t, e, n, s, r) {
   const o = `${e}/${n.object.id}`, i = { ...lt, ...n.object.pose }, a = new Set(r.flatMap((l) => Object.keys(l.pose)));
   for (const l of a) {
     const c = i[l] ?? 0;
@@ -21892,22 +22058,22 @@ function U4(t, e, n, s, r) {
     r.some((h) => h.position[l] !== (n.object.position?.[l] ?? 0)) && t.push({ id: `${n.object.id}-${c}`, target: o, property: c, keyframes: s.map((h, d) => ({ time: h, value: r[d].position[l] })) });
   if (r[0].bat) {
     const l = n.object.id === "batter" ? "bat" : "non-striker-bat", c = `${e}/${l}`;
-    t.push({ id: `${l}-visible`, target: c, property: "visible", keyframes: [{ time: 0, value: 1 }] }), t.push({ id: `${l}-position`, target: c, property: "position", keyframes: s.map((h, d) => ({ time: h, value: [...r[d].bat.grip] })) }), t.push({ id: `${l}-rotation`, target: c, property: "quaternion", interpolation: "slerp", keyframes: s.map((h, d) => ({ time: h, value: tm(r[d].bat.axis) })) });
+    t.push({ id: `${l}-visible`, target: c, property: "visible", keyframes: [{ time: 0, value: 1 }] }), t.push({ id: `${l}-position`, target: c, property: "position", keyframes: s.map((h, d) => ({ time: h, value: [...r[d].bat.grip] })) }), t.push({ id: `${l}-rotation`, target: c, property: "quaternion", interpolation: "slerp", keyframes: s.map((h, d) => ({ time: h, value: im(r[d].bat.axis) })) });
   }
 }
-function V4(t, e) {
+function oT(t, e) {
   const n = { runs: 0, extras: 0, wickets: 0, legalBall: !0, freeHitNext: !1 };
   t === "running" && (n.runs = 1), t === "four" && (n.runs = 4), t === "six" && (n.runs = 6), (t === "wide" || t === "no-ball") && (n.extras = 1, n.legalBall = !1), t === "no-ball" && (n.freeHitNext = dn[e].freeHitAfterNoBall);
   const r = { catch: "caught", bowled: "bowled", lbw: "lbw", stumping: "stumped", "run-out": "run-out" }[t];
   return r && (n.wickets = 1, n.dismissal = r), n;
 }
-function J4(t, e = {}) {
-  return am(t, e);
+function iT(t, e = {}) {
+  return um(t, e);
 }
-function am(t, e, n) {
+function um(t, e, n) {
   const s = be(fs, e.action ?? "bowling", "cricketAction.action"), r = n ? n.delivery.legality === "no-ball" : s === "no-ball", o = n ? n.delivery.legality === "wide" : s === "wide", i = n ? n.delivery.style === "spin" : s === "spin";
   be(dn, t.format, "cricketAction.format");
-  const a = n?.result ?? V4(s, t.format), l = e.duration ?? 6e3;
+  const a = n?.result ?? oT(s, t.format), l = e.duration ?? 6e3;
   if (!Number.isFinite(l) || l < 4e3 || l > 6e4) throw new Error("cricketAction: duration must be between 4000 and 60000 ms");
   const c = t.scene.id;
   for (const $ of ["ball", "bat", "non-striker-bat", "lbw-guide", "striker-bail-0", "striker-bail-1", "bowler-bail-0", "bowler-bail-1"])
@@ -21915,7 +22081,7 @@ function am(t, e, n) {
   const h = Object.fromEntries(["batter", "non-striker", "bowler", "keeper", "fielder", "umpire"].map(($) => [$, nc(t.scene, $)]));
   for (const $ of ["slip", "point", "cover", "mid-off", "mid-on", "square-leg", "fine-leg", "third-man", "square-umpire"])
     t.scene.objects.some((R) => R.id === $ && R.kind === "character") && (h[$] = nc(t.scene, $));
-  const d = ($) => h[$].who.height, f = ($) => Qp(h[$]), u = ($) => Math.round($ * 6e3 / l * 1e9) / 1e9, p = ($) => $ * l / 6e3, g = ["batting", "defend", "running", "four", "six", "catch", "fielding", "throw", "run-out"].includes(s), m = ["bowling", "spin", "no-ball", "stumping"].includes(s), b = ["catch", "fielding", "throw", "run-out", "batting", "running"].includes(s), k = s === "running" || s === "run-out", y = /* @__PURE__ */ new Map(), w = [f("bowler").position[0], 0, r ? -8.25 : -9.55], x = s === "fielding" ? [10.5, 0, 2] : [9, 0, -1], E = f("fielder").position, M = ($, R) => {
+  const d = ($) => h[$].who.height, f = ($) => om(h[$]), u = ($) => Math.round($ * 6e3 / l * 1e9) / 1e9, p = ($) => $ * l / 6e3, g = ["batting", "defend", "running", "four", "six", "catch", "fielding", "throw", "run-out"].includes(s), m = ["bowling", "spin", "no-ball", "stumping"].includes(s), b = ["catch", "fielding", "throw", "run-out", "batting", "running"].includes(s), k = s === "running" || s === "run-out", y = /* @__PURE__ */ new Map(), w = [f("bowler").position[0], 0, r ? -8.25 : -9.55], x = s === "fielding" ? [10.5, 0, 2] : [9, 0, -1], E = f("fielder").position, M = ($, R) => {
     let q = y.get($);
     q || (q = /* @__PURE__ */ new Map(), y.set($, q));
     const G = q.get(R);
@@ -21937,7 +22103,7 @@ function am(t, e, n) {
           [6e3, { turn: 0, "head.turn": 10 }]
         ]);
       i && (W.pose = { ...W.pose, "arm.right.spread": 18, "head.tilt": -5 });
-      for (const [U, F] of Object.entries(R < jt ? Et.hold : Et.open)) W.pose[`hand.right.${U}`] = F;
+      for (const [U, F] of Object.entries(R < jt ? At.hold : At.open)) W.pose[`hand.right.${U}`] = F;
     } else if ($ === "batter" || $ === "non-striker") {
       const B = d($);
       if (s === "lbw" && $ === "batter" && (W.position[0] = 0), s === "stumping" && $ === "batter" && (W.position[2] -= 1.1 * Rt(Ot(R, 2150, 2800))), k && R > 3050) {
@@ -21946,7 +22112,7 @@ function am(t, e, n) {
         const Z = $r(N, W, "right");
         W.bat = { grip: Z, axis: ne([0.7, -0.35, 0.5]), scale: B / 1.78 };
       } else {
-        W.pose = { ...W.pose, ...$ === "batter" ? Zp() : { turn: 0.15, "leg.left.knee": 8, "leg.right.knee": 8 } };
+        W.pose = { ...W.pose, ...$ === "batter" ? rm() : { turn: 0.15, "leg.left.knee": 8, "leg.right.knee": 8 } };
         let F = [0, -1, $ === "batter" ? 0.05 : 0.12], D = Tt(W.position, [B * 0.15, B * 0.44, B * 0.04]);
         if ($ === "non-striker" && (D = Tt(W.position, [B * 0.08, B * 0.44, B * 0.17])), $ === "batter") {
           const Z = Rt(Ot(R, 2100, 2600)) * (1 - Rt(Ot(R, 2600, St))), O = Rt(Ot(R, 2600, St)) * (1 - Rt(Ot(R, St, 3800))), j = Rt(Ot(R, St, 3250)) * (1 - Rt(Ot(R, 3250, 4e3)));
@@ -21959,7 +22125,7 @@ function am(t, e, n) {
             F = ne([0.15 * et, -1 + 1.85 * et, 0.05 + 0.55 * et]), D = Tt(W.position, [B * (0.15 + 0.03 * et), B * (0.44 + 0.14 * et), B * (0.04 + 0.16 * et)]);
           }
         }
-        W = W4(N, W, D, F);
+        W = X4(N, W, D, F);
       }
     } else if ($ === "keeper") {
       W.pose = { ...W.pose, turn: ws(W.position, f("bowler").position, 2), lean: 20, "leg.left.swing": 22, "leg.right.swing": 22, "leg.left.knee": 50, "leg.right.knee": 50 }, o && (W.position[0] = 2.15 * Rt(Ot(R, 2900, 3500))), s === "stumping" && (W.position[2] -= 0.85 * Rt(Ot(R, 3400, 3900)));
@@ -21988,7 +22154,7 @@ function am(t, e, n) {
       else if (s === "four") B = { ...B, "arm.right.spread": 90 - 70 * (0.5 + Math.sin((R - 5100) / 180) * 0.5), "arm.right.elbow": 12 };
       else if (["catch", "bowled", "lbw", "stumping", "run-out"].includes(s)) {
         B = { ...B, "arm.right.swing": 165, "arm.right.elbow": 0 };
-        for (const [F, D] of Object.entries(Et.point)) B[`hand.right.${F}`] = D;
+        for (const [F, D] of Object.entries(At.point)) B[`hand.right.${F}`] = D;
       }
       if (n) {
         const F = { ...lt }, D = [[0, F]];
@@ -22002,7 +22168,7 @@ function am(t, e, n) {
           let j = B;
           if (a.wickets) {
             j = { ...F, "arm.right.swing": 165, "arm.right.elbow": 0 };
-            for (const [et, it] of Object.entries(Et.point)) j[`hand.right.${et}`] = it;
+            for (const [et, it] of Object.entries(At.point)) j[`hand.right.${et}`] = it;
           }
           D.push([O, Z], [O + 350, j]);
         }
@@ -22011,7 +22177,7 @@ function am(t, e, n) {
         W.pose = li(W.pose, B, Rt(Ot(R, s === "no-ball" ? jt : s === "wide" ? 3100 : U, (s === "no-ball" ? jt : s === "wide" ? 3100 : U) + 350)));
     }
     return q.set(R, W), W;
-  }, S = ($, R) => $r(h[$], M($, R), "right"), v = g ? N4(M("batter", St).bat) : s === "lbw" ? kn(_s(h.batter, M("batter", St), "leg.right", 1), _s(h.batter, M("batter", St), "leg.right", 2), 0.6) : [m ? Vt.wicketWidth / 2 + 0.075 + 0.15 : 0, 0.45, 9.25], T = S("bowler", jt), A = [o ? 0.85 : i ? -0.35 : s === "lbw" ? v[0] * 0.6 : 0, 0.075, 3.9], P = S("keeper", s === "stumping" ? 3400 : 3500), I = S("fielder", Xs), C = S("fielder", Qe), L = s === "run-out" ? "bowler" : "striker", Y = s === "run-out" ? 5e3 : s === "stumping" ? 3900 : 3200, J = [t.boundaryRadius * 0.8, s === "six" ? 2.1 : 0.075, -t.boundaryRadius * 0.6], tt = ($, R, q, G, N, W = 0, B = 0) => nm({ target: `${c}/ball`, start: R, end: q, from: G, to: N, arc: W, curve: B }, $), V = ($) => {
+  }, S = ($, R) => $r(h[$], M($, R), "right"), v = g ? G4(M("batter", St).bat) : s === "lbw" ? kn(_s(h.batter, M("batter", St), "leg.right", 1), _s(h.batter, M("batter", St), "leg.right", 2), 0.6) : [m ? Vt.wicketWidth / 2 + 0.075 + 0.15 : 0, 0.45, 9.25], T = S("bowler", jt), A = [o ? 0.85 : i ? -0.35 : s === "lbw" ? v[0] * 0.6 : 0, 0.075, 3.9], P = S("keeper", s === "stumping" ? 3400 : 3500), I = S("fielder", Xs), C = S("fielder", Qe), L = s === "run-out" ? "bowler" : "striker", Y = s === "run-out" ? 5e3 : s === "stumping" ? 3900 : 3200, J = [t.boundaryRadius * 0.8, s === "six" ? 2.1 : 0.075, -t.boundaryRadius * 0.6], tt = ($, R, q, G, N, W = 0, B = 0) => lm({ target: `${c}/ball`, start: R, end: q, from: G, to: N, arc: W, curve: B }, $), V = ($) => {
     if ($ <= jt) return S("bowler", $);
     if ($ <= Ks) return tt($, jt, Ks, T, A, 0.15, i ? 0.35 : 0);
     const R = o ? Tt(P, [0, 0, -0.6]) : v;
@@ -22057,7 +22223,7 @@ function am(t, e, n) {
     R.label = a.wickets ? "Out" : "Not out", R.caption = `${$[n.ruling.reason]} ${a.runs} bat runs · ${a.extras} extras · ${a.wickets} wickets. ${a.legalBall ? "Counts as a legal ball." : "Does not count in the over."}${a.freeHitNext ? " The next delivery is a free hit; an illegal delivery carries it forward." : n.freeHit ? " This legal delivery consumes the free hit." : ""}`;
   }
   H.sort(($, R) => $.time - R.time);
-  const _ = em(0, l, e.every, [1400, 1800, jt, 2100, 2150, 2250, Ks, 2600, 2800, St, 3050, 3100, 3200, 3250, 3300, 3400, 3500, 3800, 3900, 3950, 4e3, Xs, Qe, 4350, 4450, ss, 4900, 5e3, 5100, 5150, go, Qa, 5700].map(p)), X = _.map(($) => V(u($))), nt = [];
+  const _ = am(0, l, e.every, [1400, 1800, jt, 2100, 2150, 2250, Ks, 2600, 2800, St, 3050, 3100, 3200, 3250, 3300, 3400, 3500, 3800, 3900, 3950, 4e3, Xs, Qe, 4350, 4450, ss, 4900, 5e3, 5100, 5150, go, Qa, 5700].map(p)), X = _.map(($) => V(u($))), nt = [];
   for (const [$, R] of Object.entries(h)) {
     let q = R.object.pose?.turn ?? 0, G = q;
     const N = _.map((W, B) => {
@@ -22072,9 +22238,9 @@ function am(t, e, n) {
         const j = ws(F.position, D, q);
         q = $ === "bowler" && U < 3500 ? (F.pose.turn ?? 0) + (ec(j, F.pose.turn ?? 0) - (F.pose.turn ?? 0)) * Rt(Ot(U, 3e3, 3500)) : j, F = { ...F, pose: { ...F.pose, turn: q } };
       }
-      return $ === "fielder" && b && (U === 3050 ? G = q : U > 3050 && (q = ec(F.pose.turn ?? 0, q), F = { ...F, pose: { ...F.pose, turn: q } })), F4(R, F, D);
+      return $ === "fielder" && b && (U === 3050 ? G = q : U > 3050 && (q = ec(F.pose.turn ?? 0, q), F = { ...F, pose: { ...F.pose, turn: q } })), K4(R, F, D);
     });
-    U4(nt, c, R, _, N);
+    rT(nt, c, R, _, N);
   }
   for (const [$, R] of ["x", "y", "z"].entries()) nt.push({ id: `ball-${R}`, target: `${c}/ball`, property: R, keyframes: _.map((q, G) => ({ time: q, value: X[G][$] })) });
   if (["bowled", "stumping", "run-out"].includes(s))
@@ -22086,18 +22252,18 @@ function am(t, e, n) {
     const $ = [v[0] * 0.8, v[1], Vt.length / 2], R = fe($, v);
     nt.push(
       { id: "lbw-position", target: `${c}/lbw-guide`, property: "position", keyframes: [{ time: 0, value: [...v] }] },
-      { id: "lbw-rotation", target: `${c}/lbw-guide`, property: "quaternion", interpolation: "slerp", keyframes: [{ time: 0, value: tm(R) }] },
+      { id: "lbw-rotation", target: `${c}/lbw-guide`, property: "quaternion", interpolation: "slerp", keyframes: [{ time: 0, value: im(R) }] },
       { id: "lbw-length", target: `${c}/lbw-guide`, property: "scaleY", keyframes: [{ time: 0, value: Cr(v, $) }] },
       { id: "lbw-visible", target: `${c}/lbw-guide`, property: "visible", keyframes: [{ time: 0, value: 0 }, { time: p(St) - 1e-3, value: 0 }, { time: p(St), value: 1 }] }
     );
   }
   return { action: s, duration: l, events: H, result: a, timeline: { id: `${c}-${s}`, formatVersion: 2, name: K, config: { duration: l, markers: H.map(($) => ({ id: $.id, time: $.time, label: $.label })) }, captions: { en: Object.fromEntries(H.map(($) => [$.id, $.caption])) }, tracks: nt } };
 }
-function cA(t = {}) {
-  const e = im(t);
-  return { ...e, ...J4(e, t) };
+function bA(t = {}) {
+  const e = fm(t);
+  return { ...e, ...iT(e, t) };
 }
-function hA(t, e) {
+function wA(t, e) {
   if (!Number.isFinite(e)) throw new Error("cricketEventAt: time must be finite");
   let n;
   for (const s of t) {
@@ -22118,7 +22284,7 @@ function rs(t, e, n) {
   if (!t.includes(e)) throw new Error(`cricketPlay.${n}: unknown choice '${e}'`);
   return e;
 }
-function Z4(t) {
+function aT(t) {
   const { shot: e, finish: n, fielding: s } = t;
   if (t.delivery.legality === "wide") {
     if (e !== "miss" || n !== "none" || s !== "keeper") throw new Error("cricketPlay: Wide currently supports only an untouched delivery gathered by the keeper");
@@ -22143,7 +22309,7 @@ function Z4(t) {
   }
   throw new Error(`cricketPlay: unsupported motion combination (${e}, ${n}, ${s})`);
 }
-function Q4(t) {
+function lT(t) {
   const e = rs(mn.shots, t.shot ?? "miss", "shot"), n = rs(mn.finishes, t.finish ?? "none", "finish");
   let s = e === "miss" ? "keeper" : "gather";
   (e === "defend" || n !== "none") && (s = n === "single" ? "gather" : "none");
@@ -22162,7 +22328,7 @@ function Q4(t) {
     decision: { dismissal: i }
   };
 }
-function tT(t, e) {
+function cT(t, e) {
   const n = t.decision.dismissal;
   if (!n) return { dismissal: null, reason: "no-dismissal" };
   if ({ catch: "caught", bowled: "bowled", lbw: "lbw", stumping: "stumped", "run-out": "run-out" }[e] !== n) throw new Error(`cricketPlay: '${n}' decision does not match '${e}' motion`);
@@ -22173,10 +22339,10 @@ function tT(t, e) {
   }
   return { dismissal: n, reason: "dismissal" };
 }
-function eT(t, e = {}) {
-  const n = be(dn, t.format, "cricketPlay.format"), s = Q4(e);
+function hT(t, e = {}) {
+  const n = be(dn, t.format, "cricketPlay.format"), s = lT(e);
   if (s.context.freeHit && !dn[n].freeHitAfterNoBall) throw new Error("cricketPlay: Test format does not support free-hit context");
-  const r = Z4(s), o = tT(s, r), i = s.delivery.legality === "legal", a = {
+  const r = aT(s), o = cT(s, r), i = s.delivery.legality === "legal", a = {
     runs: s.finish === "single" ? 1 : s.finish === "four" ? 4 : s.finish === "six" ? 6 : 0,
     extras: i ? 0 : 1,
     wickets: o.dismissal ? 1 : 0,
@@ -22184,19 +22350,19 @@ function eT(t, e = {}) {
     freeHitNext: dn[n].freeHitAfterNoBall && (s.delivery.legality === "no-ball" || s.context.freeHit && !i),
     ...o.dismissal ? { dismissal: o.dismissal } : {}
   };
-  return { ...am(t, { action: r, duration: e.duration, every: e.every }, { delivery: s.delivery, result: a, ruling: o, freeHit: s.context.freeHit }), play: s, ruling: o };
+  return { ...um(t, { action: r, duration: e.duration, every: e.every }, { delivery: s.delivery, result: a, ruling: o, freeHit: s.context.freeHit }), play: s, ruling: o };
 }
-function dA(t = {}) {
-  const e = im(t);
-  return { ...e, ...eT(e, t) };
+function kA(t = {}) {
+  const e = fm(t);
+  return { ...e, ...hT(e, t) };
 }
-const nT = Object.freeze({
+const dT = Object.freeze({
   "no-ball-stumps": Object.freeze({ name: "No-ball + stumps hit", options: Object.freeze({ delivery: Object.freeze({ legality: "no-ball" }), finish: "stumps", decision: Object.freeze({ dismissal: "bowled" }) }) }),
   "free-hit-catch": Object.freeze({ name: "Free hit + catch", options: Object.freeze({ context: Object.freeze({ freeHit: !0 }), shot: "drive", fielding: "catch", decision: Object.freeze({ dismissal: "caught" }) }) }),
   "no-ball-four": Object.freeze({ name: "No-ball + four", options: Object.freeze({ delivery: Object.freeze({ legality: "no-ball" }), shot: "drive", finish: "four" }) }),
   "free-hit-run-out": Object.freeze({ name: "Free hit + run-out", options: Object.freeze({ context: Object.freeze({ freeHit: !0 }), shot: "drive", fielding: "run-out", decision: Object.freeze({ dismissal: "run-out" }) }) }),
   "free-hit-wide": Object.freeze({ name: "Free hit + Wide", options: Object.freeze({ context: Object.freeze({ freeHit: !0 }), delivery: Object.freeze({ legality: "wide" }) }) })
-}), sT = {
+}), fT = {
   linear: !0,
   "ease-in": !0,
   "ease-out": !0,
@@ -22208,18 +22374,18 @@ const nT = Object.freeze({
   "ease-out-cubic": !0,
   "ease-in-out-cubic": !0
 };
-function rT(t, e = {}) {
+function uT(t, e = {}) {
   const n = {};
   for (const s of Object.keys(se)) n[s] = { summary: `Walks to \`to\` in the ${s} gait.`, needs: ["to"] };
   for (const s of Object.keys(we)) n[s] = { summary: `Moves into the ${s} pose and holds it (\`for\` ms).` };
   for (const s of Object.keys(Nn)) n[s] = { summary: `The ${s} gag (${oi(s)} ms).` };
   for (const [s, r] of Object.entries(_i)) n[s] = { ...r };
   return {
-    sports: { cricket: { actions: { ...fs }, formats: { ...dn }, casts: { ...Jp }, fieldingPositions: { ...Ar }, markingProfiles: { ...rc }, cameras: { ...ch }, decisionCameras: Wi, playComponents: mn, playExamples: nT } },
+    sports: { cricket: { actions: { ...fs }, formats: { ...dn }, casts: { ...sm }, fieldingPositions: { ...Ar }, markingProfiles: { ...rc }, cameras: { ...ch }, decisionCameras: Wi, playComponents: mn, playExamples: dT } },
     ...t ? { version: t } : {},
     timing: "JSON timelines and tracks are in milliseconds; the GSAP-style API (live.to, tf.timeline) takes seconds. Scene x grows right, y grows down, in px.",
     easings: {
-      named: Object.keys(sT),
+      named: Object.keys(fT),
       parametric: {
         "cubic-bezier": '{ type: "cubic-bezier", points: [x1, y1, x2, y2] }',
         steps: '{ type: "steps", count, position?: start | end | none | both }',
@@ -22237,9 +22403,9 @@ function rT(t, e = {}) {
     },
     canvasProperties: eh,
     stickFigure: {
-      poseFields: Su,
-      props: Tu,
-      handFields: Eu,
+      poseFields: Iu,
+      props: Ou,
+      handFields: Cu,
       poses: Object.keys(we),
       expressions: Object.keys(xt),
       gags: Object.fromEntries(Object.keys(Nn).map((s) => [s, oi(s)])),
@@ -22249,7 +22415,7 @@ function rT(t, e = {}) {
       actions: n,
       dances: Object.fromEntries(Object.entries(Bn).map(([s, r]) => [s, Object.keys(r.moves)])),
       flips: Object.fromEntries(Object.entries(Pi).map(([s, r]) => [s, r.label])),
-      handShapes: Object.keys(Et),
+      handShapes: Object.keys(At),
       mudras: Object.keys(El)
     },
     props: {
@@ -22275,7 +22441,7 @@ function rT(t, e = {}) {
       },
       beatFields: Ql,
       commonControls: Object.fromEntries(Object.entries(Wr).map(([s, r]) => [s, `${r.description}${r.unit ? ` (${r.unit})` : ""}`])),
-      commonActions: Object.fromEntries(Object.entries(Vp).map(([s, r]) => [s, r.summary])),
+      commonActions: Object.fromEntries(Object.entries(nm).map(([s, r]) => [s, r.summary])),
       presets: Object.fromEntries(
         Object.entries(Er).map(([s, r]) => {
           const o = r();
@@ -22320,23 +22486,23 @@ function rT(t, e = {}) {
       },
       poses: Object.keys(Re),
       dances: Object.keys(Ps),
-      expressions: Object.keys(og),
+      expressions: Object.keys(dg),
       faceStyles: ["simple", "anime", "oval"],
       faceShapes: ["round", "angular"],
       gags: Object.keys(Lc),
       builds: Object.keys($l),
-      hair: Object.keys(Mg),
+      hair: Object.keys($g),
       hairColors: { ...je },
-      facialHair: Object.keys(Cg),
-      glasses: Object.keys(Rg),
+      facialHair: Object.keys(Wg),
+      glasses: Object.keys(Dg),
       hats: Object.keys(_c),
-      feet: [...Ek],
-      cast: Object.keys(xp),
-      heldItems: Object.fromEntries(Object.entries(qg).map(([s, r]) => [s, r.hands])),
+      feet: [...Hk],
+      cast: Object.keys(Pp),
+      heldItems: Object.fromEntries(Object.entries(Ug).map(([s, r]) => [s, r.hands])),
       handMeetings: Object.keys(ri)
     },
-    noir: K3,
-    cosmic: tS,
+    noir: eS,
+    cosmic: cS,
     codePanel: {
       languages: zl,
       removeStyles: Bl,
@@ -22347,7 +22513,7 @@ function rT(t, e = {}) {
         "landing(piece, n, column)": "where a dropped piece will land",
         box: "the whole panel"
       },
-      edits: Mp
+      edits: $p
     },
     surfaces: { code: Eo, board: en, chart: hs, prop: nr },
     surfaceScript: {
@@ -22440,10 +22606,10 @@ function rT(t, e = {}) {
     }
   };
 }
-const gt = (t) => t.map((e) => `\`${e}\``).join(", "), yf = (t) => Object.entries(t).map(([e, n]) => `| \`${e}\` | ${n.unit ?? n.kind ?? ""} | ${n.description} |`).join(`
+const gt = (t) => t.map((e) => `\`${e}\``).join(", "), xf = (t) => Object.entries(t).map(([e, n]) => `| \`${e}\` | ${n.unit ?? n.kind ?? ""} | ${n.description} |`).join(`
 `);
-function fA(t, e = {}) {
-  const n = rT(t, e), s = n.stickFigure;
+function vA(t, e = {}) {
+  const n = uT(t, e), s = n.stickFigure;
   return [
     `# tinyfly capabilities${n.version ? ` (v${n.version})` : ""}`,
     "",
@@ -22481,13 +22647,13 @@ function fA(t, e = {}) {
     "",
     "| Field | Unit | What it does |",
     "|---|---|---|",
-    yf(s.poseFields),
+    xf(s.poseFields),
     "",
     "### Other props",
     "",
     "| Prop | Unit | What it does |",
     "|---|---|---|",
-    yf(s.props),
+    xf(s.props),
     "",
     `With \`style.hands\`, each hand has \`hand.left.<field>\` / \`hand.right.<field>\` props: ${gt(Object.keys(s.handFields))}.`,
     "",
@@ -22666,16 +22832,16 @@ function fA(t, e = {}) {
   ].join(`
 `);
 }
-function uA(t, e, n, s = {}) {
+function MA(t, e, n, s = {}) {
   const r = s.color ?? "#555", o = s.size ?? 60;
   for (const i of e) {
     const a = (n - i.time) / i.length;
     if (a <= 0 || a >= 1) continue;
     const l = ie(`${i.kind}:${i.time}:${i.x}`);
-    i.kind === "dust" ? qx(t, { x: i.x, y: i.y }, a, { size: o, color: r, seed: l }) : i.kind === "exhaust" ? aT(t, i, a, o, r, l) : i.kind === "skid" ? lT(t, i, a, n, r) : i.kind === "honk" ? cT(t, i, a, o, r) : i.kind === "smoke" ? oT(t, i, n, o, r) : i.kind === "leaves" && iT(t, i, a, o, s.leafColor ?? "#5cae5a", r, l);
+    i.kind === "dust" ? Zx(t, { x: i.x, y: i.y }, a, { size: o, color: r, seed: l }) : i.kind === "exhaust" ? mT(t, i, a, o, r, l) : i.kind === "skid" ? yT(t, i, a, n, r) : i.kind === "honk" ? bT(t, i, a, o, r) : i.kind === "smoke" ? gT(t, i, n, o, r) : i.kind === "leaves" && pT(t, i, a, o, s.leafColor ?? "#5cae5a", r, l);
   }
 }
-function oT(t, e, n, s, r, o) {
+function gT(t, e, n, s, r, o) {
   const i = e.direction ?? 1, a = 380, l = 1500;
   t.save(), t.strokeStyle = r, t.lineWidth = Math.max(1, s * 0.025);
   for (let c = e.time; c <= e.time + e.length - l; c += a) {
@@ -22686,7 +22852,7 @@ function oT(t, e, n, s, r, o) {
   }
   t.restore();
 }
-function iT(t, e, n, s, r, o, i) {
+function pT(t, e, n, s, r, o, i) {
   const a = e.direction ?? 1, l = e.toY ?? e.y + s * 3;
   t.save(), t.lineWidth = Math.max(1, s * 0.02), t.strokeStyle = o, t.fillStyle = r;
   for (let c = 0; c < 4; c++) {
@@ -22695,7 +22861,7 @@ function iT(t, e, n, s, r, o, i) {
   }
   t.restore();
 }
-function aT(t, e, n, s, r, o) {
+function mT(t, e, n, s, r, o) {
   const i = e.direction ?? -1;
   t.save(), t.strokeStyle = r, t.lineWidth = Math.max(1, s * 0.025);
   for (let a = 0; a < 3; a++) {
@@ -22706,14 +22872,14 @@ function aT(t, e, n, s, r, o) {
   }
   t.restore();
 }
-function lT(t, e, n, s, r) {
+function yT(t, e, n, s, r) {
   const o = e.toX ?? e.x, i = Math.min(1, (s - e.time) / e.length * 3), a = e.x + (o - e.x) * i;
   t.save(), t.strokeStyle = r, t.lineCap = "round", t.globalAlpha = n < 0.6 ? 0.8 : 0.8 * (1 - (n - 0.6) / 0.4), t.lineWidth = 3;
   for (const l of [-2, 4])
     t.beginPath(), t.moveTo(e.x, e.y + l), t.lineTo(a, e.y + l), t.stroke();
   t.restore();
 }
-function cT(t, e, n, s, r) {
+function bT(t, e, n, s, r) {
   const o = e.direction ?? 1;
   t.save(), t.strokeStyle = r, t.lineWidth = Math.max(1.5, s * 0.04), t.lineCap = "round", t.globalAlpha = n < 0.7 ? 1 : (1 - n) / 0.3;
   const i = s * (0.15 + 0.5 * (1 - (1 - n) ** 2));
@@ -22723,7 +22889,7 @@ function cT(t, e, n, s, r) {
   }
   t.restore();
 }
-function gA(t) {
+function xA(t) {
   const e = new Wt({ id: `${t.propId}-ride`, tracks: t.propTracks.filter((h) => h.target === t.propId) }), n = t.every ?? 33, s = [], r = [], o = [], i = [];
   let a = 1;
   for (let h = t.start; ; h = Math.min(t.end, h + n)) {
@@ -22736,9 +22902,9 @@ function gA(t) {
     { id: `${l}-x`, target: l, property: "x", keyframes: s },
     { id: `${l}-y`, target: l, property: "y", keyframes: r }
   ];
-  return t.turn !== !1 && c.push({ id: `${l}-turn`, target: l, property: "turn", keyframes: o }, { id: `${l}-facing`, target: l, property: "facing", keyframes: hT(i) }), c;
+  return t.turn !== !1 && c.push({ id: `${l}-turn`, target: l, property: "turn", keyframes: o }, { id: `${l}-facing`, target: l, property: "facing", keyframes: wT(i) }), c;
 }
-function hT(t) {
+function wT(t) {
   const e = [];
   for (const n of t) {
     const s = e[e.length - 1];
@@ -22746,7 +22912,7 @@ function hT(t) {
   }
   return e;
 }
-function pA(t, e, n) {
+function SA(t, e, n) {
   const s = (i) => `${i.target}\0${i.property}`, r = new Map(e.map((i) => [s(i), i]));
   return [...t.map((i) => {
     const a = r.get(s(i));
@@ -22756,7 +22922,7 @@ function pA(t, e, n) {
     return { ...i, keyframes: c };
   }), ...r.values()];
 }
-function mA(t) {
+function TA(t) {
   const e = new Wt({ id: `${t.leaderId}-tow`, tracks: t.leaderTracks.filter((u) => u.target === t.leaderId) }), n = t.every ?? 33, s = t.towed, r = s.x + s.width / 2, o = s.props, i = s.prop.wheelRadius, a = [], l = [], c = [];
   let h = o.wheelSpin ?? 0, d;
   for (let u = t.start; ; u = Math.min(t.end, u + n)) {
@@ -22776,11 +22942,11 @@ function mA(t) {
     ...i ? [{ id: `${f}-wheelSpin`, target: f, property: "wheelSpin", keyframes: c }] : []
   ];
 }
-const bf = /* @__PURE__ */ new WeakMap();
-function dT(t, e) {
+const Sf = /* @__PURE__ */ new WeakMap();
+function kT(t, e) {
   const n = e?.some(Boolean) ? e.map((f) => f ? 1 : 0).join("") : "";
-  let s = bf.get(t);
-  s || bf.set(t, s = /* @__PURE__ */ new Map());
+  let s = Sf.get(t);
+  s || Sf.set(t, s = /* @__PURE__ */ new Map());
   const r = s.get(n);
   if (r) return r;
   const o = ai(t), i = { vertices: o.vertices, faces: o.faces.filter((f, u) => !e?.[u]) }, a = i.vertices.flatMap((f) => [f[0], f[1], f[2]]), l = i.vertices.map(() => [0, 0, 0]), c = [];
@@ -22798,8 +22964,8 @@ function dT(t, e) {
   }), d = Qo({ positions: a, normals: h, indices: c });
   return s.size >= 16 && s.clear(), s.set(n, d), d;
 }
-function fT(t, e, n = {}) {
-  const s = t.ink ?? n.ink ?? "#26262b", r = (n.outline ?? 2) * (t.outline ?? 1), o = t.glow && e.glow > 0 ? uT(t.glow.color, e.glow) : void 0;
+function vT(t, e, n = {}) {
+  const s = t.ink ?? n.ink ?? "#26262b", r = (n.outline ?? 2) * (t.outline ?? 1), o = t.glow && e.glow > 0 ? MT(t.glow.color, e.glow) : void 0;
   return {
     // A part with no fill (a spoked wheel's wire) is drawn in its ink.
     color: t.fill ?? s,
@@ -22811,20 +22977,20 @@ function fT(t, e, n = {}) {
     ...t.seeThrough ? { opacity: 0.45 * e.opacity } : e.opacity < 1 ? { opacity: e.opacity } : {}
   };
 }
-function uT(t, e) {
+function MT(t, e) {
   const n = /^#([0-9a-f]{6})$/i.exec(t.trim());
   return n ? `#${[0, 2, 4].map((r) => Math.round(parseInt(n[1].slice(r, r + 2), 16) * Math.max(0, Math.min(1, e)))).map((r) => r.toString(16).padStart(2, "0")).join("")}` : t;
 }
-const gT = Qo(ep(1, 2e-3, 28));
-function pT(t, e, n) {
+const xT = Qo(ap(1, 2e-3, 28));
+function ST(t, e, n) {
   const s = t.rig, [r, o] = s.footprint ?? [s.length * 0.45, s.length], i = Math.max(0, Ct(s, e, "lift")), a = Math.max(0, Ct(s, e, "size")) / (1 + i * 0.8);
   return {
-    mesh: gT,
+    mesh: xT,
     world: Lt(n, fc([0, 4e-3, 0], [0, 0, 0, 1], [r * 0.55 * a || 1e-4, 1, o * 0.55 * a || 1e-4])),
     material: { color: "#000000", shading: "unlit", opacity: 0.16 * a }
   };
 }
-const mT = /* @__PURE__ */ new Set([
+const TT = /* @__PURE__ */ new Set([
   "x",
   "y",
   "z",
@@ -22840,7 +23006,7 @@ const mT = /* @__PURE__ */ new Set([
   "visible",
   "opacity",
   "color"
-]), yT = 1, yA = {
+]), ET = 1, EA = {
   kind: "prop",
   validate(t) {
     const e = t, n = typeof e.prop == "string" && e.prop in Er ? [] : [dt("prop preset", e.prop, Object.keys(Er))];
@@ -22850,13 +23016,13 @@ const mT = /* @__PURE__ */ new Set([
   },
   prepare(t) {
     const e = t;
-    return Up(e.prop, e.options);
+    return em(e.prop, e.options);
   },
   // `lights` may be missing from a scene entry older than this add-on: treated as none.
   resolve({ object: t, prepared: e, values: n, world: s, camera: r, lights: o = [], fog: i, toScreen: a }) {
     const l = t, c = e, h = { ...l.values };
     for (const [M, S] of n)
-      typeof S == "number" && !mT.has(M) && (h[M] = S);
+      typeof S == "number" && !TT.has(M) && (h[M] = S);
     h.turn = 0, h.tilt = 0;
     const d = Lt(r.view, s), f = {
       toView: (M) => he(d, M),
@@ -22864,42 +23030,42 @@ const mT = /* @__PURE__ */ new Set([
     }, u = f.toView([0, c.rig.height / 2, 0]);
     if (-u[2] <= r.near) return null;
     if (l.look === "mesh") {
-      const M = bS(c.rig, h), S = M.map(({ part: A, local: P }) => ({ part: A.id, mesh: ai(A.shape), ...nh(ai(A.shape), P) })), v = Wp(S), T = M.map((A, P) => ({ ...A, hidden: Np(A.part.id, S[P].mesh, A.local, S[P].key, v) })).filter(({ opacity: A }) => A > 0.01).map(({ part: A, matrix: P, glow: I, opacity: C, hidden: L }) => ({
-        mesh: dT(A.shape, L),
+      const M = AS(c.rig, h), S = M.map(({ part: A, local: P }) => ({ part: A.id, mesh: ai(A.shape), ...nh(ai(A.shape), P) })), v = Yp(S), T = M.map((A, P) => ({ ...A, hidden: jp(A.part.id, S[P].mesh, A.local, S[P].key, v) })).filter(({ opacity: A }) => A > 0.01).map(({ part: A, matrix: P, glow: I, opacity: C, hidden: L }) => ({
+        mesh: kT(A.shape, L),
         world: Lt(s, P),
-        material: fT(A, { glow: I, opacity: C }, { shading: l.shading, ink: l.ink, outline: l.outline })
+        material: vT(A, { glow: I, opacity: C }, { shading: l.shading, ink: l.ink, outline: l.outline })
       }));
-      return { meshes: l.shadow === !1 ? T : [pT(c, h, s), ...T] };
+      return { meshes: l.shadow === !1 ? T : [ST(c, h, s), ...T] };
     }
     const p = a(u), g = a(f.toView([0, c.rig.height / 2 + 1, 0])), m = Math.hypot(g.x - p.x, g.y - p.y), b = o.length === 0 ? void 0 : (M, S) => {
       const v = he(s, M), T = [s[0] * S[0] + s[4] * S[1] + s[8] * S[2], s[1] * S[0] + s[5] * S[1] + s[9] * S[2], s[2] * S[0] + s[6] * S[1] + s[10] * S[2]], A = Math.hypot(...T) || 1;
-      return { light: Ou(v, [T[0] / A, T[1] / A, T[2] / A], o), fog: Cu(i, Math.hypot(v[0] - r.position[0], v[1] - r.position[1], v[2] - r.position[2])) };
-    }, k = Dp(c.rig, h, f, m, { perspective: !0, near: r.near, slice: yT, light: b }), y = { look: l.look, style: l.style, ink: l.ink, paper: l.paper, fog: i?.color }, w = sp(k), x = k.cells ?? [], E = Math.max(...x.map((M) => -M.depth), -u[2]);
+      return { light: Fu(v, [T[0] / A, T[1] / A, T[2] / A], o), fog: Wu(i, Math.hypot(v[0] - r.position[0], v[1] - r.position[1], v[2] - r.position[2])) };
+    }, k = Kp(c.rig, h, f, m, { perspective: !0, near: r.near, slice: ET, light: b }), y = { look: l.look, style: l.style, ink: l.ink, paper: l.paper, fog: i?.color }, w = cp(k), x = k.cells ?? [], E = Math.max(...x.map((M) => -M.depth), -u[2]);
     return {
       drawables: [
-        ...l.shadow === !1 ? [] : [{ depth: E + c.rig.length, draw: (M) => rp(M, k, y) }],
+        ...l.shadow === !1 ? [] : [{ depth: E + c.rig.length, draw: (M) => hp(M, k, y) }],
         ...x.map((M) => ({
           depth: -M.depth,
           draw(S, v) {
-            S.lineCap = "round", S.lineJoin = "round", Jv(S, M.parts, w, { ...y, time: v.time });
+            S.lineCap = "round", S.lineJoin = "round", iM(S, M.parts, w, { ...y, time: v.time });
           }
         }))
       ]
     };
   }
-}, wf = ["do", "at", "for", "to", "through", "toward", "speed", "height", "open", "on", "wind"], bT = 0.25, wT = 800 / 180, kT = 220, vT = 300, MT = ["turn"];
-function xT(t) {
+}, Tf = ["do", "at", "for", "to", "through", "toward", "speed", "height", "open", "on", "wind"], AT = 0.25, $T = 800 / 180, PT = 220, IT = 300, OT = ["turn"];
+function CT(t) {
   const e = ih(t), n = Object.keys(t.moves ?? {});
-  return Object.keys(e).filter((s) => !n.includes(s) && !MT.includes(s) && !(e[s].needs ?? []).includes("to"));
+  return Object.keys(e).filter((s) => !n.includes(s) && !OT.includes(s) && !(e[s].needs ?? []).includes("to"));
 }
-function ST(t, e) {
+function _T(t, e) {
   if (!Array.isArray(t)) return [{ beat: -1, message: `Beats must be an array of { do: … } objects (got ${typeof t}).` }];
-  const n = Object.keys(e.moves ?? {}), s = xT(e), r = [...n, "face", "hold", ...s.filter((i) => i !== "hold")], o = [];
+  const n = Object.keys(e.moves ?? {}), s = CT(e), r = [...n, "face", "hold", ...s.filter((i) => i !== "hold")], o = [];
   return t.forEach((i, a) => {
     const l = (d) => o.push({ beat: a, message: d });
     if (!i || typeof i != "object" || Array.isArray(i)) return l(`Each beat must be an object like { do: '${r[0] ?? "hold"}' }.`);
     const c = i, h = { duration: "for", path: "through", points: "through", position: "to", heading: "toward", direction: "toward" };
-    for (const d of Object.keys(c)) wf.includes(d) || l(dt("beat field", d, wf, h[d]));
+    for (const d of Object.keys(c)) Tf.includes(d) || l(dt("beat field", d, Tf, h[d]));
     if (typeof c.do != "string" || !r.includes(c.do)) {
       const d = c.do === "turn" ? "face" : void 0;
       return l(dt(`${e.kind} 3D beat`, c.do, r, d));
@@ -22907,8 +23073,8 @@ function ST(t, e) {
     n.includes(c.do) && (c.to === void 0 && c.through === void 0 && l(`\`${c.do}\` needs \`to\` ([x, z] metres) or \`through\` (a list of them).`), c.to !== void 0 && !Sn(c.to) && l(`\`to\` is a point on the ground, [x, z] metres (got ${JSON.stringify(c.to)}).`), c.through !== void 0 && !(Array.isArray(c.through) && c.through.length > 0 && c.through.every(Sn)) && l("`through` is a list of points on the ground, each [x, z] metres.")), c.do === "face" && !(Sn(c.toward) || typeof c.toward == "number") && l("`face` needs `toward`: a point [x, z] or a heading in degrees.");
   }), o;
 }
-function bA(t, e, n, s) {
-  const r = ST(n, e);
+function AA(t, e, n, s) {
+  const r = _T(n, e);
   if (r.length > 0) throw new Error(`propScript3D (${e.kind}): ${r.length} problem(s) in the beats:
 ${r.map((y) => `  beat ${y.beat}: ${y.message}`).join(`
 `)}`);
@@ -22923,12 +23089,12 @@ ${r.map((y) => `  beat ${y.beat}: ${y.message}`).join(`
   const f = (y, w) => {
     const x = ti(l, w);
     if (Math.abs(x) < 1) return y;
-    const E = Math.max(kT, Math.abs(x) * wT);
+    const E = Math.max(PT, Math.abs(x) * $T);
     return d("rotateY", y, l), l += x, h("rotateY", y + E, l, "ease-in-out"), y + E;
   }, u = (y, w, x) => {
-    const E = dp([[i, a], ...w.through ?? [w.to]]);
+    const E = yp([[i, a], ...w.through ?? [w.to]]);
     if (E.length < 2) return x;
-    const M = f(x, ks(E[0].point, E[1].point)), S = E[E.length - 1].at, v = w.for ?? S / (w.speed ?? y.speed) * 1e3, T = Yt("ease-in-out"), A = Math.min(vT, v / 4);
+    const M = f(x, ks(E[0].point, E[1].point)), S = E[E.length - 1].at, v = w.for ?? S / (w.speed ?? y.speed) * 1e3, T = Yt("ease-in-out"), A = Math.min(IT, v / 4);
     for (const [J, tt] of Object.entries(y.set ?? {}))
       d(J, M, o[J]), h(J, M + 1, tt), o[J] = tt;
     const P = y.flies ? w.height ?? (o.lift > 0.05 ? o.lift : 2) : void 0, I = P !== void 0 && P > 0.05;
@@ -22937,8 +23103,8 @@ ${r.map((y) => `  beat ${y.beat}: ${y.message}`).join(`
     P !== void 0 && (d("lift", M, o.lift), h("lift", M + Math.min(v * 0.35, 1400), P, "ease-out"), h("lift", M + v, P), o.lift = P);
     const C = { ...o };
     let L = l;
-    for (let J = 0; ; J = Math.min(S, J + bT)) {
-      const tt = M + up(T, J / S) * v, { point: V, direction: H } = fp(E, J);
+    for (let J = 0; ; J = Math.min(S, J + AT)) {
+      const tt = M + wp(T, J / S) * v, { point: V, direction: H } = bp(E, J);
       L += ti(L, ks([0, 0], H)), h("x", tt, V[0]), h("z", tt, V[1]), h("rotateY", tt, L);
       for (const [z, K] of Object.entries(y.perMetre ?? {})) h(z, tt, C[z] + J * K);
       for (const [z, K] of Object.entries(y.perSecond ?? {})) h(z, tt, C[z] + (tt - M) / 1e3 * K);
@@ -22948,9 +23114,9 @@ ${r.map((y) => `  beat ${y.beat}: ${y.message}`).join(`
     for (const [J, tt] of Object.entries(y.perSecond ?? {})) o[J] = C[J] + v / 1e3 * tt;
     return [i, a] = E[E.length - 1].point, l = L, M + v;
   }, p = (y, w) => {
-    const x = Object.fromEntries(Object.entries(y).filter(([M]) => !["at", "to", "through", "toward"].includes(M))), E = O4(t, e, [x], { start: { ...o, turn: 1 }, scale: 100, style: s.style, exaggeration: s.exaggeration });
+    const x = Object.fromEntries(Object.entries(y).filter(([M]) => !["at", "to", "through", "toward"].includes(M))), E = D4(t, e, [x], { start: { ...o, turn: 1 }, scale: 100, style: s.style, exaggeration: s.exaggeration });
     for (const M of E.tracks) {
-      if (TT.includes(M.property)) continue;
+      if (RT.includes(M.property)) continue;
       const S = M.keyframes ?? [], v = o[M.property];
       if (!S.every((T) => T.value === v)) {
         d(M.property, w, v);
@@ -22972,21 +23138,21 @@ ${r.map((y) => `  beat ${y.beat}: ${y.message}`).join(`
     id: `${t}-${y}`,
     target: b,
     property: y,
-    keyframes: hp(w)
+    keyframes: mp(w)
   })), duration: m, beats: g, end: { position: [i, a], heading: l, values: { ...o } } };
 }
-const TT = ["x", "y", "turn", "facing", "tilt"], ET = 0.35, lm = {
+const RT = ["x", "y", "turn", "facing", "tilt"], HT = 0.35, gm = {
   seated: Re.sit,
   astride: { ...Re.sit, "leg.left.spread": 26, "leg.right.spread": 26, "leg.left.swing": 40, "leg.right.swing": 40, "leg.left.knee": 70, "leg.right.knee": 70 },
   driving: { ...Re.sit, "arm.left.swing": 52, "arm.right.swing": 52, "arm.left.spread": 8, "arm.right.spread": 8, "arm.left.elbow": 38, "arm.right.elbow": 38, lean: 4 },
   wheeling: { ...Re.sit, "arm.left.swing": -6, "arm.right.swing": -6, "arm.left.spread": 16, "arm.right.spread": 16, "arm.left.elbow": 28, "arm.right.elbow": 28, "leg.left.knee": 80, "leg.right.knee": 80 },
   cycling: { ...Re.sit, lean: 22, bend: 10, "head.nod": -14, "arm.left.swing": 58, "arm.right.swing": 58, "arm.left.spread": 10, "arm.right.spread": 10, "arm.left.elbow": 22, "arm.right.elbow": 22, "leg.left.spread": 6, "leg.right.spread": 6 }
-}, AT = 22, kf = 38;
-function vf(t, e = lm.cycling) {
+}, LT = 22, Ef = 38;
+function Af(t, e = gm.cycling) {
   const n = t * Math.PI * 2, s = (i) => ({
-    swing: (e["leg.left.swing"] ?? 40) + AT * Math.cos(n + i),
+    swing: (e["leg.left.swing"] ?? 40) + LT * Math.cos(n + i),
     // The knee straightens as the foot pushes down and over the bottom of the stroke.
-    knee: (e["leg.left.knee"] ?? 70) + kf * (0.5 + 0.5 * Math.cos(n + i)) - kf * 0.5,
+    knee: (e["leg.left.knee"] ?? 70) + Ef * (0.5 + 0.5 * Math.cos(n + i)) - Ef * 0.5,
     ankle: 12 * Math.sin(n + i)
   }), r = s(0), o = s(Math.PI);
   return {
@@ -22999,18 +23165,18 @@ function vf(t, e = lm.cycling) {
     "leg.right.ankle": o.ankle
   };
 }
-function wA(t) {
+function $A(t) {
   const e = t.cadence ?? 1.2, n = Math.max(2, t.samplesPerTurn ?? 8), s = 1e3 / e / n, r = [];
   for (let o = t.start, i = 0; o < t.end; o += s, i++)
-    r.push({ time: Math.round(o), pose: vf((o - t.start) / 1e3 * e, t.base), ...i > 0 ? { act: !1 } : {} });
-  return r.push({ time: t.end, pose: vf((t.end - t.start) / 1e3 * e, t.base), act: !1 }), r;
+    r.push({ time: Math.round(o), pose: Af((o - t.start) / 1e3 * e, t.base), ...i > 0 ? { act: !1 } : {} });
+  return r.push({ time: t.end, pose: Af((t.end - t.start) / 1e3 * e, t.base), act: !1 }), r;
 }
-const Mf = (t, e) => {
+const $f = (t, e) => {
   const n = e * Math.PI / 180;
   return [t[0] * Math.cos(n) + t[2] * Math.sin(n), t[1], -t[0] * Math.sin(n) + t[2] * Math.cos(n)];
 };
-function kA(t) {
-  const e = `${t.scene}/${t.propId}`, n = new Wt({ id: `${t.propId}-ride-3d`, tracks: t.propTracks.filter((m) => m.target === e) }), s = t.placement ?? {}, [r, o, i] = s.position ?? [0, 0, 0], a = t.prop.rig, l = Lr({ ...t.character, height: 1 }), c = { ...lt, ...t.pose ?? lm.seated }, h = qn(l.plan, c, { height: t.height ?? 1.7, contact: l.contact }).hip, d = t.facing ?? 0, f = t.every ?? 33, u = { x: [], y: [], z: [], rotateY: [] };
+function PA(t) {
+  const e = `${t.scene}/${t.propId}`, n = new Wt({ id: `${t.propId}-ride-3d`, tracks: t.propTracks.filter((m) => m.target === e) }), s = t.placement ?? {}, [r, o, i] = s.position ?? [0, 0, 0], a = t.prop.rig, l = Lr({ ...t.character, height: 1 }), c = { ...lt, ...t.pose ?? gm.seated }, h = qn(l.plan, c, { height: t.height ?? 1.7, contact: l.contact }).hip, d = t.facing ?? 0, f = t.every ?? 33, u = { x: [], y: [], z: [], rotateY: [] };
   for (let m = t.start; ; m = Math.min(t.end, m + f)) {
     const b = n.getStateAtTime(m).values.get(e) ?? /* @__PURE__ */ new Map(), k = (C, L) => {
       const Y = b.get(C);
@@ -23018,20 +23184,20 @@ function kA(t) {
     }, y = { ...s.values };
     for (const C of Object.keys(a.controls)) y[C] = k(C, s.values?.[C] ?? Ct(a, {}, C));
     for (const C of ["pitch", "roll", "squash", "lift", "lean", "size"]) y[C] = k(C, s.values?.[C] ?? Ct(a, {}, C));
-    const w = wS(a, y)[t.anchor];
+    const w = $S(a, y)[t.anchor];
     if (!w) throw new Error(`propRide3D: ${t.prop.kind} has no anchor "${t.anchor}" (it has ${Object.keys(a.anchors ?? {}).join(", ") || "none"})`);
-    const x = k("rotateY", s.heading ?? 0), E = Mf(w, x), M = [k("x", r) + E[0], k("y", o) + E[1], k("z", i) + E[2]], S = x + d, v = Mf(h, S);
+    const x = k("rotateY", s.heading ?? 0), E = $f(w, x), M = [k("x", r) + E[0], k("y", o) + E[1], k("z", i) + E[2]], S = x + d, v = $f(h, S);
     let T = [M[0] - v[0], M[1] - v[1], M[2] - v[2]];
     const A = (C, L) => {
       const Y = L * L * (3 - 2 * L);
-      return [C[0] + (T[0] - C[0]) * Y, T[1] * Y + ET * Math.sin(Math.PI * L), C[1] + (T[2] - C[1]) * Y];
+      return [C[0] + (T[0] - C[0]) * Y, T[1] * Y + HT * Math.sin(Math.PI * L), C[1] + (T[2] - C[1]) * Y];
     }, P = t.mount ? Math.max(1, t.mount.for ?? 450) : 0, I = t.dismount ? Math.max(1, t.dismount.for ?? 450) : 0;
     if (t.mount && m < t.start + P ? T = A(t.mount.from, (m - t.start) / P) : t.dismount && m > t.end - I && (T = A(t.dismount.to, (t.end - m) / I)), u.x.push({ time: m, value: T[0] }), u.y.push({ time: m, value: T[1] }), u.z.push({ time: m, value: T[2] }), u.rotateY.push({ time: m, value: S }), m >= t.end) break;
   }
   const p = t.riderId, g = `${t.scene}/${p}`;
   return Object.keys(u).map((m) => ({ id: `${p}-${m}`, target: g, property: m, keyframes: u[m] }));
 }
-const $T = {
+const FT = {
   ground: "#7fb56a",
   hills: "#5f9a58",
   city: "#4b5468",
@@ -23057,11 +23223,11 @@ const $T = {
 ], fr = (t, e, n) => {
   const s = (i) => [1, 3, 5].map((a) => parseInt(i.slice(a, a + 2), 16)), [r, o] = [s(t), s(e)];
   return `#${r.map((i, a) => Math.round(i + (o[a] - i) * n).toString(16).padStart(2, "0")).join("")}`;
-}, PT = (t) => {
+}, WT = (t) => {
   const e = (t % 24 + 24) % 24;
   return e < 5 || e > 20 ? 0 : e < 7 ? (e - 5) / 2 : e > 18 ? (20 - e) / 2 : 1;
 };
-function IT(t) {
+function NT(t) {
   const e = (t % 24 + 24) % 24;
   for (let n = 1; n < Gs.length; n++) {
     const [s, r, o] = Gs[n - 1], [i, a, l] = Gs[n];
@@ -23072,24 +23238,24 @@ function IT(t) {
   }
   return { top: Gs[0][1], bottom: Gs[0][2] };
 }
-const OT = (t, e) => {
+const DT = (t, e) => {
   const n = ((t - e) % 24 + 24) % 24;
   return n <= 12 ? n / 12 : -1;
-}, CT = 9, _T = 55, RT = 28;
-function HT(t) {
-  const { x: e, y: n, width: s, height: r } = t, o = t.kind ?? "sky", i = t.ground ?? n + r * 0.85, a = { ...$T, ...t.colors }, l = t.horizon ?? "hills", c = t.window !== !1, h = ve(t.seed ?? 1), d = s * r / 1e5, f = Array.from({ length: Math.ceil(CT * d) + 2 }, () => ({ u: h.next(), v: h.next(), size: 0.6 + h.next() * 0.8, puffs: 2 + Math.floor(h.next() * 3) })), u = Array.from({ length: Math.ceil(_T * d) + 4 }, () => ({ u: h.next(), v: h.next(), speed: 0.8 + h.next() * 0.5 })), p = Array.from({ length: Math.ceil(RT * d) + 4 }, () => ({ u: h.next(), v: h.next(), speed: 0.7 + h.next() * 0.6, sway: h.next() * Math.PI * 2, size: 1.5 + h.next() * 2 })), g = Array.from({ length: Math.ceil(30 * d) + 10 }, () => ({ u: h.next(), v: h.next() * 0.6, size: 0.6 + h.next() * 1.2 })), m = Array.from({ length: 6 }, () => ({ phase: h.next() * Math.PI * 2, amp: 0.5 + h.next() })), b = Array.from({ length: 24 }, () => ({ h: 0.35 + h.next() * 0.65, w: 0.6 + h.next() * 0.8, windows: h.next() > 0.3 })), k = {
+}, BT = 9, zT = 55, qT = 28;
+function YT(t) {
+  const { x: e, y: n, width: s, height: r } = t, o = t.kind ?? "sky", i = t.ground ?? n + r * 0.85, a = { ...FT, ...t.colors }, l = t.horizon ?? "hills", c = t.window !== !1, h = ve(t.seed ?? 1), d = s * r / 1e5, f = Array.from({ length: Math.ceil(BT * d) + 2 }, () => ({ u: h.next(), v: h.next(), size: 0.6 + h.next() * 0.8, puffs: 2 + Math.floor(h.next() * 3) })), u = Array.from({ length: Math.ceil(zT * d) + 4 }, () => ({ u: h.next(), v: h.next(), speed: 0.8 + h.next() * 0.5 })), p = Array.from({ length: Math.ceil(qT * d) + 4 }, () => ({ u: h.next(), v: h.next(), speed: 0.7 + h.next() * 0.6, sway: h.next() * Math.PI * 2, size: 1.5 + h.next() * 2 })), g = Array.from({ length: Math.ceil(30 * d) + 10 }, () => ({ u: h.next(), v: h.next() * 0.6, size: 0.6 + h.next() * 1.2 })), m = Array.from({ length: 6 }, () => ({ phase: h.next() * Math.PI * 2, amp: 0.5 + h.next() })), b = Array.from({ length: 24 }, () => ({ h: 0.35 + h.next() * 0.65, w: 0.6 + h.next() * 0.8, windows: h.next() > 0.3 })), k = {
     hour: t.hour ?? 12,
     clouds: t.clouds ?? 0.3,
     wind: t.wind ?? 0,
     rain: t.rain ?? 0,
     snow: t.snow ?? 0
   }, y = Fr(), w = (T, A) => y.keys(T)?.length ? y.valueAt(T, A) : k[T], x = (T, A) => {
-    const P = OT(T, A), I = P < 0 ? 0.5 : P, C = i - n;
+    const P = DT(T, A), I = P < 0 ? 0.5 : P, C = i - n;
     return { x: 0.1 * s + 0.8 * s * I, y: P < 0 ? C + r * 0.2 : C - Math.sin(I * Math.PI) * C * 0.8, up: P >= 0 };
   }, E = (T, A, P, I, C) => {
-    const L = A("hour"), { top: Y, bottom: J } = IT(L), tt = T.createLinearGradient(0, I.y, 0, I.ground);
+    const L = A("hour"), { top: Y, bottom: J } = NT(L), tt = T.createLinearGradient(0, I.y, 0, I.ground);
     tt.addColorStop(0, Y), tt.addColorStop(1, J), T.fillStyle = tt, T.fillRect(I.x, I.y, I.w, I.ground - I.y);
-    const V = PT(L);
+    const V = WT(L);
     if (V < 0.6) {
       T.fillStyle = "#ffffff", T.globalAlpha = (0.6 - V) / 0.6 * 0.9;
       for (const R of g)
@@ -23168,7 +23334,7 @@ function HT(t) {
       about: {
         kind: o === "room" ? "room" : "sky",
         summary: o === "room" ? "A room: a wall, a floor and a window on the sky. Its values are tracks: hour, clouds, wind, rain, snow (seen through the window)." : `A sky over ${l === "flat" ? "the ground" : l}: the sun and moon on their arcs, stars, clouds on the wind, rain and snow. Its values are tracks: hour (0–24), clouds, wind (−1..1), rain, snow (0..1).`,
-        props: Object.fromEntries(Object.keys(k).map((T) => [T, LT(T)]))
+        props: Object.fromEntries(Object.keys(k).map((T) => [T, jT(T)]))
       },
       draw(T, A, P) {
         const I = A.props ?? {}, C = (Y) => Number(I[Y] ?? k[Y] ?? 0);
@@ -23203,7 +23369,7 @@ function HT(t) {
   };
   return v;
 }
-function LT(t) {
+function jT(t) {
   switch (t) {
     case "hour":
       return { description: "The time of day, 0–24: the sky’s colours, the sun and the moon on their arcs, stars at night", unit: "hours", min: 0, max: 24 };
@@ -23217,7 +23383,7 @@ function LT(t) {
       return { description: "How hard it snows", unit: "0..1", min: 0, max: 1 };
   }
 }
-function FT(t, e) {
+function KT(t, e) {
   const { width: n, height: s } = e, r = e.ground ?? s * 0.85, o = e.scale ?? s / 4.5, i = { x: 0, y: 0, width: n, height: s, ground: r }, a = (l, c, h = {}) => ({ preset: l, x: n * c, scale: o, ...h });
   switch (t) {
     case "park":
@@ -23244,11 +23410,11 @@ function FT(t, e) {
       throw new Error(dt("scene preset", t, ["park", "street", "office", "home"]));
   }
 }
-function vA(t, e) {
-  const n = FT(t, e), s = HT(n.scenery), r = { ...e.ink !== void 0 ? { ink: e.ink } : {}, ...e.lineWidth !== void 0 ? { lineWidth: e.lineWidth } : {} }, o = n.props.map((i) => xS({ x: i.x, y: s.ground, prop: Up(i.preset), scale: i.scale, values: { turn: i.turn ?? 0, ...i.values }, ...r }));
+function IA(t, e) {
+  const n = KT(t, e), s = YT(n.scenery), r = { ...e.ink !== void 0 ? { ink: e.ink } : {}, ...e.lineWidth !== void 0 ? { lineWidth: e.lineWidth } : {} }, o = n.props.map((i) => CS({ x: i.x, y: s.ground, prop: em(i.preset), scale: i.scale, values: { turn: i.turn ?? 0, ...i.values }, ...r }));
   return { scenery: s, props: o, ground: s.ground };
 }
-function MA(t) {
+function OA(t) {
   const { timeline: e } = t, n = new On();
   for (const [c, h] of Object.entries(t.targets)) {
     const d = typeof h == "string" ? document.querySelector(h) : h;
@@ -23289,8 +23455,8 @@ function MA(t) {
     }
   };
 }
-const xA = {
-  timeline: x1,
+const CA = {
+  timeline: P1,
   to(t, e, n) {
     const s = new us(n);
     return s.to(t, e), s;
@@ -23308,7 +23474,7 @@ const xA = {
     return s.set(t, e), s;
   }
 };
-function cm(t, e, n) {
+function pm(t, e, n) {
   if (typeof OffscreenCanvas < "u") return new OffscreenCanvas(e, n);
   const s = t.canvas;
   if (s?.ownerDocument) {
@@ -23321,7 +23487,7 @@ function cm(t, e, n) {
     return null;
   }
 }
-function WT(t, e) {
+function XT(t, e) {
   const n = t.length / 4, s = new Float32Array(n * 3), r = Math.min(0.999, Math.max(0, e));
   for (let o = 0; o < n; o++) {
     const i = t[o * 4] / 255, a = t[o * 4 + 1] / 255, l = t[o * 4 + 2] / 255, c = t[o * 4 + 3] / 255, h = Math.max(i, a, l);
@@ -23331,7 +23497,7 @@ function WT(t, e) {
   }
   return s;
 }
-function xf(t, e, n, s, r) {
+function Pf(t, e, n, s, r) {
   const o = new Float32Array(t.length), i = r ? n : e, a = r ? e : n, l = (h, d) => (r ? h * e + d : d * e + h) * 3, c = s * 2 + 1;
   for (let h = 0; h < i; h++)
     for (let d = 0; d < 3; d++) {
@@ -23345,49 +23511,49 @@ function xf(t, e, n, s, r) {
     }
   return o;
 }
-function Sf(t, e, n, s) {
+function If(t, e, n, s) {
   const r = Math.max(1, Math.round(s / Math.sqrt(3)));
   let o = t;
   for (let i = 0; i < 3; i++)
-    o = xf(o, e, n, r, !0), o = xf(o, e, n, r, !1);
+    o = Pf(o, e, n, r, !0), o = Pf(o, e, n, r, !1);
   return o;
 }
-function SA(t, e = {}) {
+function _A(t, e = {}) {
   const n = t.canvas, s = n.width, r = n.height;
   if (!(s > 0 && r > 0)) return;
-  const o = Math.max(1, Math.round(e.downsample ?? 4)), i = Math.max(1, Math.ceil(s / o)), a = Math.max(1, Math.ceil(r / o)), l = cm(t, i, a), c = l?.getContext("2d");
+  const o = Math.max(1, Math.round(e.downsample ?? 4)), i = Math.max(1, Math.ceil(s / o)), a = Math.max(1, Math.ceil(r / o)), l = pm(t, i, a), c = l?.getContext("2d");
   if (!l || !c) return;
   c.imageSmoothingEnabled = !0, c.drawImage(t.canvas, 0, 0, i, a);
-  const h = WT(c.getImageData(0, 0, i, a).data, e.threshold ?? 0.55), d = (e.radius ?? Math.max(s, r) * 0.02) / o, f = Sf(h, i, a, d), u = Sf(h, i, a, d * 3), p = e.halo ?? 0.6, g = c.createImageData(i, a);
+  const h = XT(c.getImageData(0, 0, i, a).data, e.threshold ?? 0.55), d = (e.radius ?? Math.max(s, r) * 0.02) / o, f = If(h, i, a, d), u = If(h, i, a, d * 3), p = e.halo ?? 0.6, g = c.createImageData(i, a);
   for (let m = 0; m < i * a; m++) {
     for (let b = 0; b < 3; b++) g.data[m * 4 + b] = Math.round(Math.min(1, f[m * 3 + b] + u[m * 3 + b] * p) * 255);
     g.data[m * 4 + 3] = 255;
   }
   c.putImageData(g, 0, 0), t.save(), t.setTransform(1, 0, 0, 1, 0, 0), t.globalCompositeOperation = "lighter", t.globalAlpha = Math.max(0, e.strength ?? 0.9), t.imageSmoothingEnabled = !0, t.drawImage(l, 0, 0, s, r), t.restore();
 }
-function TA(t, e, n) {
+function RA(t, e, n) {
   const s = n.width ?? 6, r = n.taper ?? 1, o = n.fade ?? 1, i = n.opacity ?? 1, a = n.blend === "add";
   if (t.save(), e.length >= 2) {
-    const c = DT(e, s, r, o, i);
-    a ? (t.globalCompositeOperation = "lighter", oc(t, c, n.color)) : BT(t, c, n.color);
+    const c = UT(e, s, r, o, i);
+    a ? (t.globalCompositeOperation = "lighter", oc(t, c, n.color)) : VT(t, c, n.color);
   }
   const l = e[e.length - 1];
   if (n.head && l && n.head.radius > 0) {
     a && (t.globalCompositeOperation = "lighter");
     const c = n.head.color ?? n.color, h = t.createRadialGradient(l.at.x, l.at.y, 0, l.at.x, l.at.y, n.head.radius);
-    h.addColorStop(0, c), h.addColorStop(0.35, c), h.addColorStop(1, NT(t, c)), t.globalAlpha = i, t.fillStyle = h, t.beginPath(), t.arc(l.at.x, l.at.y, n.head.radius, 0, Math.PI * 2), t.fill();
+    h.addColorStop(0, c), h.addColorStop(0.35, c), h.addColorStop(1, GT(t, c)), t.globalAlpha = i, t.fillStyle = h, t.beginPath(), t.arc(l.at.x, l.at.y, n.head.radius, 0, Math.PI * 2), t.fill();
   }
   t.restore();
 }
-function NT(t, e) {
+function GT(t, e) {
   t.fillStyle = e;
   const n = String(t.fillStyle), s = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(n);
   if (s) return `rgba(${parseInt(s[1], 16)}, ${parseInt(s[2], 16)}, ${parseInt(s[3], 16)}, 0)`;
   const r = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i.exec(n);
   return r ? `rgba(${r[1]}, ${r[2]}, ${r[3]}, 0)` : "rgba(0, 0, 0, 0)";
 }
-function DT(t, e, n, s, r) {
-  const o = t.map((c) => ({ x: c.at.x, y: c.at.y, width: e * (1 - n * c.age) })), i = jy(o), a = Ky(o) ?? void 0, l = [];
+function UT(t, e, n, s, r) {
+  const o = t.map((c) => ({ x: c.at.x, y: c.at.y, width: e * (1 - n * c.age) })), i = Jy(o), a = Zy(o) ?? void 0, l = [];
   for (let c = 0; c + 1 < t.length; c++) {
     const h = (t[c].age + t[c + 1].age) / 2, d = r * (1 - s * h);
     if (d <= 0) continue;
@@ -23403,7 +23569,7 @@ function oc(t, e, n) {
     t.globalAlpha = Math.min(1, s.alpha), t.beginPath(), t.moveTo(r.x, r.y), t.lineTo(o.x, o.y), s.cap && t.arc(s.cap.x, s.cap.y, s.cap.radius, s.cap.start, s.cap.start - Math.PI, !0), t.lineTo(i.x, i.y), t.lineTo(a.x, a.y), t.closePath(), t.fill();
   }
 }
-function BT(t, e, n) {
+function VT(t, e, n) {
   const s = typeof t.getTransform == "function" ? t.getTransform() : null, r = (g) => s ? { x: s.a * g.x + s.c * g.y + s.e, y: s.b * g.x + s.d * g.y + s.f } : g, o = s ? Math.sqrt(Math.abs(s.a * s.d - s.b * s.c)) : 1, i = e.map((g) => ({
     ...g,
     corners: g.corners.map(r),
@@ -23416,19 +23582,19 @@ function BT(t, e, n) {
       a = Math.min(a, b.x), l = Math.min(l, b.y), c = Math.max(c, b.x), h = Math.max(h, b.y);
   }
   if (!(c > a && h > l)) return;
-  const d = Math.floor(a) - 1, f = Math.floor(l) - 1, u = s ? cm(t, Math.ceil(c) + 1 - d, Math.ceil(h) + 1 - f) : null, p = u?.getContext("2d");
+  const d = Math.floor(a) - 1, f = Math.floor(l) - 1, u = s ? pm(t, Math.ceil(c) + 1 - d, Math.ceil(h) + 1 - f) : null, p = u?.getContext("2d");
   if (!u || !p) {
     oc(t, e, n);
     return;
   }
   p.translate(-d, -f), p.globalCompositeOperation = "lighter", oc(p, i, n), t.save(), t.setTransform(1, 0, 0, 1, 0, 0), t.globalAlpha = 1, t.drawImage(u, d, f), t.restore();
 }
-function Tf(t, e) {
+function Of(t, e) {
   const n = t && t.length > 0 ? t.slice() : [0];
   for (; n.length <= e; ) n.push(n[n.length - 1]);
   return n;
 }
-class zT {
+class JT {
   slides;
   /** The current slide, 0-based */
   index = 0;
@@ -23436,7 +23602,7 @@ class zT {
   constructor(e) {
     if (e.length === 0) throw new Error("A deck needs at least one slide");
     this.fragmentSteps = e.map((n) => Math.max(0, n.fragmentSteps ?? 0)), this.slides = e.map((n, s) => {
-      const r = Tf(n.marks, this.fragmentSteps[s]);
+      const r = Of(n.marks, this.fragmentSteps[s]);
       return {
         id: n.id,
         title: n.title ?? n.id,
@@ -23463,7 +23629,7 @@ class zT {
    */
   setMarks(e, n) {
     const s = this.slides[e];
-    s.marks = Tf(n, this.fragmentSteps[e]), s.steps = s.marks.length - 1, s.step = Math.min(s.step, s.steps), s.time = s.target = s.marks[s.step];
+    s.marks = Of(n, this.fragmentSteps[e]), s.steps = s.marks.length - 1, s.step = Math.min(s.step, s.steps), s.time = s.target = s.marks[s.step];
   }
   /**
    * Show slide `index` at `step` (`'last'` for its final step). With `play`, the
@@ -23554,7 +23720,7 @@ class zT {
       n.state = "idle", n.startedAt = 0, n.endedAt = 0;
   }
 }
-const qT = {
+const ZT = {
   timerStart: "▶ Start {seconds}s timer",
   timerDone: "✓ Time’s up",
   goTo: "Go to {slide}",
@@ -23587,7 +23753,7 @@ const qT = {
 function Ge(t, e) {
   return t.replace(/\{(\w+)\}/g, (n, s) => s in e ? String(e[s]) : n);
 }
-const YT = `
+const QT = `
 html.tf-deck-page, html.tf-deck-page body { margin: 0; height: 100%; background: #000; overflow: hidden; }
 .tf-deck { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: var(--tf-deck-bg, #fff); }
 .tf-deck.tf-idle { cursor: none; }
@@ -23618,7 +23784,7 @@ html.tf-deck-page, html.tf-deck-page body { margin: 0; height: 100%; background:
 .tf-deck-help table { border-collapse: collapse; }
 .tf-deck-help td { padding: 9px 40px 9px 0; vertical-align: top; }
 .tf-deck-help kbd { display: inline-block; margin-right: 6px; padding: 2px 14px; border-radius: 8px; background: #fff; color: #0e2841; font: 700 24px/1.4 var(--tf-deck-font, inherit); }
-`, jT = `
+`, t6 = `
 body { margin: 0; height: 100vh; display: grid; grid-template-rows: auto 1fr auto; background: #0e2841; color: #fff; font-family: "Segoe UI", Inter, Arial, sans-serif; }
 header { display: flex; gap: 40px; align-items: baseline; padding: 22px 34px; background: #071937; }
 #timer { font-size: 64px; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -23635,7 +23801,7 @@ main { padding: 28px 34px; overflow: auto; }
 footer { display: flex; gap: 30px; align-items: center; padding: 18px 34px; background: #071937; font-size: 24px; }
 #next { opacity: .85; }
 button { padding: 10px 22px; border: 0; border-radius: 10px; font: inherit; font-size: 22px; cursor: pointer; }
-`, KT = (t) => Math.min(300 * 1e3, t / 6);
+`, e6 = (t) => Math.min(300 * 1e3, t / 6);
 function el(t) {
   const e = Math.max(0, Math.round(t / 1e3));
   return `${Math.floor(e / 60)}:${String(e % 60).padStart(2, "0")}`;
@@ -23643,7 +23809,7 @@ function el(t) {
 function Us(t) {
   return t.replace(/[&<>"]/g, (e) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[e]);
 }
-function XT(t) {
+function n6(t) {
   const { state: e, labels: n } = t;
   let s = null, r = 0, o;
   const i = () => s !== null && !s.closed, a = (u) => s.document.getElementById(u);
@@ -23655,7 +23821,7 @@ function XT(t) {
     const u = Date.now() - r, p = a("timer");
     if (p.textContent = el(u), t.slotMinutes) {
       const g = t.slotMinutes * 60 * 1e3;
-      p.className = u > g ? "over" : u > g - KT(g) ? "warn" : "", a("left").textContent = u > g ? n.overTime : Ge(n.timeLeft, { left: el(g - u), slot: el(g) });
+      p.className = u > g ? "over" : u > g - e6(g) ? "warn" : "", a("left").textContent = u > g ? n.overTime : Ge(n.timeLeft, { left: el(g - u), slot: el(g) });
     }
     a("clock").textContent = (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   }
@@ -23681,7 +23847,7 @@ function XT(t) {
     }
     const u = s.document;
     u.open(), u.write(
-      `<!doctype html><meta charset="utf-8"><title>${Us(Ge(n.presenterTitle, { title: t.title }))}</title><style>${jT}</style><header><div id="timer">0:00</div><div id="left"></div><div id="clock"></div></header><main><div id="where"></div><div id="title"></div><div id="steps"></div><p id="notes"></p></main><footer><button id="prev">${Us(n.prev)}</button><button id="nextb">${Us(n.next)}</button><button id="reset">${Us(n.resetClock)}</button><div id="next"></div></footer>`
+      `<!doctype html><meta charset="utf-8"><title>${Us(Ge(n.presenterTitle, { title: t.title }))}</title><style>${t6}</style><header><div id="timer">0:00</div><div id="left"></div><div id="clock"></div></header><main><div id="where"></div><div id="title"></div><div id="steps"></div><p id="notes"></p></main><footer><button id="prev">${Us(n.prev)}</button><button id="nextb">${Us(n.next)}</button><button id="reset">${Us(n.resetClock)}</button><div id="next"></div></footer>`
     ), u.close(), r = Date.now(), a("prev").onclick = t.onPrev, a("nextb").onclick = t.onNext, a("reset").onclick = () => {
       r = Date.now(), l();
     }, u.addEventListener("keydown", t.onKey), clearInterval(o), o = setInterval(l, 500), h();
@@ -23691,16 +23857,16 @@ function XT(t) {
   }
   return { open: d, update: h, close: f };
 }
-const GT = ["ArrowRight", "ArrowDown", "PageDown", " ", "Enter", "n", "N"], UT = ["ArrowLeft", "ArrowUp", "PageUp", "Backspace"], VT = "a, button, input, select, textarea, label, [data-timer]", JT = 2e3, ZT = 2500, QT = 100;
+const s6 = ["ArrowRight", "ArrowDown", "PageDown", " ", "Enter", "n", "N"], r6 = ["ArrowLeft", "ArrowUp", "PageUp", "Backspace"], o6 = "a, button, input, select, textarea, label, [data-timer]", i6 = 2e3, a6 = 2500, l6 = 100;
 function nl(t) {
   return t ? Math.max(0, Number(t.dataset.step) || 0) : 0;
 }
-function t6(t) {
+function c6(t) {
   if (t.querySelector("style[data-tinyfly-deck]")) return;
   const e = t.createElement("style");
-  e.setAttribute("data-tinyfly-deck", ""), e.textContent = YT, t.head.appendChild(e);
+  e.setAttribute("data-tinyfly-deck", ""), e.textContent = QT, t.head.appendChild(e);
 }
-function e6(t, e) {
+function h6(t, e) {
   const n = [
     [["→", "Space", "N"], e.helpNext],
     [["←", "Backspace"], e.helpPrev],
@@ -23725,11 +23891,11 @@ function e6(t, e) {
   }
   t.replaceChildren(r, o);
 }
-function EA(t, e = {}) {
+function HA(t, e = {}) {
   const n = typeof t == "string" ? document.querySelector(t) : t;
   if (!n) throw new Error(`createDeck: no element matches ${String(t)}`);
-  const s = n, r = s.ownerDocument, o = r.defaultView, i = e.width ?? 1920, a = e.height ?? 1080, l = { ...qT, ...e.labels }, c = e.scenes ?? {}, h = e.hash !== !1, d = e.fit !== !1 && s.parentElement === r.body;
-  t6(r), s.classList.add("tf-deck"), s.style.width = `${i}px`, s.style.height = `${a}px`, d && r.documentElement.classList.add("tf-deck-page");
+  const s = n, r = s.ownerDocument, o = r.defaultView, i = e.width ?? 1920, a = e.height ?? 1080, l = { ...ZT, ...e.labels }, c = e.scenes ?? {}, h = e.hash !== !1, d = e.fit !== !1 && s.parentElement === r.body;
+  c6(r), s.classList.add("tf-deck"), s.style.width = `${i}px`, s.style.height = `${a}px`, d && r.documentElement.classList.add("tf-deck-page");
   const f = [...s.querySelectorAll("[data-slide]")];
   if (f.length === 0) throw new Error("createDeck: the deck has no [data-slide] elements");
   const u = [], p = f.map((F) => {
@@ -23746,11 +23912,11 @@ function EA(t, e = {}) {
         seconds: Number(O.dataset.timer) > 0 ? Number(O.dataset.timer) : 30
       }))
     };
-  }), g = new zT(p), m = (F) => {
+  }), g = new JT(p), m = (F) => {
     const D = r.createElement("div");
     return D.className = F, s.appendChild(D), D;
   }, b = m("tf-deck-progress"), k = m("tf-deck-blank"), y = m("tf-deck-goto"), w = m("tf-deck-help");
-  e6(w, l);
+  h6(w, l);
   let x = -1, E = !1;
   function M(F) {
     const D = u[F];
@@ -23820,7 +23986,7 @@ function EA(t, e = {}) {
   }
   let J = "", tt;
   function V(F) {
-    J = F, y.classList.toggle("tf-on", F !== ""), y.textContent = Ge(l.goTo, { slide: F }), clearTimeout(tt), F && (tt = setTimeout(() => V(""), ZT));
+    J = F, y.classList.toggle("tf-on", F !== ""), y.textContent = Ge(l.goTo, { slide: F }), clearTimeout(tt), F && (tt = setTimeout(() => V(""), a6));
   }
   function H(F) {
     if (F.ctrlKey || F.metaKey || F.altKey) return;
@@ -23828,8 +23994,8 @@ function EA(t, e = {}) {
     if (/^[0-9]$/.test(D)) V(J + D);
     else if (D === "Enter" && J)
       A(parseInt(J, 10) - 1, 0, !0), V("");
-    else if (GT.includes(D)) P();
-    else if (UT.includes(D)) I();
+    else if (s6.includes(D)) P();
+    else if (r6.includes(D)) I();
     else if (D === "Home") A(0, 0, !0);
     else if (D === "End") A(g.slides.length - 1, "last", !1);
     else if (D === "b" || D === "B" || D === ".") L("black");
@@ -23852,14 +24018,14 @@ function EA(t, e = {}) {
       O >= 0 && C(g.slide.timers[O]);
       return;
     }
-    D?.closest(VT) || P();
+    D?.closest(o6) || P();
   }
   function K(F) {
     F.preventDefault(), I();
   }
   let _;
   function X() {
-    s.classList.remove("tf-idle"), clearTimeout(_), _ = setTimeout(() => s.classList.add("tf-idle"), JT);
+    s.classList.remove("tf-idle"), clearTimeout(_), _ = setTimeout(() => s.classList.add("tf-idle"), i6);
   }
   function nt() {
     const F = s.parentElement, D = d || !F ? o.innerWidth : F.clientWidth, Z = d || !F ? o.innerHeight : F.clientHeight;
@@ -23869,7 +24035,7 @@ function EA(t, e = {}) {
   }
   let $ = null;
   function R(F) {
-    const D = $ === null ? 0 : Math.min(QT, F - $);
+    const D = $ === null ? 0 : Math.min(l6, F - $);
     $ = F;
     const Z = g.slide, O = Z.timers.filter((at) => at.state === "running").length;
     g.advance(D, F), Z.timers.filter((at) => at.state === "running").length !== O ? T(F) : O > 0 && v(g.index, F);
@@ -23910,7 +24076,7 @@ function EA(t, e = {}) {
     openPresenter: () => B.open(),
     render: R,
     destroy: N
-  }, B = XT({
+  }, B = n6({
     state: g,
     labels: l,
     title: e.title ?? r.title,
@@ -23923,721 +24089,722 @@ function EA(t, e = {}) {
   const U = h ? /^#(\d+)(?:\.(\d+))?/.exec(o.location.hash) : null;
   return U ? A(Number(U[1]) - 1, Number(U[2] || 0), !1) : A(0, 0, !0), e.autoStart !== !1 && (q = o.requestAnimationFrame(G)), W;
 }
-const AA = Me.to, $A = Me.from, PA = Me.fromTo, IA = Me.set, OA = Me.timeline, CA = Me.ticker, _A = Me.splitText, RA = Me.context, HA = Me.matchMedia, LA = Me.quickTo, FA = Me.imageSequence, WA = Me.pageTransition;
-$w();
+const LA = Me.to, FA = Me.from, WA = Me.fromTo, NA = Me.set, DA = Me.timeline, BA = Me.ticker, zA = Me.splitText, qA = Me.context, YA = Me.matchMedia, jA = Me.quickTo, KA = Me.imageSequence, XA = Me.pageTransition;
+Rw();
 export {
   vs as ACTING_STYLES,
-  jp as AIRCRAFT_ACTING,
+  Jp as AIRCRAFT_ACTING,
   Dr as ANIMAL_GAITS,
-  ux as ANIME_CAST,
-  hv as BEAN_ARM_REACH,
-  Sv as BEAN_BANGLE_STOPS,
-  px as BEAN_CAST,
-  mv as BEAN_DARK_SOLE,
-  dv as BEAN_LEG_REACH,
-  pv as BEAN_SOLE,
+  Mx as ANIME_CAST,
+  wv as BEAN_ARM_REACH,
+  _v as BEAN_BANGLE_STOPS,
+  Sx as BEAN_CAST,
+  Tv as BEAN_DARK_SOLE,
+  kv as BEAN_LEG_REACH,
+  Sv as BEAN_SOLE,
   jl as BEAT_FIELDS,
   dr as BEAT_MOMENTS,
-  US as BED_ACTING,
-  k4 as BIRD_ACTING,
-  xd as BOARD_MARKS,
+  r4 as BED_ACTING,
+  P4 as BIRD_ACTING,
+  Pd as BOARD_MARKS,
   io as BOARD_THEMES,
   Il as BODY_SHAPES,
   eh as CANVAS_PROPERTIES,
   Kl as CASE_CARD_KINDS,
   Xl as CASE_MARK_KINDS,
-  YS as CHAIR_ACTING,
-  yd as CHARACTER_BEAT_3D_FIELDS,
-  xp as CHARACTER_CAST,
-  vM as CHARACTER_GAIT_SPEEDS,
-  Pd as CHART_KINDS,
+  QS as CHAIR_ACTING,
+  xd as CHARACTER_BEAT_3D_FIELDS,
+  Pp as CHARACTER_CAST,
+  IM as CHARACTER_GAIT_SPEEDS,
+  Hd as CHART_KINDS,
   hs as CHART_SURFACE,
   ao as CHART_THEMES,
   zl as CODE_LANGUAGES,
-  Mp as CODE_PANEL_EDITS,
+  $p as CODE_PANEL_EDITS,
   Eo as CODE_SURFACE,
-  YM as CODE_THEME,
-  tS as COSMIC_KIT,
+  QM as CODE_THEME,
+  cS as COSMIC_KIT,
   er as COSMIC_SKIES,
   fs as CRICKET_ACTIONS,
   Ja as CRICKET_CAMERA_ANGLES,
-  Jp as CRICKET_CASTS,
+  sm as CRICKET_CASTS,
   Wi as CRICKET_DECISION_VIEWS,
   Ar as CRICKET_FIELDING_POSITIONS,
   dn as CRICKET_FORMATS,
   rc as CRICKET_MARKING_PROFILES,
   Vt as CRICKET_PITCH,
   mn as CRICKET_PLAY_COMPONENTS,
-  nT as CRICKET_PLAY_EXAMPLES,
+  dT as CRICKET_PLAY_EXAMPLES,
   ch as CRICKET_VIEWS,
-  r6 as Clock,
+  u6 as Clock,
   us as CompatTimeline,
-  Jb as CustomBounce,
-  Vb as CustomEase,
-  Zb as CustomWiggle,
+  sw as CustomBounce,
+  nw as CustomEase,
+  rw as CustomWiggle,
   Bn as DANCE_STYLES,
-  Wf as DEFAULT_BAKE_INTERVAL_MS,
-  qT as DEFAULT_DECK_LABELS,
+  Yf as DEFAULT_BAKE_INTERVAL_MS,
+  ZT as DEFAULT_DECK_LABELS,
   dh as DEFAULT_INERTIA_FRICTION,
-  hw as DEFAULT_LABELS,
+  mw as DEFAULT_LABELS,
   Se as DEFAULT_SPRING,
-  yE as DEFAULT_TRANSITION,
-  XS as DESK_ACTING,
-  XE as DOODLE_FIGURE,
-  JS as DOOR_ACTING,
-  zT as DeckState,
-  pu as Draggable,
+  EE as DEFAULT_TRANSITION,
+  n4 as DESK_ACTING,
+  n8 as DOODLE_FIGURE,
+  i4 as DOOR_ACTING,
+  JT as DeckState,
+  vu as Draggable,
   ql as EMBRACE,
   xt as EXPRESSIONS,
-  Cg as FACIAL_HAIR_STYLES,
-  jw as FINGERS,
+  Wg as FACIAL_HAIR_STYLES,
+  t2 as FINGERS,
   Pi as FLIPS,
-  Ek as FOOT_SHAPES,
+  Hk as FOOT_SHAPES,
   hh as FORMAT_VERSION,
-  By as FRAME_ASPECTS,
+  Xy as FRAME_ASPECTS,
   Nn as GAGS,
   se as GAITS,
-  Dd as GAIT_CYCLE_MS,
-  Rg as GLASSES_STYLES,
+  Kd as GAIT_CYCLE_MS,
+  Dg as GLASSES_STYLES,
   je as HAIR_COLORS,
   kr as HAIR_STILL,
-  Mg as HAIR_STYLES,
+  $g as HAIR_STYLES,
   ri as HAND_MEETINGS,
   Ft as HAND_REST,
-  Et as HAND_SHAPES,
+  At as HAND_SHAPES,
   _c as HAT_STYLES,
-  qg as HELD_ITEMS,
+  Ug as HELD_ITEMS,
   ds as HELP_UP,
-  sA as HORSE_ACTING,
-  nA as HORSE_GAITS,
-  BS as HOUSE_ACTING,
-  Fx as HUMAN_ACTING_RIG,
+  fA as HORSE_ACTING,
+  dA as HORSE_GAITS,
+  VS as HOUSE_ACTING,
+  Kx as HUMAN_ACTING_RIG,
   $l as HUMAN_BUILDS,
-  Y0 as HUMAN_CYCLES,
+  V0 as HUMAN_CYCLES,
   Ps as HUMAN_DANCES,
-  og as HUMAN_EXPRESSIONS,
+  dg as HUMAN_EXPRESSIONS,
   Lc as HUMAN_GAGS,
   Re as HUMAN_POSES,
   lt as HUMAN_REST,
-  LM as IDENTITY_CAMERA,
-  X6 as IDENTITY_SIMILARITY,
-  ym as INERTIA_MAX_DURATION_MS,
-  uy as InertiaTrackPlayer,
+  jM as IDENTITY_CAMERA,
+  nE as IDENTITY_SIMILARITY,
+  xm as INERTIA_MAX_DURATION_MS,
+  wy as InertiaTrackPlayer,
   Xe as LiveTimeline,
-  gx as MANGA_CAST,
-  d6 as MORPH_SAMPLES,
+  xx as MANGA_CAST,
+  k6 as MORPH_SAMPLES,
   El as MUDRAS,
-  s6 as ManualClock,
+  f6 as ManualClock,
   Qh as MediaSync,
-  Cp as NOIR_AMBER,
+  Wp as NOIR_AMBER,
   Qc as NOIR_CREAM,
   Yn as NOIR_INK,
-  K3 as NOIR_KIT,
+  eS as NOIR_KIT,
   Rs as NOIR_RED,
-  Rd as OUTFIT_PRESETS,
-  db as Observer,
+  Dd as OUTFIT_PRESETS,
+  yb as Observer,
   we as POSES,
-  wf as PROP_BEAT_3D_FIELDS,
+  Tf as PROP_BEAT_3D_FIELDS,
   Ql as PROP_BEAT_FIELDS,
-  Vp as PROP_COMMON_ACTIONS,
+  nm as PROP_COMMON_ACTIONS,
   Wr as PROP_COMMON_CONTROLS,
   Er as PROP_PRESETS,
   nr as PROP_SURFACE,
-  Xp as QUADRUPED_ACTING,
+  Qp as QUADRUPED_ACTING,
   Bl as REMOVE_STYLES,
   ht as REST_POSE,
-  lm as RIDING_POSES,
+  gm as RIDING_POSES,
   Tn as SAMPLE_STEP,
-  $T as SCENERY_COLORS,
+  FT as SCENERY_COLORS,
   _i as SCRIPT_ACTIONS,
-  AM as SLATE_COLOR,
-  $M as SLATE_DUST,
+  LM as SLATE_COLOR,
+  FM as SLATE_DUST,
   si as SOFT_CARTOON_CAST,
-  If as SPRING_MAX_DURATION_MS,
+  Lf as SPRING_MAX_DURATION_MS,
   Bi as SPRING_PRESETS,
   Vs as SPRING_STEP_MS,
-  Rx as STICK_ACTING_RIG,
-  _b as ScrollAnimator,
+  qx as STICK_ACTING_RIG,
+  Nb as ScrollAnimator,
   bi as ScrollDriver,
-  Rb as ScrollMarkers,
-  $b as ScrollPin,
+  Db as ScrollMarkers,
+  Rb as ScrollPin,
   Kh as SmoothScroll,
   hi as SpringSampler,
-  fy as SpringTrackPlayer,
-  sb as Stage,
-  WS as TREE_ACTING,
+  by as SpringTrackPlayer,
+  cb as Stage,
+  XS as TREE_ACTING,
   Wt as Timeline,
   bc as TinyflyPlayer,
-  Pw as TinyflySequencer,
+  Hw as TinyflySequencer,
   $n as TrackPlayer,
-  AS as VEHICLE_ACTING,
+  LS as VEHICLE_ACTING,
   bn as VISEMES,
-  S6 as ValueResolver,
-  Ab as VisibilityDriver,
-  t4 as WHEELCHAIR_ACTING,
+  _6 as ValueResolver,
+  _b as VisibilityDriver,
+  c4 as WHEELCHAIR_ACTING,
   en as WHITEBOARD_SURFACE,
-  Nx as actCharacterTracks,
+  Gx as actCharacterTracks,
   Uc as actKeyframes,
-  Wx as actTracks,
-  Ap as actionNames,
-  r4 as airplane,
+  Xx as actTracks,
+  _p as actionNames,
+  u4 as airplane,
   En as anchorError,
   oh as animalStrideLength,
-  rS as animatableProperties,
-  SA as applyBloom,
-  VE as applyCamera,
-  Q2 as applyGroove,
-  nu as applySimilarity,
-  eu as aspectOf,
-  Wd as assertBeats,
-  B6 as audioEnvelope,
-  Pm as backOut,
-  TE as bakeDanceTracks,
-  zf as bakeEasing,
-  Df as bakeInertiaTrack,
-  Nf as bakeSpringTrack,
-  nm as ballFlightPoint,
-  oA as ballFlightTracks,
-  nv as basicOutfit,
-  ed as beanAlongLeg,
+  uS as animatableProperties,
+  _A as applyBloom,
+  o8 as applyCamera,
+  lk as applyGroove,
+  lu as applySimilarity,
+  au as aspectOf,
+  Yd as assertBeats,
+  V6 as audioEnvelope,
+  Hm as backOut,
+  RE as bakeDanceTracks,
+  Gf as bakeEasing,
+  Kf as bakeInertiaTrack,
+  jf as bakeSpringTrack,
+  lm as ballFlightPoint,
+  gA as ballFlightTracks,
+  dv as basicOutfit,
+  ad as beanAlongLeg,
   eo as beanLimbLine,
-  cv as beanOrder,
+  bv as beanOrder,
   to as beanOverBody,
-  gv as beanShoeAt,
-  kv as beanStanding,
-  lv as beanTorso,
-  PE as beanTorsoOutline,
-  ME as beatAt,
+  xv as beanShoeAt,
+  Pv as beanStanding,
+  yv as beanTorso,
+  WE as beanTorsoOutline,
+  OE as beatAt,
   gi as beatAtTime,
   ui as beatLength,
-  W6 as beatPeriod,
-  D6 as beatPulse,
+  X6 as beatPeriod,
+  U6 as beatPulse,
   cc as beatTime,
-  I6 as beatsBetween,
-  GS as bed,
-  HS as bike,
-  vw as bindChoiceHotspots,
+  N6 as beatsBetween,
+  s4 as bed,
+  YS as bike,
+  Aw as bindChoiceHotspots,
   Kn as bird,
   yr as blendPose,
   xo as bodyProfileWidth,
-  Wk as bodyShapeProfiles,
-  Pu as boilFrame,
-  $m as bounceOut,
-  fM as boxMesh,
-  V5 as brushingPose,
-  sE as bubblePath,
-  rE as bubblePop,
-  vA as buildScene,
-  OS as bus,
-  UE as cameraFromValues,
-  JE as cameraPoint,
-  C6 as cameraTracks,
-  rT as capabilities,
-  fA as capabilitiesMarkdown,
-  Q3 as captionChunkAt,
-  Z3 as captionChunks,
-  PS as car,
-  _S as cart,
-  W8 as caseBoard,
-  q3 as caseBoardMarkerTip,
+  Xk as bodyShapeProfiles,
+  Hu as boilFrame,
+  Rm as bounceOut,
+  vM as boxMesh,
+  ov as brushingPose,
+  fE as bubblePath,
+  uE as bubblePop,
+  IA as buildScene,
+  DS as bus,
+  r8 as cameraFromValues,
+  i8 as cameraPoint,
+  B6 as cameraTracks,
+  uT as capabilities,
+  vA as capabilitiesMarkdown,
+  lS as captionChunkAt,
+  aS as captionChunks,
+  WS as car,
+  zS as cart,
+  X8 as caseBoard,
+  Z3 as caseBoardMarkerTip,
   qa as caseCardBox,
-  _p as caseMarkPath,
-  l8 as castMember,
-  g4 as cat,
-  qS as chair,
-  Cw as chalkStroke,
+  Np as caseMarkPath,
+  y8 as castMember,
+  x4 as cat,
+  ZS as chair,
+  Ww as chalkStroke,
   Sr as changingWindows,
   Lr as character,
-  HE as characterAt,
-  Pv as characterHandPose,
+  YE as characterAt,
+  Wv as characterHandPose,
   Ae as characterJoints,
-  OE as characterJointsInView,
-  YE as characterLookAtTracks,
-  BE as characterObjects,
-  Ov as characterPartsInView,
+  DE as characterJointsInView,
+  QE as characterLookAtTracks,
+  VE as characterObjects,
+  Dv as characterPartsInView,
   Wc as characterPoseOf,
-  LE as characterPoseTracks,
-  x8 as characterScript,
-  qE as characterScript3D,
-  E3 as characterStrideLength,
-  RE as characterTarget,
-  py as charactersFor,
-  i8 as chart,
+  jE as characterPoseTracks,
+  C8 as characterScript,
+  ZE as characterScript3D,
+  H3 as characterStrideLength,
+  qE as characterTarget,
+  vy as charactersFor,
+  p8 as chart,
   ii as checkBeats,
-  $p as checkCast,
-  EM as checkCharacterBeats3D,
-  I4 as checkPropBeats,
-  ST as checkPropBeats3D,
-  x3 as checkSurfaceBeats,
-  Q8 as checkTracks,
-  S4 as chicken,
-  QE as circlePath,
-  wu as clamp01,
-  f6 as clearMorphCache,
-  c6 as clearPathCache,
-  vp as clipErased,
-  D3 as clockHandAngles,
+  Rp as checkCast,
+  HM as checkCharacterBeats3D,
+  N4 as checkPropBeats,
+  _T as checkPropBeats3D,
+  C3 as checkSurfaceBeats,
+  lA as checkTracks,
+  _4 as chicken,
+  l8 as circlePath,
+  Tu as clamp01,
+  v6 as clearMorphCache,
+  b6 as clearPathCache,
+  Ap as clipErased,
+  U3 as clockHandAngles,
   Ho as closestName,
-  N3 as clueMarkerAt,
-  r8 as codePanel,
-  VM as codeTokens,
-  U6 as composeSimilarity,
-  W3 as coneCorners,
+  G3 as clueMarkerAt,
+  u8 as codePanel,
+  ox as codeTokens,
+  rE as composeSimilarity,
+  X3 as coneCorners,
   qh as containerProgressAt,
-  RA as context,
+  qA as context,
   Ct as controlValue,
   Gl as cosmicShade,
-  p4 as cow,
-  gE as create,
-  gw as createControls,
-  Em as createCubicBezier,
-  EA as createDeck,
-  rw as createLive,
+  S4 as cow,
+  xE as create,
+  kw as createControls,
+  Cm as createCubicBezier,
+  HA as createDeck,
+  hw as createLive,
   ki as createPen,
   ve as createRandom,
   ll as createTrack,
-  J4 as cricketAction,
-  q4 as cricketCameraFraming,
+  iT as cricketAction,
+  Z4 as cricketCameraFraming,
   sc as cricketCameraReview,
-  aA as cricketCameraTracks,
-  cA as cricketClip,
-  iA as cricketDecisionOverlay,
-  hA as cricketEventAt,
-  im as cricketField,
-  j4 as cricketFieldingAreaContains,
-  lA as cricketFieldingOverlay,
-  K4 as cricketFieldingPositions,
-  eT as cricketPlay,
-  dA as cricketPlayClip,
-  X4 as cricketPlayer,
-  a6 as criticalDamping,
-  x4 as crow,
-  F6 as curve,
-  Py as customBounce,
-  $y as customEase,
-  Iy as customWiggle,
-  uM as cylinderMesh,
-  Rv as danceCircleAt,
-  WE as danceCircleTracks,
+  mA as cricketCameraTracks,
+  bA as cricketClip,
+  pA as cricketDecisionOverlay,
+  wA as cricketEventAt,
+  fm as cricketField,
+  tT as cricketFieldingAreaContains,
+  yA as cricketFieldingOverlay,
+  eT as cricketFieldingPositions,
+  hT as cricketPlay,
+  kA as cricketPlayClip,
+  nT as cricketPlayer,
+  m6 as criticalDamping,
+  C4 as crow,
+  K6 as curve,
+  Hy as customBounce,
+  Ry as customEase,
+  Ly as customWiggle,
+  MM as cylinderMesh,
+  qv as danceCircleAt,
+  XE as danceCircleTracks,
   xc as danceFrame,
   Is as danceJoint,
-  kE as dancePose,
+  PE as dancePose,
   Al as danceStance,
-  vE as danceTaps,
-  SE as danceTracks,
+  IE as danceTaps,
+  _E as danceTracks,
   fa as danceTravel,
-  sk as danceTravelTrack,
-  xE as dancer,
-  w8 as defineAction,
-  k8 as defineGait,
-  U3 as depthAt,
-  sS as describeTarget,
+  fk as danceTravelTrack,
+  CE as dancer,
+  $8 as defineAction,
+  P8 as defineGait,
+  rS as depthAt,
+  fS as describeTarget,
   ur as deserializeTimeline,
-  xy as deserializeTrack,
-  KS as desk,
-  O6 as detectTempo,
-  u4 as dog,
-  GE as doodleLayers,
-  VS as door,
-  cE as draggable,
-  bv as drawBeanFedora,
-  T8 as drawBlinds,
-  z8 as drawBokeh,
+  Py as deserializeTrack,
+  e4 as desk,
+  D6 as detectTempo,
+  M4 as dog,
+  s8 as doodleLayers,
+  o4 as door,
+  bE as draggable,
+  Av as drawBeanFedora,
+  R8 as drawBlinds,
+  J8 as drawBokeh,
   kc as drawCartoonHand,
-  N8 as drawCaseBoard,
-  Iv as drawCharacter,
-  _E as drawCharacterHead,
-  CE as drawCharacterInView,
-  _8 as drawClockFace,
-  O8 as drawClueMarker,
-  Z8 as drawCornerNote,
-  E8 as drawDarkness,
-  B8 as drawDust,
-  qx as drawDustPuff,
-  yp as drawEraser,
-  C8 as drawEvidenceFolder,
-  A8 as drawGlow,
-  wp as drawHand,
-  K8 as drawHaze,
-  J0 as drawHeldItem,
-  b8 as drawImpactStars,
-  j8 as drawIsoCube,
-  J8 as drawLabelChip,
-  j3 as drawMarkerStroke,
-  H8 as drawNameCard,
-  L8 as drawNarrationBox,
-  FM as drawPencil,
-  J3 as drawPortalRim,
-  tA as drawProp,
-  uA as drawPropEffects,
-  rp as drawPropShadow,
-  Y3 as drawPushPin,
-  S8 as drawRain,
-  Y8 as drawShadedBall,
-  V8 as drawShortCaption,
-  D8 as drawSkyGradient,
-  KE as drawSlate,
-  Jv as drawSolvedFaces,
-  DE as drawSolvedPart,
-  np as drawSolvedProp,
-  F8 as drawSpeechBubble,
-  Bx as drawSpeedLines,
-  z2 as drawStickFigure,
-  y8 as drawStickSmear,
-  R8 as drawTimeChip,
-  TA as drawTrail,
-  $8 as drawVignette,
-  G8 as drawZoomLevels,
-  t8 as drawnPathTarget,
-  nE as dripPath,
-  E4 as duck,
-  q8 as dustTwinkle,
-  Mm as easeIn,
-  Of as easeInCubic,
-  Sm as easeInOut,
+  G8 as drawCaseBoard,
+  Nv as drawCharacter,
+  zE as drawCharacterHead,
+  BE as drawCharacterInView,
+  z8 as drawClockFace,
+  D8 as drawClueMarker,
+  aA as drawCornerNote,
+  H8 as drawDarkness,
+  V8 as drawDust,
+  Zx as drawDustPuff,
+  xp as drawEraser,
+  B8 as drawEvidenceFolder,
+  L8 as drawGlow,
+  Tp as drawHand,
+  eA as drawHaze,
+  sd as drawHeldItem,
+  A8 as drawImpactStars,
+  tA as drawIsoCube,
+  iA as drawLabelChip,
+  tS as drawMarkerStroke,
+  Y8 as drawNameCard,
+  j8 as drawNarrationBox,
+  Yw as drawOn,
+  KM as drawPencil,
+  iS as drawPortalRim,
+  cA as drawProp,
+  MA as drawPropEffects,
+  hp as drawPropShadow,
+  Q3 as drawPushPin,
+  _8 as drawRain,
+  Q8 as drawShadedBall,
+  oA as drawShortCaption,
+  U8 as drawSkyGradient,
+  e8 as drawSlate,
+  iM as drawSolvedFaces,
+  UE as drawSolvedPart,
+  lp as drawSolvedProp,
+  K8 as drawSpeechBubble,
+  Vx as drawSpeedLines,
+  J2 as drawStickFigure,
+  E8 as drawStickSmear,
+  q8 as drawTimeChip,
+  RA as drawTrail,
+  F8 as drawVignette,
+  sA as drawZoomLevels,
+  c8 as drawnPathTarget,
+  dE as dripPath,
+  H4 as duck,
+  Z8 as dustTwinkle,
+  $m as easeIn,
+  Ff as easeInCubic,
+  Im as easeInOut,
   fi as easeInOutCubic,
-  vm as easeInOutQuad,
-  wm as easeInQuad,
-  xm as easeOut,
-  Cf as easeOutCubic,
-  km as easeOutQuad,
-  Wy as editDistance,
+  Am as easeInOutQuad,
+  Tm as easeInQuad,
+  Pm as easeOut,
+  Wf as easeOutCubic,
+  Em as easeOutQuad,
+  Yy as editDistance,
   Ci as editError,
   Fr as editLog,
-  Am as elasticOut,
+  _m as elasticOut,
   Do as ellipsePoints,
-  gM as ellipsoidMesh,
-  f8 as embrace,
-  d8 as embraceSpacing,
-  z6 as envelopeAt,
-  s8 as erasable,
+  xM as ellipsoidMesh,
+  v8 as embrace,
+  k8 as embraceSpacing,
+  J6 as envelopeAt,
+  f8 as erasable,
   Vc as expandBeats,
-  hy as expandParametricEasings,
-  mM as extrudeMesh,
-  F3 as fadeWindow,
-  Nv as flipPose,
-  NE as flipTracks,
-  Dv as flipTravel,
-  Ef as formatVersionFor,
-  q6 as frameRect,
-  Y6 as frameSize,
-  $A as from,
-  w6 as fromJSON,
-  PA as fromTo,
-  Fd as gag,
+  my as expandParametricEasings,
+  TM as extrudeMesh,
+  K3 as fadeWindow,
+  Gv as flipPose,
+  GE as flipTracks,
+  Uv as flipTravel,
+  Cf as formatVersionFor,
+  Z6 as frameRect,
+  Q6 as frameSize,
+  FA as from,
+  $6 as fromJSON,
+  WA as fromTo,
+  qd as gag,
   oi as gagDuration,
-  Lu as gaitBob,
-  Fu as gaitGive,
-  f2 as gaitPose,
+  zu as gaitBob,
+  qu as gaitGive,
+  v2 as gaitPose,
   Ml as gaitStrideLength,
   Yt as getEasingFunction,
   Ro as getInterpolator,
-  qf as getMotionPathPoint,
-  h6 as getPathLength,
-  Dm as getPointAtProgress,
-  m4 as goat,
-  ub as gridLinesFor,
-  Ex as hairFollow,
-  m8 as hairFollowTracks,
-  m5 as hairHangs,
-  p8 as hairMotionAt,
+  Uf as getMotionPathPoint,
+  w6 as getPathLength,
+  Km as getPointAtProgress,
+  T4 as goat,
+  wb as gridLinesFor,
+  Hx as hairFollow,
+  T8 as hairFollowTracks,
+  T5 as hairHangs,
+  S8 as hairMotionAt,
   Uo as hairMotionOf,
   Vo as hairlineAt,
-  ZE as handAt,
+  a8 as handAt,
   Ta as handGrip,
   vl as handJoints,
-  s2 as handJointsAt,
-  Ip as handPath,
+  f2 as handJointsAt,
+  Lp as handPath,
   Nt as handPose,
   qo as handProp,
-  fm as hasKeyframes,
+  bm as hasKeyframes,
   ie as hashSeed,
   Gn as headPoint,
-  um as heldTime,
-  n4 as helicopter,
-  g8 as helpUp,
-  u8 as helpUpSpacing,
-  rv as holdingLayers,
-  f4 as horse,
-  rA as horseStrideLength,
-  DS as house,
-  $E as humanCyclePose,
+  wm as heldTime,
+  d4 as helicopter,
+  x8 as helpUp,
+  M8 as helpUpSpacing,
+  uv as holdingLayers,
+  v4 as horse,
+  uA as horseStrideLength,
+  US as house,
+  FE as humanCyclePose,
   Xo as humanDanceFrame,
-  AE as humanDanceTracks,
-  EE as humanFieldLabel,
-  G5 as humanGag,
+  LE as humanDanceTracks,
+  HE as humanFieldLabel,
+  sv as humanGag,
   Rc as humanGaitPose,
   Hc as humanGaitStrideLength,
-  rg as humanPlan,
+  hg as humanPlan,
   kt as humanPose,
-  _u as illustrationTones,
-  FA as imageSequence,
+  Nu as illustrationTones,
+  KA as imageSequence,
   Ir as inertiaDuration,
   Pr as inertiaRest,
   rl as inertiaValueAt,
-  l6 as inertiaVelocityAt,
-  ay as interpolateArray,
-  iy as interpolateColor,
-  m6 as interpolateMotionPath,
+  y6 as inertiaVelocityAt,
+  uy as interpolateArray,
+  fy as interpolateColor,
+  T6 as interpolateMotionPath,
   Ke as interpolateNumber,
-  cy as interpolatePathString,
-  ly as interpolateQuaternion,
+  py as interpolatePathString,
+  gy as interpolateQuaternion,
   Th as interpolateString,
-  V6 as invertSimilarity,
-  dm as isCubicBezierEasing,
-  Z0 as isHeld,
+  oE as invertSimilarity,
+  ym as isCubicBezierEasing,
+  rd as isHeld,
   Ln as isInertiaTrack,
-  n6 as isMotionPathPoint,
-  Af as isMotionPathTrack,
+  d6 as isMotionPathPoint,
+  _f as isMotionPathTrack,
   Co as isParametricEasing,
   Or as isPathData,
   Fn as isSpringTrack,
   ic as isTextTrack,
-  i6 as isUnderdamped,
-  x6 as isUnresolved,
-  jf as isValueRef,
-  G3 as isoCubeFaces,
-  su as isoDepth,
-  ru as isometricBoxFaces,
-  ou as isometricFaces,
-  Cv as jointsInScene,
-  B2 as jointsToScene,
-  Q5 as leafOutfit,
-  zg as leafOutfitContours,
-  U8 as levelPresence,
-  I8 as lightFlicker,
-  P8 as lightningFlash,
-  B3 as lineReveal,
+  p6 as isUnderdamped,
+  C6 as isUnresolved,
+  Jf as isValueRef,
+  sS as isoCubeFaces,
+  cu as isoDepth,
+  hu as isometricBoxFaces,
+  du as isometricFaces,
+  Bv as jointsInScene,
+  V2 as jointsToScene,
+  lv as leafOutfit,
+  Gg as leafOutfitContours,
+  rA as levelPresence,
+  N8 as lightFlicker,
+  W8 as lightningFlash,
+  V3 as lineReveal,
   ol as linear,
-  lp as lipSyncKeyframes,
+  gp as lipSyncKeyframes,
   Kc as lipSyncOver,
-  zE as lipSyncTracks,
-  y6 as listValueRefs,
-  ip as lit,
+  JE as lipSyncTracks,
+  E6 as listValueRefs,
+  fp as lit,
   Me as live,
-  gp as lookFields,
-  N6 as loopBeats,
-  R6 as loopEase,
-  H6 as loopNoise,
-  Bp as loosePartsOf,
-  h4 as lyingPose,
+  kp as lookFields,
+  G6 as loopBeats,
+  q6 as loopEase,
+  Y6 as loopNoise,
+  Xp as loosePartsOf,
+  w4 as lyingPose,
   Lo as mapEase,
-  lE as mat4,
-  HA as matchMedia,
-  Pf as maxStaggerDistance,
-  Nk as measuredHipWidth,
-  FE as meetDandiya,
-  h8 as meetHands,
-  c8 as meetingSpacing,
-  eE as metaballContours,
-  Uy as metaballField,
-  Tk as mirrorHumanPose,
-  J2 as mirrorPose,
-  Kg as mittenAt,
-  ap as mixColors,
+  yE as mat4,
+  YA as matchMedia,
+  Hf as maxStaggerDistance,
+  Gk as measuredHipWidth,
+  KE as meetDandiya,
+  w8 as meetHands,
+  b8 as meetingSpacing,
+  hE as metaballContours,
+  e1 as metaballField,
+  Rk as mirrorHumanPose,
+  ik as mirrorPose,
+  Zg as mittenAt,
+  up as mixColors,
   mr as mixHandPoses,
-  Ug as mixPoses,
-  Zm as morphPath,
-  LS as motorbike,
-  xw as mount,
-  Ew as mountAll,
-  E6 as narrationMarkers,
-  A6 as narrationSceneAt,
+  ep as mixPoses,
+  ry as morphPath,
+  jS as motorbike,
+  Pw as mount,
+  Cw as mountAll,
+  H6 as narrationMarkers,
+  L6 as narrationSceneAt,
   _o as naturalRest,
-  $6 as nearestBeat,
-  P6 as nextBeat,
-  cx as niceCeiling,
-  kd as objectPositionAt,
-  qk as organicBodyContours,
+  F6 as nearestBeat,
+  W6 as nextBeat,
+  bx as niceCeiling,
+  Ed as objectPositionAt,
+  Zk as organicBodyContours,
   Jr as organicCenterLine,
-  mx as outfitPreset,
-  A4 as owl,
-  WA as pageTransition,
-  yM as panelMesh,
-  Om as parametricEasing,
-  $4 as parrot,
+  Tx as outfitPreset,
+  L4 as owl,
+  XA as pageTransition,
+  EM as panelMesh,
+  Fm as parametricEasing,
+  F4 as parrot,
   Cs as parseAnchor,
   zh as parseEdge,
   Ss as parsePath,
   Hi as parseRgb,
-  bu as parseTrigger,
+  Su as parseTrigger,
   Wn as partialPath,
-  $u as pathLength,
-  wA as pedallingKeys,
-  vf as pedallingPose,
-  tE as penroseStairs,
-  Q6 as penroseTriangle,
-  M8 as persona,
+  Ru as pathLength,
+  $A as pedallingKeys,
+  Af as pedallingPose,
+  cE as penroseStairs,
+  lE as penroseTriangle,
+  O8 as persona,
   Es as phaseOf,
   Oi as pieceMotion,
-  T4 as pigeon,
-  Zf as pingPong,
-  T6 as planNarration,
-  _v as plantDanceFoot,
-  uE as play,
-  mE as playSequence,
-  dE as playWhenVisible,
-  Yf as playheadCrossings,
+  R4 as pigeon,
+  ru as pingPong,
+  R6 as planNarration,
+  zv as plantDanceFoot,
+  ME as play,
+  TE as playSequence,
+  kE as playWhenVisible,
+  Vf as playheadCrossings,
   wc as pointAlong,
-  _f as pointAtDistance,
-  IE as pointOnHead,
-  zy as pointsToPath,
+  Nf as pointAtDistance,
+  NE as pointOnHead,
+  Gy as pointsToPath,
   Ri as popIn,
   zt as pose,
-  wE as poseTracks,
-  J6 as powSimilarity,
+  $E as poseTracks,
+  iE as powSimilarity,
   dc as projectIsometric,
   ih as propActions,
-  wS as propAnchors3D,
+  $S as propAnchors3D,
   rh as propAt,
-  zp as propControls,
-  sp as propLineWidth,
-  yA as propObjects,
-  bS as propPartsInSpace,
-  Up as propPreset,
-  gA as propRide,
-  kA as propRide3D,
-  O4 as propScript,
-  bA as propScript3D,
+  Gp as propControls,
+  cp as propLineWidth,
+  EA as propObjects,
+  AS as propPartsInSpace,
+  em as propPreset,
+  xA as propRide,
+  PA as propRide3D,
+  D4 as propScript,
+  AA as propScript3D,
   ai as propShapeMesh,
-  eA as propSurface,
-  xS as propTarget,
-  mA as propTow,
-  pS as propView,
+  hA as propSurface,
+  CS as propTarget,
+  TA as propTow,
+  SS as propView,
   jn as quadruped,
-  u6 as quat,
-  MA as quickPlay,
-  LA as quickTo,
-  y4 as rabbit,
-  Gf as randomBetween,
-  k6 as randomChoice,
-  v6 as randomNormal,
-  Ty as randomSnapped,
+  M6 as quat,
+  OA as quickPlay,
+  jA as quickTo,
+  E4 as rabbit,
+  tu as randomBetween,
+  P6 as randomChoice,
+  I6 as randomNormal,
+  Oy as randomSnapped,
   hn as reachCharacter,
-  A3 as reachOf,
-  Sp as resolveActingStyle,
-  iv as resolveBean,
-  Jg as resolveCharacterPoseKeys,
-  $5 as resolveFacialHair,
+  L3 as reachOf,
+  Ip as resolveActingStyle,
+  pv as resolveBean,
+  sp as resolveCharacterPoseKeys,
+  F5 as resolveFacialHair,
   vi as resolveGait,
-  L5 as resolveGlasses,
-  y5 as resolveHair,
-  B5 as resolveHat,
-  j5 as resolveHeadLook,
-  sv as resolveHolding,
-  Nw as resolveIllustration,
-  dg as resolveMeasurements,
-  Dk as resolveOrganicBody,
+  j5 as resolveGlasses,
+  E5 as resolveHair,
+  V5 as resolveHat,
+  tv as resolveHeadLook,
+  fv as resolveHolding,
+  Gw as resolveIllustration,
+  yg as resolveMeasurements,
+  Uk as resolveOrganicBody,
   vc as resolvePoseKeys,
-  Ey as resolveSequence,
-  Ju as resolveStickFrame,
-  q2 as resolveStickPose,
-  Jf as resolveValue,
-  vy as resolveValueRefs,
-  jy as ribbon,
-  Ky as ribbonHeadCap,
+  Cy as resolveSequence,
+  sg as resolveStickFrame,
+  Z2 as resolveStickPose,
+  su as resolveValue,
+  Ay as resolveValueRefs,
+  Jy as ribbon,
+  Zy as ribbonHeadCap,
   Gc as rideFloors,
   Cn as rotateAbout,
   Sc as routineBeats,
   $s as rubberLimb,
-  j6 as safeAreas,
-  iE as scalePoints,
-  FT as scenePreset,
-  HT as scenery,
-  Pp as scriptActionSummaries,
+  tE as safeAreas,
+  pE as scalePoints,
+  KT as scenePreset,
+  YT as scenery,
+  Hp as scriptActionSummaries,
   Jc as scriptTracks,
-  hE as scrollProgress,
-  fE as scrubOnScroll,
-  e8 as scrubPath,
-  bE as seatHeight,
-  Sy as serializeTimeline,
-  My as serializeTrack,
-  IA as set,
+  wE as scrollProgress,
+  vE as scrubOnScroll,
+  h8 as scrubPath,
+  AE as seatHeight,
+  Iy as serializeTimeline,
+  $y as serializeTrack,
+  NA as set,
   jc as shade,
-  wM as shapeMesh,
+  $M as shapeMesh,
   hc as shapeToPathData,
-  M6 as shuffled,
-  G6 as similarity,
-  Xy as similarityAbout,
-  Gy as similarityFixedPoint,
-  Z6 as similarityMatrix,
-  dy as simplifyKeyframes,
-  pf as sittingPose,
+  O6 as shuffled,
+  sE as similarity,
+  Qy as similarityAbout,
+  t1 as similarityFixedPoint,
+  aE as similarityMatrix,
+  yy as simplifyKeyframes,
+  vf as sittingPose,
   Ac as skeletonInView,
   bl as sketchPen,
-  IT as skyColors,
-  cp as smoothPath,
-  Eb as smoothToward,
-  fb as snapAxis,
-  Ib as snapConfig,
-  Cb as snapDuration,
-  Ob as snapProgress,
-  a8 as softCartoonCharacter,
+  NT as skyColors,
+  pp as smoothPath,
+  Cb as smoothToward,
+  bb as snapAxis,
+  Lb as snapConfig,
+  Wb as snapDuration,
+  Fb as snapProgress,
+  m8 as softCartoonCharacter,
   Nr as solveAt,
   Hr as solvePlanSpace,
-  Dp as solveProp,
-  M4 as songbird,
-  dM as soundsOf,
-  p3 as speechDuration,
-  kM as speechLength,
-  pA as spliceTracks,
-  _A as splitText,
-  gm as springDuration,
+  Kp as solveProp,
+  O4 as songbird,
+  kM as soundsOf,
+  S3 as speechDuration,
+  PM as speechLength,
+  SA as spliceTracks,
+  zA as splitText,
+  km as springDuration,
   yo as springFollow,
-  o6 as springValueAt,
-  oE as squashStretch,
-  b4 as squirrel,
+  g6 as springValueAt,
+  gE as squashStretch,
+  A4 as squirrel,
   qn as stagePlanSpace,
-  jE as stageSpots,
-  $f as staggerDistance,
+  t8 as stageSpots,
+  Rf as staggerDistance,
   ac as staggerOffset,
   sl as staggerOffsets,
   ci as staggerSpan,
-  Kx as stepsDuration,
-  Im as stepsEasing,
-  Ep as stepsToKeys,
-  tg as stickFigureAt,
+  e3 as stepsDuration,
+  Lm as stepsEasing,
+  Cp as stepsToKeys,
+  ig as stickFigureAt,
   Ce as stickFigureJoints,
-  Qu as stickFigureTarget,
-  jv as stickToHuman,
-  p2 as strideLength,
+  og as stickFigureTarget,
+  tM as stickToHuman,
+  S2 as strideLength,
   Mt as surfaceBox,
-  v8 as surfaceScript,
-  U5 as sweepingPose,
-  cw as syncMediaElement,
-  m2 as talkingMouth,
+  I8 as surfaceScript,
+  rv as sweepingPose,
+  pw as syncMediaElement,
+  T2 as talkingMouth,
   wi as taperedLine,
   Kt as taperedOutline,
-  yy as textAt,
-  xA as tf,
-  CA as ticker,
-  OA as timeline,
-  AA as to,
-  b6 as toJSON,
-  g6 as toKeyframedTrack,
-  p6 as toKeyframedTracks,
-  L6 as torusNoise,
+  xy as textAt,
+  CA as tf,
+  BA as ticker,
+  DA as timeline,
+  LA as to,
+  A6 as toJSON,
+  x6 as toKeyframedTrack,
+  S6 as toKeyframedTracks,
+  j6 as torusNoise,
   wn as trackTargets,
-  CS as tractor,
-  K6 as trailSamples,
-  RS as trainCar,
-  FS as tree,
+  BS as tractor,
+  eE as trailSamples,
+  qS as trainCar,
+  KS as tree,
   pr as triggerDistance,
-  IS as truck,
-  bM as tubeMesh,
+  NS as truck,
+  AM as tubeMesh,
   dt as unknownName,
-  pE as unmount,
+  SE as unmount,
   Xc as valueAt,
-  aE as vec3,
+  mE as vec3,
   un as vehicle,
-  g2 as walkPose,
-  QS as wheelchair,
-  o8 as whiteboard,
+  x2 as walkPose,
+  l4 as wheelchair,
+  g8 as whiteboard,
   We as withAlpha,
-  n8 as withErased,
+  d8 as withErased,
   Mn as withExpression,
-  _6 as wobble,
+  z6 as wobble,
   Zc as wrapText,
-  X8 as zoomAt,
-  V3 as zoomLevelLayout
+  nA as zoomAt,
+  oS as zoomLevelLayout
 };

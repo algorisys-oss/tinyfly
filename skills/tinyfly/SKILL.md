@@ -42,7 +42,8 @@ names.
   characters), drawn in a light colour over `drawSlate()` in `background`.
   Child's-drawing clothes for stick figures come from `doodleLayers(outfit,
   extra)` with `...DOODLE_FIGURE` in the style; pass your own layers as
-  `extra` so they do not replace the outfit's.
+  `extra` so they do not replace the outfit's. Key a figure's `draw` prop
+  0 → 1 to chalk it in line by line (`drawOn()` for immediate-mode drawing).
   The same `HUMAN_EXPRESSIONS`, blink, gaze, turn, acting and dance fields apply.
 - White outlined stick figures: `figure: 'bean'` (or `castMember('beanMan' | 'beanWoman' | 'beanKid' | 'beanBoss' | 'beanDetective' | 'beanStick', height)`)
   draws seamless outlined noodle limbs (`bean: { limbs: 'line' }` for bare lines), a shaped body, big oval eyes

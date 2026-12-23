@@ -27,6 +27,7 @@ tinyfly follows [Semantic Versioning](https://semver.org/):
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| [v0.136.0](v0.136.0.md) | 2026-12-23 | Drawing on, line by line: `drawOn()` for any canvas drawing and the stick figure `draw` prop; the chalk examples chalk the family in |
 | [v0.135.0](v0.135.0.md) | 2026-12-23 | Figures drawn the way a child draws people: `doodleLayers()` (box shirt and shorts, kurta, dress, ears, nose, fingers, hair styles, bindi), `DOODLE_FIGURE`, stick figure `eyes: 'ring'`, `headAspect`, `shoulderDrop`, `shoulderLine`; the chalk examples show the whole family |
 | [v0.134.0](v0.134.0.md) | 2026-12-23 | Chalk on a slate: `sketch: { texture: 'chalk' }` for grainy chalk strokes (faces too), `pen.stroke()`, `drawSlate()`; a chalk-slate video example and web example |
 | [v0.133.1](v0.133.1.md) | 2026-12-21 | WebGL adapter: half-transparent targets composite correctly, now tested on a real GPU context; DOM adapter `applyState` 20–30% faster |

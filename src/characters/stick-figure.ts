@@ -6,6 +6,7 @@ import type { CustomTarget } from '../adapters/canvas'
 import type { FrameInfo } from '../headless/video-scene'
 import type { EasingType, Track } from '../engine/types'
 import { sketchPen, type Point, type SketchPen, type SketchStyle } from '../adapters/canvas/sketch'
+import { drawOn } from '../adapters/canvas/draw-on'
 import { taperedLine } from './look/tapered-line'
 import { rubberLimb } from './look/curves'
 import { drawCartoonHand } from './hands/draw-cartoon-hand'
@@ -1323,6 +1324,12 @@ export interface StickFigureProps extends StickPose {
   beat?: number
   /** How much of the dance is applied, 0..1 (0 standing) */
   dancing?: number
+  /**
+   * How much of the figure is drawn, 0..1 (default 1): below 1 it appears line
+   * by line in the order it is drawn (legs, body, clothes, arms, head, face),
+   * as if a hand were still drawing it. Animate it 0 → 1 to draw the figure on.
+   */
+  draw?: number
 }
 
 /** A dancer's pose at one moment, and its hand shapes when it has them. */
@@ -1423,7 +1430,7 @@ export function stickFigureTarget(options: StickFigureTargetOptions): StickFigur
   const style = options.style ?? {}
   const height = style.height ?? 300
   const width = height * 0.8
-  const props: StickFigureProps = { ...pose(options.pose ?? {}), walk: 0, walking: 0, gait: 'walk', facing: (style.facing ?? 1) < 0 ? -1 : 1, talk: 0, rubber: style.rubber ?? 0, beat: 0, dancing: 0 }
+  const props: StickFigureProps = { ...pose(options.pose ?? {}), walk: 0, walking: 0, gait: 'walk', facing: (style.facing ?? 1) < 0 ? -1 : 1, talk: 0, rubber: style.rubber ?? 0, beat: 0, dancing: 0, draw: 1 }
   // With cartoon hands, every hand pose field is a prop too (`hand.left.index.curl`…), so tracks pose the fingers.
   const handProps: Record<string, number> = {}
   if (style.hands) {
@@ -1447,7 +1454,8 @@ export function stickFigureTarget(options: StickFigureTargetOptions): StickFigur
       const values = target.props as unknown as StickFigureProps
       const frame = resolveStickFrame(values, time, options.dance, options.cast?.gaits)
       ctx.translate(width / 2, height)
-      drawStickFigure(ctx, frame.pose, withDanceHands({ ...style, rubber: values.rubber, facing: facingOf(values, style) }, frame.hands), time)
+      const figureStyle = withDanceHands({ ...style, rubber: values.rubber, facing: facingOf(values, style) }, frame.hands)
+      drawOn(ctx, Number(values.draw ?? 1), (c) => drawStickFigure(c, frame.pose, figureStyle, time))
     },
   }
 }

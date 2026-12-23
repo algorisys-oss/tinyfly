@@ -253,7 +253,8 @@ goes in `background`; chalk on white paper does not read. For figures drawn as a
 spread into the style (arms from the shirt's top corners, no shoulder arch, ring eyes) and a `shoulderWidth`
 of about 0.1–0.15; put your own layers in the second argument, not alongside, or they replace the outfit's.
 Its hair is `hairStyle: 'strands' | 'long' | 'bun'`; ring eyes (`eyes: 'ring'`) and `headAspect` are stick
-figure style options, not outfit options.
+figure style options, not outfit options. To chalk a figure in line by line, key its `draw` prop 0 → 1
+(linear) instead of fading `opacity`; `drawOn(ctx, progress, draw)` does it for immediate-mode drawing.
 Age is proportions, hair, creases and clothes, never a stoop; a `cane` in a hand or
 a `wheelchair()` to ride (`RIDING_POSES.wheeling`) is an accessory any
 character can have. Expressions come from `HUMAN_EXPRESSIONS`

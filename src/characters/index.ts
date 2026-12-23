@@ -20,6 +20,7 @@ export { characterLookAtTracks, objectPositionAt, stageSpots, type LookAtTracksO
 export { type GroundPoint } from './ground-path'
 export * from '../adapters/canvas/sketch'
 export * from '../adapters/canvas/slate'
+export * from '../adapters/canvas/draw-on'
 export * from './doodle-outfit'
 // The 2D camera, for scenes that film characters (applyCamera, cameraPoint, cameraFromValues).
 export * from '../adapters/canvas/camera'
