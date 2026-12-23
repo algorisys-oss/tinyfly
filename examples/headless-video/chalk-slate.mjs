@@ -3,10 +3,11 @@
  *
  *   npx tinyfly video examples/headless-video/chalk-slate.mjs
  *
- * The slate gets a ground, a sun and a house. A big-headed father with a
- * thick moustache and a walking stick appears, and his son comes out of
- * the house, waving. The father scolds him, stick raised; the son droops. Then the
- * moustache starts to twitch, the father bursts out laughing, and they both
+ * The slate gets a ground, a sun and a house. A father with a thick
+ * moustache and a walking stick appears, with the mother and daughter beside
+ * him, and his son comes out of the house, waving. The father scolds him,
+ * stick raised; the son droops and the others look worried. Then the
+ * moustache starts to twitch, the father bursts out laughing, and they all
  * cheer. A duster wipes the slate, leaving the usual chalky ghost behind.
  *
  * - `sketch: { texture: 'chalk' }` draws every stroke as chalk: a faint haze
@@ -14,14 +15,24 @@
  *   stick figures (faces included), drawnPathTarget, sketchPen.
  * - drawSlate() paints the slate with its old smudges. The wipe at the end
  *   paints it again, a little see-through, over the swept part.
- * - Hair, the moustache and the stick are figure layers (overHead, front),
- *   drawn with the figure's pen, so they boil and look like chalk too.
+ * - doodleLayers() dresses the figures the way a child draws people: a box
+ *   shirt and shorts for the boy, a kurta for the father, dresses for the
+ *   mother (hair in a bun, a bindi) and daughter (long hair), ears, hooked
+ *   noses, scribbled fingers and hair. `eyes: 'ring'` draws each eye as a
+ *   small circle with a dot, and `headAspect` gives the father a long head. The moustache and the stick are this scene's
+ *   own layers, added after them. All are drawn with the figure's pen, so they
+ *   boil and look like chalk too.
  */
 import {
   circlePath,
+  DOODLE_FIGURE,
+  doodleLayers,
   drawnPathTarget,
   drawSlate,
   headPoint,
+  SLATE_COLOR,
+  EXPRESSIONS,
+  POSES,
   poseTracks,
   sketchPen,
   stickFigureTarget,
@@ -54,7 +65,7 @@ const END = 15200
 const groundPath = []
 for (let x = 50; x <= 1230; x += 60) groundPath.push({ x, y: GROUND + Math.sin(x * 0.021) * 4 })
 
-const SUN = { x: 170, y: 140, r: 52 }
+const SUN = { x: 840, y: 110, r: 52 }
 /** Short rays around the sun, each its own stroke, drawn one after another. */
 const RAYS = 9
 const rays = Array.from({ length: RAYS }, (_, i) => {
@@ -90,22 +101,6 @@ const drawn = (path, seed, options = {}) =>
 
 // ── The two figures ─────────────────────────────────────────────────────────
 
-/** Scribbled hair on top of the head: a few short strands, wild for the boy. */
-function hair(strands, wild) {
-  return (ctx, joints, _time, pen) => {
-    const head = joints.head
-    for (let i = 0; i < strands; i++) {
-      const across = -0.55 + (1.1 * i) / Math.max(1, strands - 1)
-      const root = headPoint(head, across, -0.94 + Math.abs(across) * 0.25)
-      // Each strand leans and reaches a little differently, as a child scribbles them.
-      const jitter = Math.sin(i * 12.9898) * 0.12
-      const tip = headPoint(head, across * (wild ? 1.5 : 1.15) + jitter, -1.25 - (wild ? 0.2 : 0) + Math.abs(across) * 0.2 + jitter * 0.5)
-      ctx.lineWidth = joints.lineWidth * 0.7
-      pen ? pen.line([root, tip]) : (ctx.beginPath(), ctx.moveTo(root.x, root.y), ctx.lineTo(tip.x, tip.y), ctx.stroke())
-    }
-  }
-}
-
 /** How far the moustache's ends are lifted at `time`: a quick twitch while he tries not to laugh. */
 function twitch(time) {
   if (time >= TWITCH[0] && time <= TWITCH[1]) return Math.abs(Math.sin(((time - TWITCH[0]) / 1000) * Math.PI * 7)) * 0.16
@@ -113,16 +108,12 @@ function twitch(time) {
   return 0
 }
 
-/** A big nose and, under it, a thick chalk moustache. */
+/** A thick chalk moustache under the nose. */
 function moustache(ctx, joints, time, pen) {
   if (!pen) return
   const head = joints.head
   const lift = twitch(time)
-  const top = (head.eyeY + head.mouthY) / 2 + 0.06
-  const nose = (x, y) => headPoint(head, head.faceX + x, y)
-  ctx.lineWidth = joints.lineWidth * 0.8
-  pen.curve([nose(0.02, head.eyeY + 0.08), nose(0.1, top - 0.1), nose(0.12, top - 0.02), nose(-0.04, top - 0.02)])
-
+  const top = (head.eyeY + head.mouthY) / 2 + 0.1
   ctx.lineWidth = joints.lineWidth * 1.1
   // A thick, nearly straight bar that pokes out past the cheeks, as a child
   // draws a moustache; stacked strokes make it thick. Its ends lift a little
@@ -159,11 +150,17 @@ const dad = stickFigureTarget({
   style: {
     height: DAD.height,
     headSize: 0.36,
+    // A long head and thin lines, as in a child's drawing; DOODLE_FIGURE gives
+    // ring eyes and arms that come out at the shirt's top corners.
+    headAspect: 1.2,
+    ...DOODLE_FIGURE,
     color: CHALK,
-    lineWidth: 7,
+    lineWidth: 5,
     headFill: 'none',
+    shoulderWidth: 0.11,
     sketch: chalk(11),
-    layers: { overHead: (ctx, joints, time, pen) => (hair(5, false)(ctx, joints, time, pen), moustache(ctx, joints, time, pen)), front: stick },
+    // A long kurta with a V neck, as a child draws a father; the moustache and stick are this scene's own.
+    layers: doodleLayers({ top: 'kurta', fill: SLATE_COLOR, hair: 5 }, { overHead: moustache, front: stick }),
   },
 })
 
@@ -174,13 +171,59 @@ const kid = stickFigureTarget({
     height: KID.height,
     headSize: 0.42,
     facing: -1,
+    ...DOODLE_FIGURE,
     color: CHALK,
-    lineWidth: 6,
+    lineWidth: 4.5,
     headFill: 'none',
+    shoulderWidth: 0.15,
     sketch: chalk(23),
-    layers: { overHead: hair(7, true) },
+    // A box of a shirt and shorts, the legs coming out from under them.
+    layers: doodleLayers({ top: 'shirt', shorts: true, fill: SLATE_COLOR, hair: 7, wildHair: true }),
   },
 })
+
+// The mother and the daughter stand by on the left and watch it all.
+const MUM = { x: 240, height: 320 }
+const SIS = { x: 110, height: 200 }
+
+const mum = stickFigureTarget({
+  x: MUM.x,
+  y: GROUND,
+  style: {
+    height: MUM.height,
+    headSize: 0.34,
+    ...DOODLE_FIGURE,
+    color: CHALK,
+    lineWidth: 4.5,
+    headFill: 'none',
+    shoulderWidth: 0.09,
+    sketch: chalk(31),
+    // A long dress nearly to the ankles, hair in a bun, a bindi.
+    layers: doodleLayers({ top: 'dress', length: 0.3, fill: SLATE_COLOR, hairStyle: 'bun', bindi: true }),
+  },
+})
+
+const sis = stickFigureTarget({
+  x: SIS.x,
+  y: GROUND,
+  style: {
+    height: SIS.height,
+    headSize: 0.42,
+    ...DOODLE_FIGURE,
+    color: CHALK,
+    lineWidth: 4,
+    headFill: 'none',
+    shoulderWidth: 0.12,
+    sketch: chalk(37),
+    // A short dress and long hair framing her face.
+    layers: doodleLayers({ top: 'dress', fill: SLATE_COLOR, hairStyle: 'long', ears: false }),
+  },
+})
+
+/** Standing as a child draws people: arms held a little out from the body. */
+const STAND = { ...POSES.rest, leftShoulder: 16, rightShoulder: 16 }
+/** In a flared dress the arms stand further out, clear of its sides. */
+const STAND_DRESS = { ...POSES.rest, leftShoulder: 28, rightShoulder: 28 }
 
 // ── Timeline ────────────────────────────────────────────────────────────────
 
@@ -227,6 +270,8 @@ const timeline = {
 
     // The father appears as if chalked in; the boy comes out of the door and walks over.
     track('dad', 'opacity', [[0, 0], [DAD_IN[0], 0], [DAD_IN[1], 1, 'ease-out']]),
+    track('mum', 'opacity', [[0, 0], [DAD_IN[0] + 200, 0], [DAD_IN[1] + 200, 1, 'ease-out']]),
+    track('sis', 'opacity', [[0, 0], [DAD_IN[0] + 400, 0], [DAD_IN[1] + 400, 1, 'ease-out']]),
     track('kid', 'opacity', [[0, 0], [KID_WALK[0], 0], [KID_WALK[0] + 600, 1, 'ease-out']]),
     track('kid', 'x', [[KID_WALK[0], 0], [KID_WALK[1], KID.to - KID.from, 'ease-out']]),
     track('kid', 'walk', [[KID_WALK[0], 0], [KID_WALK[1], kidStrides, 'ease-out']]),
@@ -236,22 +281,42 @@ const timeline = {
     track('dad', 'talk', [[SCOLD + 200, 0], [SCOLD + 300, 1], [SCOLD + 1500, 1], [SCOLD + 1600, 0], [LAUGH, 0], [LAUGH + 100, 1], [CHEER - 200, 1], [CHEER, 0]]),
 
     ...poseTracks('dad', [
-      { time: 0, pose: 'rest', expression: 'neutral' },
-      { time: KID_WALK[1] - 300, pose: 'rest', expression: { lookX: 1 } },
+      { time: 0, pose: STAND, expression: 'neutral' },
+      { time: KID_WALK[1] - 300, pose: STAND, expression: { lookX: 1 } },
       // Scolding: stick raised at the boy, brows down.
       { time: SCOLD, pose: 'point', expression: 'angry', easing: { type: 'back', mode: 'out' } },
       { time: TWITCH[0], pose: 'point', expression: 'angry' },
       // Trying to keep a straight face…
-      { time: TWITCH[0] + 400, pose: 'rest', expression: { smile: 0.1, browTilt: -0.3, lookX: 1, leftEye: 0.6, rightEye: 0.6 }, easing: 'ease-in-out' },
-      { time: TWITCH[1], pose: 'rest', expression: { smile: 0.3, browTilt: 0, lookX: 1, leftEye: 0.4, rightEye: 0.4 } },
+      { time: TWITCH[0] + 400, pose: STAND, expression: { smile: 0.1, browTilt: -0.3, lookX: 1, leftEye: 0.6, rightEye: 0.6 }, easing: 'ease-in-out' },
+      { time: TWITCH[1], pose: STAND, expression: { smile: 0.3, browTilt: 0, lookX: 1, leftEye: 0.4, rightEye: 0.4 } },
       // …and failing.
       { time: LAUGH, pose: { headTilt: -14, lean: -8 }, expression: 'joyful', easing: { type: 'back', mode: 'out' } },
       { time: CHEER, pose: 'cheer', expression: 'joyful', easing: 'ease-out' },
       { time: WIPE[0], pose: 'cheer', expression: 'joyful' },
     ]),
+    // The mother and daughter: pleased, then worried by the scolding, then laughing with him.
+    ...poseTracks('mum', [
+      { time: 0, pose: STAND_DRESS, expression: 'happy' },
+      { time: SCOLD, pose: STAND_DRESS, expression: 'happy' },
+      { time: SCOLD + 400, pose: { headTilt: 8 }, expression: { ...EXPRESSIONS.worried, lookX: 1 }, easing: 'ease-in-out' },
+      { time: TWITCH[1], pose: { headTilt: 4 }, expression: { smile: 0.2, lookX: 1 }, easing: 'ease-in-out' },
+      { time: LAUGH + 200, pose: STAND_DRESS, expression: 'joyful', easing: 'ease-out' },
+      { time: CHEER + 200, pose: 'cheer', expression: 'joyful', easing: { type: 'back', mode: 'out' } },
+      { time: WIPE[0], pose: 'cheer', expression: 'joyful' },
+    ]),
+    ...poseTracks('sis', [
+      { time: 0, pose: STAND_DRESS, expression: 'happy' },
+      { time: SCOLD, pose: STAND_DRESS, expression: 'happy' },
+      { time: SCOLD + 300, pose: 'surprised', expression: { ...EXPRESSIONS.scared, lookX: 1 }, easing: 'ease-out' },
+      { time: TWITCH[1], pose: STAND_DRESS, expression: { smile: 0, lookX: 1 }, easing: 'ease-in-out' },
+      { time: LAUGH + 300, pose: STAND_DRESS, expression: 'joyful', easing: 'ease-out' },
+      { time: CHEER + 100, pose: 'jump', expression: 'joyful', easing: { type: 'back', mode: 'out' } },
+      { time: CHEER + 600, pose: 'cheer', expression: 'joyful', easing: 'ease-in-out' },
+      { time: WIPE[0], pose: 'cheer', expression: 'joyful' },
+    ]),
     ...poseTracks('kid', [
-      { time: 0, pose: 'rest', expression: 'happy' },
-      { time: KID_WALK[1], pose: 'rest', expression: 'happy' },
+      { time: 0, pose: STAND, expression: 'happy' },
+      { time: KID_WALK[1], pose: STAND, expression: 'happy' },
       { time: KID_WALK[1] + 350, pose: 'wave', easing: 'ease-out' },
       { time: SCOLD - 200, pose: 'wave' },
       // Scolded: shrinks into himself.
@@ -289,6 +354,8 @@ export default {
     ...Object.fromEntries(rays.map((path, i) => [`ray${i}`, drawn(path, 30 + i, { lineWidth: 5 })])),
     house: drawn(housePath, 7),
     door: drawn(doorPath, 8, { lineWidth: 5 }),
+    mum,
+    sis,
     dad,
     kid,
   },

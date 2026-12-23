@@ -11,6 +11,9 @@ import {
   sketchPen,
   drawSlate,
   circlePath,
+  doodleLayers,
+  DOODLE_FIGURE,
+  SLATE_COLOR,
 } from '../../characters'
 
 // On a standalone page these come from the browser bundle's `tinyfly` global;
@@ -28,6 +31,9 @@ const tinyfly = {
   sketchPen,
   drawSlate,
   circlePath,
+  doodleLayers,
+  DOODLE_FIGURE,
+  SLATE_COLOR,
 }
 
 export const html = `<style>
@@ -75,12 +81,13 @@ export function run(live, root) {
   // The drawing on the slate, as points.
   const ground = []
   for (let x = 25; x <= 655; x += 35) ground.push({ x, y: GROUND + Math.sin(x * 0.04) * 2 })
-  const sun = tinyfly.circlePath(80, 62, 26)
+  const SUN = { x: 420, y: 56 }
+  const sun = tinyfly.circlePath(SUN.x, SUN.y, 26)
   const rays = Array.from({ length: 8 }, (_, i) => {
     const a = (i / 8) * Math.PI * 2 + 0.3
     return [
-      { x: 80 + Math.cos(a) * 34, y: 62 + Math.sin(a) * 34 },
-      { x: 80 + Math.cos(a) * 48, y: 62 + Math.sin(a) * 48 },
+      { x: SUN.x + Math.cos(a) * 34, y: SUN.y + Math.sin(a) * 34 },
+      { x: SUN.x + Math.cos(a) * 48, y: SUN.y + Math.sin(a) * 48 },
     ]
   })
   const house = [
@@ -100,26 +107,50 @@ export function run(live, root) {
 
   // Each figure's acting: a pose (with its face) per moment, blended in between.
   const pose = (name, face) => (face ? tinyfly.withExpression(tinyfly.POSES[name], face) : tinyfly.POSES[name])
+  // Standing as a child draws people: arms held a little out from the body.
+  const stand = (face, out = 16) => tinyfly.withExpression({ ...tinyfly.POSES.rest, leftShoulder: out, rightShoulder: out }, face)
+  // In a flared dress the arms stand further out, clear of its sides.
+  const standInDress = (face) => stand(face, 28)
   const dadActing = [
-    [0, pose('rest', { lookX: 1 })],
-    [3900, pose('rest', { lookX: 1 })],
+    [0, stand({ lookX: 1 })],
+    [3900, stand({ lookX: 1 })],
     [4200, pose('point', 'angry')], // scolding, stick raised
     [TWITCH[0], pose('point', 'angry')],
-    [TWITCH[0] + 300, pose('rest', { smile: 0.2, lookX: 1, leftEye: 0.5, rightEye: 0.5 })], // trying not to laugh
-    [TWITCH[1], pose('rest', { smile: 0.3, lookX: 1, leftEye: 0.4, rightEye: 0.4 })],
+    [TWITCH[0] + 300, stand({ smile: 0.2, lookX: 1, leftEye: 0.5, rightEye: 0.5 })], // trying not to laugh
+    [TWITCH[1], stand({ smile: 0.3, lookX: 1, leftEye: 0.4, rightEye: 0.4 })],
     [7000, tinyfly.withExpression({ ...tinyfly.REST_POSE, headTilt: -14, lean: -8 }, 'joyful')], // fails
     [7700, pose('cheer', 'joyful')],
     [LOOP, pose('cheer', 'joyful')],
   ]
   const kidActing = [
-    [0, pose('rest', 'happy')],
-    [WALK[1], pose('rest', 'happy')],
+    [0, stand('happy')],
+    [WALK[1], stand('happy')],
     [WALK[1] + 300, pose('wave', 'happy')],
     [4200, pose('wave', 'happy')],
     [4500, tinyfly.withExpression({ ...tinyfly.REST_POSE, headTilt: 16, lean: 6 }, 'sad')],
     [TWITCH[1], tinyfly.withExpression({ ...tinyfly.REST_POSE, headTilt: 12, lean: 4 }, { smile: -0.4, lookX: 1, lookY: -0.6 })],
     [7100, pose('surprised', 'surprised')],
     [7700, pose('cheer', 'joyful')],
+    [LOOP, pose('cheer', 'joyful')],
+  ]
+  // The mother and daughter: pleased, worried by the scolding, then laughing too.
+  const mumActing = [
+    [0, standInDress('happy')],
+    [4200, standInDress('happy')],
+    [4600, tinyfly.withExpression({ ...tinyfly.REST_POSE, leftShoulder: 28, rightShoulder: 28, headTilt: 8 }, { ...tinyfly.EXPRESSIONS.worried, lookX: 1 })],
+    [TWITCH[1], standInDress({ smile: 0.2, lookX: 1 })],
+    [7200, standInDress('joyful')],
+    [7900, pose('cheer', 'joyful')],
+    [LOOP, pose('cheer', 'joyful')],
+  ]
+  const sisActing = [
+    [0, standInDress('happy')],
+    [4200, standInDress('happy')],
+    [4500, pose('surprised', { ...tinyfly.EXPRESSIONS.scared, lookX: 1 })],
+    [TWITCH[1], standInDress({ smile: 0, lookX: 1 })],
+    [7300, standInDress('joyful')],
+    [7800, pose('jump', 'joyful')],
+    [8300, pose('cheer', 'joyful')],
     [LOOP, pose('cheer', 'joyful')],
   ]
   const poseAt = (acting, t) => {
@@ -130,27 +161,14 @@ export function run(live, root) {
     return tinyfly.blendPose(a, b, smooth((t - t0) / (t1 - t0)))
   }
 
-  // Hair, the father's nose and moustache, and his stick: figure layers,
-  // drawn with the figure's pen so they boil and take its texture.
-  const hair = (strands, wild) => (c, joints, _time, pen) => {
-    for (let i = 0; i < strands; i++) {
-      const across = -0.55 + (1.1 * i) / (strands - 1)
-      const jitter = Math.sin(i * 12.9898) * 0.12
-      c.lineWidth = joints.lineWidth * 0.7
-      pen?.line([
-        tinyfly.headPoint(joints.head, across, -0.94 + Math.abs(across) * 0.25),
-        tinyfly.headPoint(joints.head, across * (wild ? 1.5 : 1.15) + jitter, -1.25 - (wild ? 0.2 : 0) + Math.abs(across) * 0.2),
-      ])
-    }
-  }
+  // The moustache and the stick are this scene's own figure layers, added
+  // after doodleLayers' clothes, ears, nose, fingers and hair. All are drawn
+  // with the figure's pen, so they boil and take its texture.
   const twitch = (t) => (t >= TWITCH[0] && t <= TWITCH[1] ? Math.abs(Math.sin((t - TWITCH[0]) * 0.022)) * 0.16 : t > 7000 ? 0.1 : 0)
   const moustache = (c, joints, t, pen) => {
     if (!pen) return
     const head = joints.head
-    const top = (head.eyeY + head.mouthY) / 2 + 0.06
-    const at = (x, y) => tinyfly.headPoint(head, head.faceX + x, y)
-    c.lineWidth = joints.lineWidth * 0.8
-    pen.curve([at(0.02, head.eyeY + 0.08), at(0.1, top - 0.1), at(0.12, top - 0.02), at(-0.04, top - 0.02)]) // the nose
+    const top = (head.eyeY + head.mouthY) / 2 + 0.1
     c.lineWidth = joints.lineWidth * 1.1
     // A thick bar poking out past the cheeks; its ends lift as it twitches.
     for (const dy of [0, 0.05, 0.1]) {
@@ -179,7 +197,7 @@ export function run(live, root) {
     const t = clock.time
     const wipe = smooth(span(t, WIPE[0], WIPE[1]))
     const beat =
-      t < 2600 ? 'the chalk draws the ground' : t < 4200 ? 'father and son' : t < TWITCH[0] ? 'a scolding'
+      t < 2600 ? 'the chalk draws the ground' : t < 4200 ? 'the family' : t < TWITCH[0] ? 'a scolding'
         : t < 7000 ? 'the moustache twitches' : t < WIPE[0] ? 'he can’t keep a straight face' : wipe < 1 ? 'the duster' : 'a chalky ghost'
     readout.textContent = `${beat} · ${(t / 1000).toFixed(1)}s`
     if (!ctx) return
@@ -204,13 +222,33 @@ export function run(live, root) {
     ctx.lineWidth = 3.5
     pen.line(door, smooth(span(t, 2200, 2600)))
 
-    // The father appears as if chalked in.
+    // The family appears as if chalked in: daughter, mother, father.
+    // Thin lines, as in a child's drawing; DOODLE_FIGURE gives ring eyes and arms
+    // that come out at the shirt's top corners.
+    const figure = (x, appear, acting, style) => {
+      ctx.save()
+      ctx.globalAlpha = smooth(span(t, appear, appear + 600))
+      ctx.translate(x, GROUND)
+      tinyfly.drawStickFigure(ctx, poseAt(acting, t), { ...tinyfly.DOODLE_FIGURE, color: CHALK, headFill: 'none', ...style }, t)
+      ctx.restore()
+    }
+    figure(45, 2200, sisActing, {
+      height: 105, headSize: 0.42, shoulderWidth: 0.12, lineWidth: 2.6, sketch: chalk(37),
+      // A short dress and long hair framing her face.
+      layers: tinyfly.doodleLayers({ top: 'dress', fill: tinyfly.SLATE_COLOR, hairStyle: 'long', ears: false }),
+    })
+    figure(118, 2000, mumActing, {
+      height: 170, headSize: 0.34, shoulderWidth: 0.09, lineWidth: 3, sketch: chalk(31),
+      // A long dress, hair in a bun, a bindi.
+      layers: tinyfly.doodleLayers({ top: 'dress', length: 0.3, fill: tinyfly.SLATE_COLOR, hairStyle: 'bun', bindi: true }),
+    })
     ctx.save()
     ctx.globalAlpha = smooth(span(t, 1800, 2400))
-    ctx.translate(200, GROUND)
+    ctx.translate(210, GROUND)
     tinyfly.drawStickFigure(ctx, poseAt(dadActing, t), {
-      height: 190, headSize: 0.36, color: CHALK, lineWidth: 4.5, headFill: 'none', sketch: chalk(11),
-      layers: { overHead: (c, j, time, p) => (hair(5, false)(c, j, time, p), moustache(c, j, time, p)), front: stick },
+      height: 190, headSize: 0.36, headAspect: 1.2, ...tinyfly.DOODLE_FIGURE, shoulderWidth: 0.11, color: CHALK, lineWidth: 3.5, headFill: 'none', sketch: chalk(11),
+      // A long kurta with a V neck, as a child draws a father.
+      layers: tinyfly.doodleLayers({ top: 'kurta', fill: tinyfly.SLATE_COLOR }, { overHead: moustache, front: stick }),
     }, t)
     ctx.restore()
 
@@ -223,8 +261,9 @@ export function run(live, root) {
     ctx.globalAlpha = smooth(span(t, WALK[0], WALK[0] + 500))
     ctx.translate(KID.from + (KID.to - KID.from) * walked, GROUND)
     tinyfly.drawStickFigure(ctx, kidPose, {
-      height: KID.height, headSize: 0.42, facing: -1, color: CHALK, lineWidth: 3.5, headFill: 'none', sketch: chalk(23),
-      layers: { overHead: hair(7, true) },
+      height: KID.height, headSize: 0.42, shoulderWidth: 0.15, facing: -1, ...tinyfly.DOODLE_FIGURE, color: CHALK, lineWidth: 3, headFill: 'none', sketch: chalk(23),
+      // A box of a shirt and shorts, the legs coming out from under them.
+      layers: tinyfly.doodleLayers({ top: 'shirt', shorts: true, fill: tinyfly.SLATE_COLOR, hair: 7, wildHair: true }),
     }, t)
     ctx.restore()
 
@@ -265,7 +304,7 @@ export const chalkSlate = {
   id: 'live-chalk-slate',
   name: 'Chalk on a Slate',
   description:
-    'Old chalkboard animation: the ground, a sun and a house chalk themselves on, a father with a thick moustache and a walking stick scolds his son, the moustache twitches, he bursts out laughing, and a duster wipes the slate, leaving a chalky ghost. The sketch style’s chalk texture makes every stroke grainy chalk (faces too), and drawSlate() paints the smudged slate. Switch to pencil to see the same strokes, wobble for wobble.',
+    'Old chalkboard animation: the ground, a sun and a house chalk themselves on, a father with a thick moustache and a walking stick scolds his son while the mother and daughter look on, the moustache twitches, he bursts out laughing, and a duster wipes the slate, leaving a chalky ghost. The figures are dressed the way a child draws people (doodleLayers: a box shirt and shorts, a kurta, dresses, a bun and long hair, ears, hooked noses, scribbled fingers; ring eyes). The sketch style’s chalk texture makes every stroke grainy chalk (faces too), and drawSlate() paints the smudged slate. Switch to pencil to see the same strokes, wobble for wobble.',
   category: 'video',
   tags: ['canvas', 'character', 'stick figure', 'sketch', 'chalk', 'slate', 'chalkboard', 'line boil', 'write-on', 'video'],
   html,

@@ -1375,6 +1375,52 @@ slate to draw on, with the cloudy smudges and wipe marks old chalk leaves
 Painting it again a little see-through over part of the scene wipes that part
 and leaves a chalky ghost. See `examples/headless-video/chalk-slate.mjs`.
 
+`doodleLayers(outfit, extra?)` dresses a stick figure the way a child draws
+people, as figure layers (`style.layers`), so the clothes bend and lean with
+every pose and walk and, on a sketched figure, are drawn with its pen:
+
+| Option | |
+|---|---|
+| `top` | `shirt` (a box with little sleeves, default), `kurta` (long, V neck, flared sleeves), `dress` or `none` |
+| `shorts` | A box of shorts from the top's hem round both thighs; the legs come out from under it |
+| `length` | How far the top reaches below the hips, as a fraction of the height (a long body and short legs, as children draw them) |
+| `fill` | The paper's or slate's colour, painted inside each piece so the spine and leg tops do not show through (`SLATE_COLOR` on a slate) |
+| `ears`, `nose`, `fingers` | Half-circle ears, a hooked nose pointing the way the figure faces, scribbled fingers (all on by default) |
+| `hairStyle` | `strands` (default), `long` (framing the face down to the shoulders, with a fringe) or `bun` (close over the top, parted, a bun at the back) |
+| `hair`, `wildHair` | For strands: how many (default 5), and sticking out every way |
+| `bindi` | A dot on the forehead |
+
+Two stick-figure style options go with it: `eyes: 'ring'` draws each open eye
+as a small circle with the pupil a dot inside (it looks around within the
+ring; shut eyes are still a lid line), and `headAspect` (height over width,
+default 1) makes the head long and narrow without changing its height.
+
+Two more say where the arms start: `shoulderDrop` (how far below the neck, as a
+fraction of the height, default 0.1) and `shoulderLine` (`round` by default,
+`straight`, or `none` where a shirt's top edge stands in for it).
+`DOODLE_FIGURE` sets all three for these clothes (`shoulderDrop: 0.03`,
+`shoulderLine: 'none'`, `eyes: 'ring'`): spread it into the style, so the arms
+come out at the shirt's top corners. Sleeves are tubes round the upper arm,
+trimmed to outside the top, so they show as flaps off its side.
+
+`extra` layers run after the outfit's own in the same places (a moustache
+`overHead`, a stick in `front`). Give the style a `shoulderWidth` (about 0.1 to
+0.15) for how wide the shirt is, and hold the arms a little out
+(`leftShoulder` / `rightShoulder` about 16, about 28 in a flared dress) for a
+child's-drawing stance.
+
+```typescript
+stickFigureTarget({
+  x: 400, y: 560,
+  style: {
+    ...DOODLE_FIGURE,
+    height: 220, headSize: 0.42, shoulderWidth: 0.15, headFill: 'none', color: '#f1efe6',
+    sketch: { texture: 'chalk' },
+    layers: doodleLayers({ top: 'shirt', shorts: true, fill: SLATE_COLOR, hair: 7, wildHair: true }),
+  },
+})
+```
+
 ```typescript
 drawSlate(ctx, { width: 1280, height: 720, seed: 4 })
 ctx.strokeStyle = '#f1efe6'
@@ -1786,7 +1832,7 @@ encodeWav(samples, sampleRate): Uint8Array                                // pur
 
 `@algorisys/tinyfly/characters` (browser-safe): `StickPose`, `REST_POSE`, `POSES`,
 `EXPRESSIONS`, `Expression`, `withExpression()`, `pose()`, `blendPose()`, `walkPose()`, `strideLength()`, `talkingMouth()`, `drawStickFigure()`, `rubberLimb()`,
-`stickFigureTarget()`, `poseTracks()`, joints and costume layers: `stickFigureJoints()`, `resolveStickPose()`, `stickFigureAt()`, `jointsToScene()`, `headPoint()`, `StickStyle.layers`, `StickStyle.shoulderWidth`, the `turn` and `sit` pose fields, `seatHeight()`, `taperedLine()`, `StickStyle.classic` and `StickStyle.headSize`, and the pencil and chalk sketch style: `SketchStyle`, `SketchTexture`, `sketchPen()`, `boilFrame()`, `chalkStroke()`, the slate: `drawSlate()`, `SlateStyle`, erasing: `erasable()`, `withErased()`, `clipErased()`, `scrubPath()`, `drawEraser()`, `partialPath()`, `pointAlong()`, `pathLength()`, and the drawing hand: `drawnPathTarget()`, `drawHand()`, `drawPencil()`, `circlePath()`. See
+`stickFigureTarget()`, `poseTracks()`, joints and costume layers: `stickFigureJoints()`, `resolveStickPose()`, `stickFigureAt()`, `jointsToScene()`, `headPoint()`, `StickStyle.layers`, `StickStyle.shoulderWidth`, the `turn` and `sit` pose fields, `seatHeight()`, `taperedLine()`, `StickStyle.classic` and `StickStyle.headSize`, and the pencil and chalk sketch style: `SketchStyle`, `SketchTexture`, `sketchPen()`, `boilFrame()`, `chalkStroke()`, the slate: `drawSlate()`, `SlateStyle`, `SLATE_COLOR`, child's-drawing clothes: `doodleLayers()`, `DoodleOutfit`, `DOODLE_FIGURE`, erasing: `erasable()`, `withErased()`, `clipErased()`, `scrubPath()`, `drawEraser()`, `partialPath()`, `pointAlong()`, `pathLength()`, and the drawing hand: `drawnPathTarget()`, `drawHand()`, `drawPencil()`, `circlePath()`. See
 [Rendering Video from Code](video-rendering.md#characters).
 
 Dance and flips (see [Dance and Flips](dance.md)): the pose fields `leftWrist`/`rightWrist`, `leftAnkle`/`rightAnkle`, `leftFootOut`/`rightFootOut`, `spin`, `rise`; `StickStyle.hands` (cartoon hands), `StickJoints.fingertips`;

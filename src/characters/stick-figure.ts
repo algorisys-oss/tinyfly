@@ -333,6 +333,14 @@ export interface StickStyle {
    * takes its room from the torso: the feet and hips stay where they are.
    */
   headSize?: number
+  /**
+   * The head's height over its width (default 1, round). Above 1 the head is
+   * long and narrow, as a child draws a grown-up's; its height stays
+   * `headSize`, and the face narrows with it.
+   */
+  headAspect?: number
+  /** `dot` eyes (default), or `ring`: a small circle with the pupil a dot inside, as a child draws eyes */
+  eyes?: 'dot' | 'ring'
   /** Both upper arms and forearms, as a multiplier of the usual length (default 1). Hands keep their size. */
   armLength?: number
   /** Head fill; `none` leaves it see-through (default white) */
@@ -353,6 +361,14 @@ export interface StickStyle {
    * spine and square to it, so they tilt with `lean`; a line joins them.
    */
   shoulderWidth?: number
+  /** How far below the neck the arms start, as a fraction of the height (default 0.1) */
+  shoulderDrop?: number
+  /**
+   * The line joining the shoulders when they are apart: `round` an arch over
+   * the spine (default), `straight` (the default in the classic look), or
+   * `none`, for clothes whose top edge stands in for it.
+   */
+  shoulderLine?: 'round' | 'straight' | 'none'
   /**
    * The 0.75 look: even straight-stroked lines, sharp elbows and knees, no
    * hands or feet, and the hips held at a fixed height (feet can float off the
@@ -587,7 +603,8 @@ function drawFace(
   cy: number,
   color: string,
   lineWidth: number,
-  stroke: () => void = () => ctx.stroke()
+  stroke: () => void = () => ctx.stroke(),
+  eyeStyle: 'dot' | 'ring' = 'dot'
 ): void {
   // Face lines are lighter than the body's, and capped by the head's size so a
   // thick brush does not blot out the eyes and brows.
@@ -616,6 +633,18 @@ function drawFace(
       ctx.moveTo(eye.x + look - 0.12 * r, eyeY)
       ctx.quadraticCurveTo(eye.x + look, eyeY + arch, eye.x + look + 0.12 * r, eyeY)
       stroke()
+    } else if (eyeStyle === 'ring') {
+      // A small circle, bigger as the eye widens, with the pupil a dot inside
+      // that looks around within it.
+      const ring = 0.13 * r * Math.max(0.8, Math.min(open, 1.6))
+      ctx.beginPath()
+      ctx.ellipse(eye.x + look, eyeY, ring * 0.9 * eye.squeeze + ring * 0.1, ring, 0, 0, Math.PI * 2)
+      stroke()
+      const dot = 0.055 * r
+      const reach = ring - dot - thin / 2
+      ctx.beginPath()
+      ctx.ellipse(eye.x + look + figure.lookX * reach * 0.7, eyeY + figure.lookY * reach * 0.7, dot, dot, 0, 0, Math.PI * 2)
+      ctx.fill()
     } else {
       if (open > 1.2) {
         // Wide open: the whites show around the pupil.
@@ -719,6 +748,9 @@ interface Rig {
   chest: { end: Point; bend: number }
 }
 
+/** The style's head height over width, kept to a sane range. */
+const headAspect = (style: StickStyle) => Math.min(2, Math.max(0.5, style.headAspect ?? 1))
+
 function rigFigure(figure: StickPose, style: StickStyle): Rig {
   const h = style.height ?? 300
   // Poses written before `stretch` existed leave it undefined.
@@ -792,7 +824,7 @@ function rigFigure(figure: StickPose, style: StickStyle): Rig {
         ? [{ x: 0, y: hipY }, { x: 0, y: neckY }]
         : rubberLimb({ x: 0, y: hipY }, { x: -bow, y: (hipY + neckY) / 2 }, { x: 0, y: neckY }, 1, 8)
   }
-  const shoulderY = neckY + SHOULDER_DROP * h * stretch
+  const shoulderY = neckY + (style.shoulderDrop ?? SHOULDER_DROP) * h * stretch
   // Turning toward profile brings the shoulders together.
   const shoulderX = (style.shoulderWidth ?? 0) * h * Math.cos((turn * Math.PI) / 2)
 
@@ -832,7 +864,7 @@ function rigFigure(figure: StickPose, style: StickStyle): Rig {
     rubber: Math.min(1, Math.max(classic ? 0 : SOFT_JOINTS, style.rubber ?? 0)),
     r,
     // The head keeps its area: taller and narrower when stretched.
-    headRx: r / Math.sqrt(stretch),
+    headRx: r / Math.sqrt(stretch) / headAspect(style),
     headRy: r * Math.sqrt(stretch),
     hipY,
     neckY,
@@ -1211,8 +1243,9 @@ export function drawStickFigure(
   isolated(() => {
     upper()
     const { left, right } = { left: rig.arms.left.root, right: rig.arms.right.root }
-    if (left.x !== right.x) {
-      if (rig.classic) line([left, right], false, [1, 1])
+    const shoulderLine = style.shoulderLine ?? (rig.classic ? 'straight' : 'round')
+    if (left.x !== right.x && shoulderLine !== 'none') {
+      if (shoulderLine === 'straight') line([left, right], false, [1, 1])
       else {
         // Rounded shoulders: an arch over the spine that slopes down into the arms.
         const top = { x: (left.x + right.x) / 2, y: left.y - 0.3 * Math.abs(right.x - left.x) }
@@ -1251,7 +1284,7 @@ export function drawStickFigure(
     ctx.translate(0, cy)
     ctx.scale(rig.headRx / rig.r, rig.headRy / rig.r)
     // A sketched face is stroked in the pen's texture (pencil or chalk), not wobbled.
-    drawFace(ctx, figure, rig.r, 0, color, rig.lineWidth, pen ? () => pen.stroke() : undefined)
+    drawFace(ctx, figure, rig.r, 0, color, rig.lineWidth, pen ? () => pen.stroke() : undefined, style.eyes)
   })
   layer(layers.overHead)
   layer(layers.front)

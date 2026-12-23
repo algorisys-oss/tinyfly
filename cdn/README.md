@@ -1,4 +1,4 @@
-# tinyfly CDN bundles (v0.134.0)
+# tinyfly CDN bundles (v0.135.0)
 
 Built from this commit by the release process — do not edit by hand.
 
@@ -19,7 +19,7 @@ player and embed bundles are smaller subsets. Loading more than one is safe — 
 add to the same `tinyfly` global.
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.134.0/cdn/tinyfly.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.135.0/cdn/tinyfly.iife.js"></script>
 <script>
   tinyfly.to('.box', { x: 200, duration: 1 })
 </script>
@@ -29,12 +29,12 @@ As an ES module:
 
 ```html
 <script type="module">
-  import { live } from 'https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.134.0/cdn/tinyfly.esm.js'
+  import { live } from 'https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.135.0/cdn/tinyfly.esm.js'
   live.to('.box', { x: 200, duration: 1 })
 </script>
 ```
 
-Pin a version tag (`@v0.134.0`) in production. `@main` follows the latest publish
+Pin a version tag (`@v0.135.0`) in production. `@main` follows the latest publish
 and is cached by jsDelivr for up to a day.
 
 ## Subresource Integrity
@@ -42,18 +42,18 @@ and is cached by jsDelivr for up to a day.
 Lock a pinned URL to its exact bytes with `integrity`:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.134.0/cdn/tinyfly-embed.iife.js" integrity="<hash below>" crossorigin="anonymous" data-tinyfly-auto></script>
+<script src="https://cdn.jsdelivr.net/gh/algorisys-oss/tinyfly@v0.135.0/cdn/tinyfly-embed.iife.js" integrity="<hash below>" crossorigin="anonymous" data-tinyfly-auto></script>
 ```
 
 | File | integrity |
 |---|---|
-| `tinyfly.iife.js` | `sha384-3GsdJA0DZ7yUzJHNTzGMGpJ0clT+VfHxu/fpNWWocTI+pLR2LXogiZcUDwNISOs9` |
+| `tinyfly.iife.js` | `sha384-M68GsL8yYPVv/mQ/izx+449vg1jNgJL4BWKhI9HOuBlEZxhNXWx4Jp+CjOpkIng5` |
 | `tinyfly-maps.iife.js` | `sha384-RmYZYSQR1/9NrA/R1tj3Vsadoep+qRLuQxTiHiWYSlLj8k2pFixZYBkLicmveYfe` |
 | `tinyfly-scene-3d.iife.js` | `sha384-Hk9QQzLviekqgLbY20gVZnYvUhIPlsyxMUrosVXFiGVosHeqCaNvzEIuJ5in2gn4` |
 | `tinyfly-scene-3d-webgl.iife.js` | `sha384-T/qe9AD1kw5iWrn5yM8jtw8wZH4S7anYkgHlyo8X+wMt1eKdp1E5GKQUsWsAuFXI` |
 | `tinyfly-math.iife.js` | `sha384-LwuF9ELeSEe997YLGoZBUUdnqbGI3GYynnB9rryE+WMa5QSiQhnfSOQ5CA8rjluS` |
-| `tinyfly.umd.js` | `sha384-qGPU57tgzPXf3NDSSAmrlr8rs+3t+CJ/AHEqZwViPc44rcLVGbMNm+Ih3/lSqdqn` |
-| `tinyfly.esm.js` | `sha384-ICGo8UfX77qjWnW9ECHUqkfGuY0cbZYLaZiaIEnwO4a2KqVj2WoH0V+Q406ZeUXU` |
+| `tinyfly.umd.js` | `sha384-qA6/QKUM7EyOlN/6D7U+1syGEXh8ezGoqW7ClSDmRgG3wM6GC5lrGEMmNM/tdzuo` |
+| `tinyfly.esm.js` | `sha384-xXgIsCrBG0uwvple3RSnJCaCq7ariavJG2wkl4jQaPA57rymy5JHsg5qDDyEcZ2k` |
 | `tinyfly-player.iife.js` | `sha384-B2iZDNyHFLZYVtHNaXn2Aw7kpwrwgvIiwWIVgS4BTR6VdLOmbtAbq/aGP/BfelyD` |
 | `tinyfly-embed.iife.js` | `sha384-tIjxGeog56GZni2RA5hYEPt0JJb2ONRbyGILfo9I4xjzMY1qJtjaAO5TS59dqZm9` |
 

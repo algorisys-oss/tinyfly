@@ -247,7 +247,13 @@ The `look` values are `clean`, `pencil`, `silhouette` and `illustrated`
 Chalk is not a `look`: it is a sketch texture, `sketch: { texture: 'chalk' }`, on stick figures
 (`stickFigureTarget` style), `drawnPathTarget`, sketched canvas shapes and `sketchPen`; v2 characters
 do not take it. Draw chalk in a light colour over `drawSlate(ctx, { width, height, seed })`, which
-goes in `background`; chalk on white paper does not read.
+goes in `background`; chalk on white paper does not read. For figures drawn as a child draws people
+(a box shirt and shorts, a kurta, a dress, ears, a hooked nose, scribbled fingers) use
+`layers: doodleLayers({ top, shorts, fill: SLATE_COLOR }, { overHead, front })` with `...DOODLE_FIGURE`
+spread into the style (arms from the shirt's top corners, no shoulder arch, ring eyes) and a `shoulderWidth`
+of about 0.1–0.15; put your own layers in the second argument, not alongside, or they replace the outfit's.
+Its hair is `hairStyle: 'strands' | 'long' | 'bun'`; ring eyes (`eyes: 'ring'`) and `headAspect` are stick
+figure style options, not outfit options.
 Age is proportions, hair, creases and clothes, never a stoop; a `cane` in a hand or
 a `wheelchair()` to ride (`RIDING_POSES.wheeling`) is an accessory any
 character can have. Expressions come from `HUMAN_EXPRESSIONS`
