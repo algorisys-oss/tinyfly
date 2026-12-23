@@ -31,6 +31,7 @@ resolves to the built package.
 | `loss-surface-3d.mjs` | Gradient descent on a 3D loss surface (scene-3d), the camera turning round |
 | `cairo-style.mjs` | Pure immediate mode: a duration and `draw(ctx, { time })` |
 | `pencil-sketch.mjs` | A Pencilmation-style gag: the `sketch` style (pencil strokes with line boil) on the figure, `sketchPen` for the ground and the pencil |
+| `chalk-slate.mjs` | Chalk on a slate: `sketch: { texture: 'chalk' }` on the figures and drawn-on strokes, `drawSlate()` for the smudged ground, hair, a moustache that twitches and a walking stick as figure layers, and a duster that wipes the slate leaving a ghost |
 | `cartoon-acting.mjs` | Before and after: the same keys through `poseTracks()` and `actTracks()` (`snappy`): wind-ups, overshoot, overlap, eyes leading; a `take` gag, speed lines (`drawStickSmear`) and a dust puff, drawn on twos (`drawingRate: 12`). See [docs/acting.md](../../docs/acting.md) |
 | `beat-script.mjs` | A story written as beats (`scriptTracks`): a bouncy walk in, a look, a take, a lip-synced line, a sneak, a turn and a run, filmed by `cameraTracks` (push-in, crash zoom, shake, follow) with `camera: true`, a screen-space `overlay` for the dialogue, on twos. See [docs/acting.md](../../docs/acting.md) |
 | `eraser-gag.mjs` | Erasing: `erasable()` rubs out the figure's forearm on an `erase` track, `withErased()` takes the ground from under it |

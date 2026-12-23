@@ -244,6 +244,10 @@ For detective / noir scenes use the canvas kit (docs/noir-detective.md): `drawRa
 function is a pure function of time; never use `Math.random` for rain or grain. Text is yours (any script).
 The `look` values are `clean`, `pencil`, `silhouette` and `illustrated`
 (inked and painted, tuned with `illustrated: { light, weight, taper, shadow, highlight }`).
+Chalk is not a `look`: it is a sketch texture, `sketch: { texture: 'chalk' }`, on stick figures
+(`stickFigureTarget` style), `drawnPathTarget`, sketched canvas shapes and `sketchPen`; v2 characters
+do not take it. Draw chalk in a light colour over `drawSlate(ctx, { width, height, seed })`, which
+goes in `background`; chalk on white paper does not read.
 Age is proportions, hair, creases and clothes, never a stoop; a `cane` in a hand or
 a `wheelchair()` to ride (`RIDING_POSES.wheeling`) is an accessory any
 character can have. Expressions come from `HUMAN_EXPRESSIONS`

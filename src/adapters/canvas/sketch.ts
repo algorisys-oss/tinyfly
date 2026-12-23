@@ -14,7 +14,15 @@ import { partialPath } from './polyline'
  * Every stroke takes a `progress` (0..1) to draw it on, as a pencil would: the
  * part drawn so far lies exactly on the finished stroke, so it grows without
  * jumping.
+ *
+ * `texture: 'chalk'` draws each stroke as chalk on a slate instead: a faint
+ * haze the full width of the stick, with grainy broken layers over it where
+ * the chalk caught and skipped. The wobble is the same as the pencil's; only
+ * the mark differs.
  */
+
+/** How a stroke's mark looks: `pencil` a solid line, `chalk` a grainy, broken one */
+export type SketchTexture = 'pencil' | 'chalk'
 
 export interface SketchStyle {
   /** Largest wobble, px (default 2) */
@@ -25,6 +33,8 @@ export interface SketchStyle {
   boil?: number
   /** Seed for the wobble, so two drawings with the same style do not boil in step (default 1) */
   seed?: number
+  /** The mark each stroke leaves (default `pencil`) */
+  texture?: SketchTexture
 }
 
 export interface Point {
@@ -58,6 +68,12 @@ export interface SketchPen {
   ellipse(cx: number, cy: number, rx: number, ry: number, progress?: number): void
   /** A small random offset, up to `scale` × roughness, for nudging details (a face) with the boil */
   nudge(scale?: number): Point
+  /**
+   * Strokes the context's current path in the pen's texture, without wobbling
+   * it: for details drawn with plain canvas calls (a face) that should still
+   * look like pencil or chalk.
+   */
+  stroke(): void
 }
 
 /** A pen whose wobble is fixed for the boil frame showing at `time` ms. */
@@ -66,12 +82,15 @@ export function sketchPen(ctx: CanvasRenderingContext2D, style: SketchStyle, tim
   const passes = Math.max(1, Math.round(style.passes ?? 2))
   const frame = boilFrame(time, style.boil ?? 8)
   let strokes = 0
+  let plain = 0
   /** Generators for the next stroke, one per pass, so its wobble is its own. */
   const nextStroke = () => {
     const stroke = strokes++
     return (pass: number) => createRandom(hashSeed(`${style.seed ?? 1}:${frame}:${stroke}:${pass}`))
   }
   const spread = (random: RandomSource, amount: number) => (random.next() * 2 - 1) * amount
+  /** Strokes the current path: plainly for pencil; chalk takes more random numbers, after the wobble's. */
+  const mark = (random: RandomSource) => (style.texture === 'chalk' ? chalkStroke(ctx, random) : ctx.stroke())
 
   /** Run `draw` once per pass; later passes are fainter and thinner, like a lighter retrace. */
   const eachPass = (draw: (random: RandomSource) => void) => {
@@ -115,7 +134,7 @@ export function sketchPen(ctx: CanvasRenderingContext2D, style: SketchStyle, tim
         ctx.bezierCurveTo(part[1].x, part[1].y, part[2].x, part[2].y, part[3].x, part[3].y)
         break
       }
-      ctx.stroke()
+      mark(random)
     })
   }
 
@@ -134,7 +153,7 @@ export function sketchPen(ctx: CanvasRenderingContext2D, style: SketchStyle, tim
       const drawn = partialPath(points, progress)
       if (drawn.length < 2) return
       smoothPath(ctx, drawn)
-      ctx.stroke()
+      mark(random)
     })
   }
 
@@ -162,7 +181,7 @@ export function sketchPen(ctx: CanvasRenderingContext2D, style: SketchStyle, tim
         const drawn = partialPath(wobbled, progress)
         if (drawn.length < 2) return
         smoothPath(ctx, drawn)
-        ctx.stroke()
+        mark(random)
       })
     },
     circle(cx, cy, r, progress = 1) {
@@ -173,8 +192,70 @@ export function sketchPen(ctx: CanvasRenderingContext2D, style: SketchStyle, tim
       const random = nextStroke()(0)
       return { x: spread(random, roughness * scale), y: spread(random, roughness * scale) }
     },
+    stroke() {
+      // Its own count, so plain-path strokes never shift the wobble of the pen's own strokes.
+      mark(createRandom(hashSeed(`${style.seed ?? 1}:${frame}:plain:${plain++}`)))
+    },
   }
 }
+
+/**
+ * Chalk: strokes the current path as a faint haze the full width of the
+ * stick, then a few thin layers, each shifted a little off the line and broken
+ * into dashes of random length: where the chalk caught the slate and where it
+ * skipped. The thin layers cross over each other, so the edges are ragged and
+ * the middle is speckled; the haze underneath keeps the line whole. The line
+ * width, alpha, cap and dash are restored afterwards.
+ */
+export function chalkStroke(ctx: CanvasRenderingContext2D, random: RandomSource): void {
+  const width = ctx.lineWidth
+  const alpha = ctx.globalAlpha
+  const cap = ctx.lineCap
+  ctx.globalAlpha = alpha * CHALK_HAZE
+  ctx.stroke()
+  ctx.lineCap = 'butt'
+  ctx.lineWidth = width * CHALK_GRAIN.width
+  for (let layer = 0; layer < CHALK_GRAIN.layers; layer++) {
+    const dashes: number[] = []
+    for (let i = 0; i < CHALK_GRAIN.dashes; i++) {
+      dashes.push(width * (CHALK_GRAIN.on[0] + random.next() * CHALK_GRAIN.on[1]))
+      dashes.push(width * (CHALK_GRAIN.off[0] + random.next() * CHALK_GRAIN.off[1]))
+    }
+    const angle = random.next() * Math.PI * 2
+    const shift = width * CHALK_GRAIN.shift * random.next()
+    ctx.save()
+    // Shifting the whole path (not just the stroke) moves this layer off the line.
+    ctx.translate(Math.cos(angle) * shift, Math.sin(angle) * shift)
+    ctx.globalAlpha = alpha * CHALK_GRAIN.alpha
+    ctx.setLineDash(dashes)
+    ctx.lineDashOffset = random.next() * width * 8
+    ctx.stroke()
+    ctx.restore()
+  }
+  ctx.setLineDash([])
+  ctx.lineDashOffset = 0
+  ctx.lineCap = cap
+  ctx.lineWidth = width
+  ctx.globalAlpha = alpha
+}
+
+/** How strong chalk's full-width haze is, as a share of the stroke's alpha */
+const CHALK_HAZE = 0.3
+/**
+ * Chalk's grain: how many thin layers, their width (in line widths) and
+ * alpha, how far each may sit off the line (in line widths), dash pairs before
+ * the pattern repeats, and dash and gap lengths as [shortest, extra] in line
+ * widths.
+ */
+const CHALK_GRAIN = {
+  layers: 3,
+  width: 0.42,
+  alpha: 0.65,
+  shift: 0.32,
+  dashes: 13,
+  on: [0.3, 1.8],
+  off: [0.4, 1.6],
+} as const
 
 type Cubic = [Point, Point, Point, Point]
 

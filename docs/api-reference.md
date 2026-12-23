@@ -1342,7 +1342,7 @@ Rect, circle, line and path targets take two more properties:
 
 | Property | |
 |---|---|
-| `sketch` | A `SketchStyle` (`roughness`, `passes`, `boil`, `seed`): the outline is drawn in hand-drawn pencil strokes that boil; the fill stays clean |
+| `sketch` | A `SketchStyle` (`roughness`, `passes`, `boil`, `seed`, `texture`): the outline is drawn in hand-drawn strokes that boil; the fill stays clean. `texture` is `pencil` (default) or `chalk` |
 | `drawOn` | 0..1, how much of the outline is drawn (default 1). Animate it to draw a shape on; the fill appears once the outline is complete. Circles start at the top and go clockwise |
 
 ```typescript
@@ -1358,6 +1358,30 @@ Without `sketch`, and with `drawOn` at 1, shapes draw exactly as before. The
 pen and the outline helpers are exported too: `sketchPen()`, `boilFrame()`,
 `pathOutline()`, `rectOutline()`, `drawOutline()`, `partialPath()`,
 `pointAlong()`, `pathLength()`.
+
+#### Chalk on a slate
+
+`texture: 'chalk'` draws each stroke as chalk: a faint haze the full width of
+the line, with thin grainy layers over it that are broken where the chalk
+skipped. The wobble is exactly the pencil's; only the mark differs. It works
+wherever a `SketchStyle` does: these shapes, `stickFigureTarget` (the face is
+drawn in chalk too), `drawnPathTarget` and `sketchPen`. `pen.stroke()` strokes
+any path you built with plain canvas calls in the pen's texture, without
+wobbling it. `chalkStroke(ctx, random)` is the mark on its own.
+
+`drawSlate(ctx, { width, height, color?, dust?, smudge?, seed? })` paints a
+slate to draw on, with the cloudy smudges and wipe marks old chalk leaves
+(`smudge` 0..1, default 0.5). It is seeded and does not change over time.
+Painting it again a little see-through over part of the scene wipes that part
+and leaves a chalky ghost. See `examples/headless-video/chalk-slate.mjs`.
+
+```typescript
+drawSlate(ctx, { width: 1280, height: 720, seed: 4 })
+ctx.strokeStyle = '#f1efe6'
+ctx.lineWidth = 6
+const pen = sketchPen(ctx, { texture: 'chalk', roughness: 2.5, boil: 6 }, time)
+pen.circle(170, 140, 52)
+```
 
 ### Target Types
 
@@ -1762,7 +1786,7 @@ encodeWav(samples, sampleRate): Uint8Array                                // pur
 
 `@algorisys/tinyfly/characters` (browser-safe): `StickPose`, `REST_POSE`, `POSES`,
 `EXPRESSIONS`, `Expression`, `withExpression()`, `pose()`, `blendPose()`, `walkPose()`, `strideLength()`, `talkingMouth()`, `drawStickFigure()`, `rubberLimb()`,
-`stickFigureTarget()`, `poseTracks()`, joints and costume layers: `stickFigureJoints()`, `resolveStickPose()`, `stickFigureAt()`, `jointsToScene()`, `headPoint()`, `StickStyle.layers`, `StickStyle.shoulderWidth`, the `turn` and `sit` pose fields, `seatHeight()`, `taperedLine()`, `StickStyle.classic` and `StickStyle.headSize`, and the pencil sketch style: `SketchStyle`, `sketchPen()`, `boilFrame()`, erasing: `erasable()`, `withErased()`, `clipErased()`, `scrubPath()`, `drawEraser()`, `partialPath()`, `pointAlong()`, `pathLength()`, and the drawing hand: `drawnPathTarget()`, `drawHand()`, `drawPencil()`, `circlePath()`. See
+`stickFigureTarget()`, `poseTracks()`, joints and costume layers: `stickFigureJoints()`, `resolveStickPose()`, `stickFigureAt()`, `jointsToScene()`, `headPoint()`, `StickStyle.layers`, `StickStyle.shoulderWidth`, the `turn` and `sit` pose fields, `seatHeight()`, `taperedLine()`, `StickStyle.classic` and `StickStyle.headSize`, and the pencil and chalk sketch style: `SketchStyle`, `SketchTexture`, `sketchPen()`, `boilFrame()`, `chalkStroke()`, the slate: `drawSlate()`, `SlateStyle`, erasing: `erasable()`, `withErased()`, `clipErased()`, `scrubPath()`, `drawEraser()`, `partialPath()`, `pointAlong()`, `pathLength()`, and the drawing hand: `drawnPathTarget()`, `drawHand()`, `drawPencil()`, `circlePath()`. See
 [Rendering Video from Code](video-rendering.md#characters).
 
 Dance and flips (see [Dance and Flips](dance.md)): the pose fields `leftWrist`/`rightWrist`, `leftAnkle`/`rightAnkle`, `leftFootOut`/`rightFootOut`, `spin`, `rise`; `StickStyle.hands` (cartoon hands), `StickJoints.fingertips`;

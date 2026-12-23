@@ -1,5 +1,6 @@
 export * from './canvas-adapter'
 export * from './sketch'
+export * from './slate'
 export * from './polyline'
 export * from './outline'
 export * from './bloom'

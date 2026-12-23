@@ -37,6 +37,9 @@ names.
   Keep `look` as `clean`, `pencil`, `silhouette` or `illustrated` (inked and
   painted: light-weighted lines, shadow and highlight tones, tuned with
   `illustrated: { light, weight, taper, shadow, highlight }`); anime is a face style.
+  Chalk is not a `look` either: it is `sketch: { texture: 'chalk' }` on stick
+  figures, `drawnPathTarget`, sketched canvas shapes and `sketchPen` (not v2
+  characters), drawn in a light colour over `drawSlate()` in `background`.
   The same `HUMAN_EXPRESSIONS`, blink, gaze, turn, acting and dance fields apply.
 - White outlined stick figures: `figure: 'bean'` (or `castMember('beanMan' | 'beanWoman' | 'beanKid' | 'beanBoss' | 'beanDetective' | 'beanStick', height)`)
   draws seamless outlined noodle limbs (`bean: { limbs: 'line' }` for bare lines), a shaped body, big oval eyes

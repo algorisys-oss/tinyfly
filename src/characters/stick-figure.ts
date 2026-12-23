@@ -586,7 +586,8 @@ function drawFace(
   r: number,
   cy: number,
   color: string,
-  lineWidth: number
+  lineWidth: number,
+  stroke: () => void = () => ctx.stroke()
 ): void {
   // Face lines are lighter than the body's, and capped by the head's size so a
   // thick brush does not blot out the eyes and brows.
@@ -614,7 +615,7 @@ function drawFace(
       ctx.beginPath()
       ctx.moveTo(eye.x + look - 0.12 * r, eyeY)
       ctx.quadraticCurveTo(eye.x + look, eyeY + arch, eye.x + look + 0.12 * r, eyeY)
-      ctx.stroke()
+      stroke()
     } else {
       if (open > 1.2) {
         // Wide open: the whites show around the pupil.
@@ -623,7 +624,7 @@ function drawFace(
         ctx.ellipse(eye.x + look, eyeY, white * 0.85, white, 0, 0, Math.PI * 2)
         ctx.fillStyle = '#ffffff'
         ctx.fill()
-        ctx.stroke()
+        stroke()
         ctx.fillStyle = color
       }
       // Pupils shrink a little as the eyes widen, so the whites read.
@@ -640,7 +641,7 @@ function drawFace(
     ctx.beginPath()
     ctx.moveTo(outer, browY)
     ctx.lineTo(inner, browY - figure.browTilt * 0.1 * r)
-    ctx.stroke()
+    stroke()
   }
 
   // Mouth: closed is a curve; open is an O, a grin (flat top) or a wail (flat bottom).
@@ -651,7 +652,7 @@ function drawFace(
   if (open <= 0.05) {
     ctx.moveTo(look - w, mouthY)
     ctx.quadraticCurveTo(look, mouthY + figure.smile * 0.25 * r, look + w, mouthY)
-    ctx.stroke()
+    stroke()
     return
   }
   const depth = 0.3 * r * open
@@ -1249,7 +1250,8 @@ export function drawStickFigure(
     // The face squashes and stretches with the head.
     ctx.translate(0, cy)
     ctx.scale(rig.headRx / rig.r, rig.headRy / rig.r)
-    drawFace(ctx, figure, rig.r, 0, color, rig.lineWidth)
+    // A sketched face is stroked in the pen's texture (pencil or chalk), not wobbled.
+    drawFace(ctx, figure, rig.r, 0, color, rig.lineWidth, pen ? () => pen.stroke() : undefined)
   })
   layer(layers.overHead)
   layer(layers.front)

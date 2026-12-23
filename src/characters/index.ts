@@ -19,6 +19,7 @@ export { characterScript3D, checkCharacterBeats3D, lookFields, speechLength, CHA
 export { characterLookAtTracks, objectPositionAt, stageSpots, type LookAtTracksOptions, type StageSpotsOptions } from './staging-3d'
 export { type GroundPoint } from './ground-path'
 export * from '../adapters/canvas/sketch'
+export * from '../adapters/canvas/slate'
 // The 2D camera, for scenes that film characters (applyCamera, cameraPoint, cameraFromValues).
 export * from '../adapters/canvas/camera'
 export * from './erase'

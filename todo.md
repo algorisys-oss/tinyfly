@@ -1,3 +1,15 @@
+## Chalk on a slate — v0.134.0
+
+The look of old chalkboard animation (white chalk on a dark slate), added after
+looking at the 1966 Films Division short "My Wise Daddy".
+
+- [x] `SketchStyle.texture`: `pencil` (default, unchanged) or `chalk`, a faint full-width haze with thin, shifted, broken grain layers over it. Same wobble as pencil (the mark takes its random numbers after the wobble's); deterministic; restores the context. `chalkStroke()` exported. Works on stick figures, `drawnPathTarget`, canvas sketched shapes and `sketchPen`.
+- [x] `pen.stroke()`: strokes a plain canvas path in the pen's texture, on its own seed count so it never moves the pen's strokes. The stick figure's face now goes through it, so a chalk figure has a chalk face (pencil pixels unchanged).
+- [x] `drawSlate()` (`src/adapters/canvas/slate.ts`): a seeded slate with smudges and wipe marks, `smudge` 0..1.
+- [x] Example `examples/headless-video/chalk-slate.mjs`: ground, sun and house drawn on; father with a thick moustache (twitching), scribbled hair and a walking stick; son steps out of the door; scold, twitch, laugh, cheer; a duster wipes the slate leaving a ghost.
+- [x] Web example: **Chalk on a Slate** on the Examples page (`src/examples/live-demos/chalk-slate.js`, `live-chalk-slate`), with texture (chalk / pencil), boil and smudge controls; Copy code gives a standalone page that runs on the browser bundle.
+- [ ] Later: a Chalk choice in the editor's sketch controls; a chalk hand (the drawing hand holds a pencil); chalk-dust specks when a line is drawn on.
+
 ## Editor animation tools (gaps from the OpenToonz / Synfig review) — v0.130.0, examples v0.130.1, handles / resize auto-key / rest rotation v0.131.0
 
 A review of the editor against OpenToonz and Synfig found everyday tools

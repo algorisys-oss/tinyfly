@@ -17,6 +17,7 @@ import { canvasObjectTween } from './canvas-object-tween'
 import { narratedScene } from './narrated-scene'
 import { stickFigure } from './stick-figure'
 import { pencilSketch } from './pencil-sketch'
+import { chalkSlate } from './chalk-slate'
 import { cartoonActing } from './cartoon-acting'
 import { characterActing } from './character-acting'
 import { codeActing } from './code-acting'
@@ -126,6 +127,7 @@ import canvasObjectTweenSource from './canvas-object-tween.js?raw'
 import narratedSceneSource from './narrated-scene.js?raw'
 import stickFigureSource from './stick-figure.js?raw'
 import pencilSketchSource from './pencil-sketch.js?raw'
+import chalkSlateSource from './chalk-slate.js?raw'
 import cartoonActingSource from './cartoon-acting.js?raw'
 import characterActingSource from './character-acting.js?raw'
 import codeActingSource from './code-acting.js?raw'
@@ -292,6 +294,7 @@ export const liveDemos: LiveDemoWithCode[] = [
   withCode(narratedScene, narratedSceneSource),
   withCode(stickFigure, stickFigureSource),
   withCode(pencilSketch, pencilSketchSource),
+  withCode(chalkSlate, chalkSlateSource),
   withCode(cartoonActing, cartoonActingSource),
   withCode(characterActing, characterActingSource),
   withCode(codeActing, codeActingSource),
